@@ -7,7 +7,6 @@ export default defineConfig({
 
   resolve: {
     alias: {
-      // '@' aponta para 'src/' — permite importar '@/components/...' sem paths relativos
       '@': path.resolve(__dirname, './src'),
     },
   },
@@ -15,24 +14,27 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        // Usa a API moderna do Sass (sem deprecation warnings).
-        // additionalData injeta o arquivo _index.scss em todo módulo SCSS,
-        // que por sua vez usa @forward para expor variáveis e mixins no escopo global.
-        // Analogia Angular: stylePreprocessorOptions.includePaths no angular.json
         api: 'modern-compiler',
         additionalData: `@use "@/styles/index" as *;`,
       },
     },
   },
 
+  // Em DEV: proxy /api para o Go em localhost:8080
+  // Em BUILD: não é necessário — Go serve tudo na mesma porta
   server: {
     port: 5173,
     proxy: {
-      // Redireciona /api/* para o backend Go em localhost:8080
       '/api': {
         target: 'http://localhost:8080',
         changeOrigin: true,
       },
     },
+  },
+
+  build: {
+    // Pasta de saída: backend/dist (ao lado do executável Go)
+    outDir: '../backend/dist',
+    emptyOutDir: true,
   },
 })

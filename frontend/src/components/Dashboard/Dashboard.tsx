@@ -10,7 +10,7 @@
 // para que o contador e as páginas reflitam o período selecionado.
 // ============================================================
 
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type {
   Transaction,
   CreateTransactionInput,
@@ -110,7 +110,7 @@ function computeSummary(transactions: Transaction[]): TransactionSummary {
 export function Dashboard() {
   const {
     allTransactions,
-    status, error,
+    status,
     createTransaction, updateTransaction, deleteTransaction,
     setFilter, refetch,
   } = useTransactions();

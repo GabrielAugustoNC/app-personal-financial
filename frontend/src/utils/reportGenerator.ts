@@ -88,7 +88,7 @@ export async function generatePDFReport(
       { label: 'Variação projetada', value: fmtPct(proj.trend_pct) },
       { label: 'Tendência',          value: projTrendLabel(proj.trend) },
     ],
-    didDrawCell: (hookData: { section: string; column: { dataKey: string }; row: { index: number }; cell: { text: string[]; styles: { textColor: number[] } } }) => {
+    didDrawCell: (hookData: any) => {
       // Coloriza a linha de saldo estimado
       if (hookData.section === 'body' && hookData.row.index === 2 && hookData.column.dataKey === 'value') {
         hookData.cell.styles.textColor = projColor;
@@ -123,7 +123,7 @@ export async function generatePDFReport(
       expenses: fmt(m.expenses),
       balance : fmt(m.balance),
     })),
-    didDrawCell: (hookData: { section: string; column: { dataKey: string }; row: { raw: { balance: string } }; cell: { styles: { textColor: number[] } } }) => {
+    didDrawCell: (hookData: any) => {
       if (hookData.section === 'body' && hookData.column.dataKey === 'balance') {
         const raw = hookData.row.raw.balance;
         hookData.cell.styles.textColor = raw.startsWith('-') ? RED : GREEN;
