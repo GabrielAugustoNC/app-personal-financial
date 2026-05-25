@@ -232,3 +232,22 @@
   font-weight  : 600;
   white-space  : nowrap;
 }
+
+// ---- Tag chips na lista ----
+.tagChips {
+  display    : flex;
+  flex-wrap  : wrap;
+  gap        : 3px;
+  margin-left: $space-1;
+}
+
+.tagChip {
+  font-size    : 0.65rem;
+  font-weight  : 500;
+  padding      : 1px $space-2;
+  border-radius: $radius-full;
+  background   : rgba(124,106,247,0.1);
+  border       : 1px solid rgba(124,106,247,0.2);
+  color        : #9D8EFF;
+  white-space  : nowrap;
+}

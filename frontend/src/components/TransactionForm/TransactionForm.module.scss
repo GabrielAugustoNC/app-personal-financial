@@ -497,3 +497,9 @@
   color      : $color-text-muted;
   line-height: 1.5;
 }
+
+.fieldHint {
+  font-size: 0.68rem;
+  color    : $color-text-muted;
+  margin-top: -$space-1;
+}

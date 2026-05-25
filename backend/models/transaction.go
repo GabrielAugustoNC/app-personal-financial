@@ -45,9 +45,9 @@ type Transaction struct {
 	Category    string             `json:"category"    bson:"category"`
 	Description string             `json:"description" bson:"description"`
 	Date        time.Time          `json:"date"        bson:"date"`
-	Recurring   bool               `json:"recurring"   bson:"recurring"`                 // true = lançamento recorrente
-	Frequency   RecurringFrequency `json:"frequency"   bson:"frequency,omitempty"`       // frequência do lançamento automático
-	NextDueDate *time.Time         `json:"next_due_date" bson:"next_due_date,omitempty"` // data do próximo lançamento automático
+	Recurring   bool               `json:"recurring"   bson:"recurring"`                     // true = lançamento recorrente
+	Frequency   RecurringFrequency `json:"frequency"   bson:"frequency,omitempty"`           // frequência do lançamento automático
+	NextDueDate *time.Time         `json:"next_due_date" bson:"next_due_date,omitempty"`     // data do próximo lançamento automático
 	CreatedAt   time.Time          `json:"created_at"  bson:"created_at"`
 	UpdatedAt   time.Time          `json:"updated_at"  bson:"updated_at"`
 }
@@ -56,10 +56,10 @@ type Transaction struct {
 // Validado automaticamente pelo Gin via tags `binding`.
 // Analogia .NET: record CreateTransactionRequest com DataAnnotations ([Required], [Range])
 type CreateTransactionInput struct {
-	Title       string             `json:"title"       binding:"required,min=3,max=100"`
-	Amount      float64            `json:"amount"      binding:"required,gt=0"`
-	Type        TransactionType    `json:"type"        binding:"required,oneof=income expense"`
-	Category    string             `json:"category"    binding:"required"`
+	Title       string          `json:"title"       binding:"required,min=3,max=100"`
+	Amount      float64         `json:"amount"      binding:"required,gt=0"`
+	Type        TransactionType `json:"type"        binding:"required,oneof=income expense"`
+	Category    string          `json:"category"    binding:"required"`
 	Description string             `json:"description"`
 	Date        time.Time          `json:"date"        binding:"required"`
 	Recurring   bool               `json:"recurring"`
@@ -70,10 +70,10 @@ type CreateTransactionInput struct {
 // Todos os campos são opcionais — apenas os enviados serão atualizados (PATCH semantics).
 // Analogia .NET: record UpdateTransactionRequest com campos anuláveis
 type UpdateTransactionInput struct {
-	Title       string             `json:"title"`
-	Amount      float64            `json:"amount"`
-	Type        TransactionType    `json:"type"`
-	Category    string             `json:"category"`
+	Title       string          `json:"title"`
+	Amount      float64         `json:"amount"`
+	Type        TransactionType `json:"type"`
+	Category    string          `json:"category"`
 	Description string             `json:"description"`
 	Date        time.Time          `json:"date"`
 	Recurring   *bool              `json:"recurring"`
@@ -89,8 +89,8 @@ type TransactionFilter struct {
 	Title     string          `form:"title"`
 	StartDate time.Time       `form:"start_date" time_format:"2006-01-02"`
 	EndDate   time.Time       `form:"end_date"   time_format:"2006-01-02"`
-	Page      int             `form:"page"`  // página atual (1-based, padrão 1)
-	Limit     int             `form:"limit"` // itens por página (padrão 20, máx 100)
+	Page      int             `form:"page"`      // página atual (1-based, padrão 1)
+	Limit     int             `form:"limit"`     // itens por página (padrão 20, máx 100)
 }
 
 // PaginatedTransactions é a resposta paginada da listagem de transações.

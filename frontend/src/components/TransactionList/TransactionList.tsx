@@ -151,6 +151,13 @@ export function TransactionList({
                   <span className={styles.description}>{transaction.description}</span>
                 </>
               )}
+              {transaction.tags && transaction.tags.length > 0 && (
+                <div className={styles.tagChips}>
+                  {transaction.tags.map(tag => (
+                    <span key={tag} className={styles.tagChip}>#{tag}</span>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 

@@ -31,47 +31,52 @@ func NewTransactionService(repo interfaces.TransactionRepository) interfaces.Tra
 	return &TransactionService{repository: repo}
 }
 
-// GetAll converte o filtro de domínio em um filtro BSON e delega ao repositório.
-// Constrói o filtro dinamicamente — apenas campos preenchidos são incluídos na query.
-// Analogia .NET: método com ISpecification<Transaction> ou Expression<Func<Transaction, bool>>
-func (s *TransactionService) GetAll(ctx context.Context, filter *models.TransactionFilter) ([]models.Transaction, error) {
+
+// GetPaginated aplica os filtros de domínio e delega ao repositório com paginação.
+// Lógica de filtro idêntica ao GetAll — centralizada para evitar duplicação.
+func (s *TransactionService) GetPaginated(
+	ctx context.Context,
+	filter *models.TransactionFilter,
+) (*models.PaginatedTransactions, error) {
+	mongoFilter := s.buildMongoFilter(filter)
+
+	page  := filter.Page
+	limit := filter.Limit
+	if page  < 1  { page  = 1  }
+	if limit < 1  { limit = 20 }
+
+	return s.repository.FindPaginated(ctx, mongoFilter, page, limit)
+}
+
+// buildMongoFilter converte o TransactionFilter de domínio em um filtro BSON.
+// Centraliza a lógica compartilhada entre GetAll e GetPaginated.
+func (s *TransactionService) buildMongoFilter(filter *models.TransactionFilter) bson.M {
 	mongoFilter := bson.M{}
-
-	// Retorna todas as transações se nenhum filtro for fornecido
 	if filter == nil {
-		return s.repository.FindAll(ctx, mongoFilter)
+		return mongoFilter
 	}
-
-	// Aplica cada filtro apenas se o campo foi preenchido
 	if filter.Type != "" {
 		mongoFilter["type"] = filter.Type
 	}
 	if filter.Category != "" {
 		mongoFilter["category"] = filter.Category
 	}
-
-	// Busca parcial por título (case-insensitive) usando regex do MongoDB
-	// Analogia .NET: .Where(t => t.Title.Contains(filter.Title, StringComparison.OrdinalIgnoreCase))
 	if filter.Title != "" {
-		mongoFilter["title"] = bson.M{
-			"$regex":   filter.Title,
-			"$options": "i",
-		}
+		mongoFilter["title"] = bson.M{"$regex": filter.Title, "$options": "i"}
 	}
-
-	// Filtro de intervalo de datas — aceita apenas início, apenas fim ou ambos
 	if !filter.StartDate.IsZero() || !filter.EndDate.IsZero() {
 		dateFilter := bson.M{}
-		if !filter.StartDate.IsZero() {
-			dateFilter["$gte"] = filter.StartDate
-		}
-		if !filter.EndDate.IsZero() {
-			dateFilter["$lte"] = filter.EndDate
-		}
+		if !filter.StartDate.IsZero() { dateFilter["$gte"] = filter.StartDate }
+		if !filter.EndDate.IsZero()   { dateFilter["$lte"] = filter.EndDate   }
 		mongoFilter["date"] = dateFilter
 	}
+	return mongoFilter
+}
 
-	return s.repository.FindAll(ctx, mongoFilter)
+// GetAll converte o filtro e retorna todas as transações sem paginação.
+// Usado pelo frontend para filtros de período (client-side) onde todos os dados são necessários.
+func (s *TransactionService) GetAll(ctx context.Context, filter *models.TransactionFilter) ([]models.Transaction, error) {
+	return s.repository.FindAll(ctx, s.buildMongoFilter(filter))
 }
 
 // GetByID valida o formato do ID, busca a transação e trata o caso não encontrado.
@@ -110,6 +115,14 @@ func (s *TransactionService) Create(ctx context.Context, input *models.CreateTra
 		Category:    input.Category,
 		Description: input.Description,
 		Date:        input.Date,
+		Recurring:   input.Recurring,
+		Frequency:   input.Frequency,
+	}
+
+	// Se recorrente, calcula a data do primeiro próximo lançamento
+	if input.Recurring && input.Frequency != "" {
+		nextDue := calculateNextDue(input.Date, input.Frequency)
+		transaction.NextDueDate = &nextDue
 	}
 
 	return s.repository.Create(ctx, transaction)
@@ -144,6 +157,16 @@ func (s *TransactionService) Update(ctx context.Context, id string, input *model
 	}
 	if !input.Date.IsZero() {
 		update["date"] = input.Date
+	}
+	if input.Recurring != nil {
+		update["recurring"] = *input.Recurring
+		if !*input.Recurring {
+			update["frequency"]     = ""
+			update["next_due_date"] = nil
+		}
+	}
+	if input.Frequency != "" {
+		update["frequency"] = input.Frequency
 	}
 
 	return s.repository.Update(ctx, objectID, update)

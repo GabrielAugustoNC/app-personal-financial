@@ -1,0 +1,250 @@
+.page {
+  display       : flex;
+  flex-direction: column;
+  flex          : 1;
+  gap           : $space-5;
+  padding       : $space-8;
+  width         : 100%;
+
+  @include tablet { padding: $space-5; }
+  @include mobile { padding: $space-4; }
+}
+
+.header {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap      : $space-4;
+}
+
+.title {
+  font-size     : 1.5rem;
+  font-weight   : 700;
+  color         : $color-text-primary;
+  letter-spacing: -0.02em;
+  margin        : 0;
+}
+
+.subtitle {
+  font-size : 0.8rem;
+  color     : $color-text-muted;
+  margin-top: 3px;
+}
+
+.actions {
+  display    : flex;
+  align-items: center;
+  gap        : $space-2;
+  flex-wrap  : wrap;
+}
+
+.quickFilters {
+  display      : flex;
+  align-items  : center;
+  gap          : $space-1;
+  background   : rgba(255,255,255,0.03);
+  border       : 1px solid $color-border-medium;
+  border-radius: $radius-md;
+  padding      : 3px;
+}
+
+.quickBtn {
+  display      : inline-flex;
+  align-items  : center;
+  gap          : $space-1;
+  padding      : $space-1 $space-3;
+  border-radius: $radius-sm;
+  font-size    : 0.78rem;
+  font-weight  : 500;
+  color        : $color-text-muted;
+  border       : 1px solid transparent;
+  cursor       : pointer;
+  transition   : all $transition-fast;
+
+  &:hover { color: $color-text-secondary; }
+
+  &.quickActive {
+    background  : $color-accent-dim;
+    border-color: rgba($color-accent, 0.3);
+    color       : $color-accent-light;
+  }
+}
+
+.filterBtn {
+  @include btn-base;
+  font-size : 0.78rem;
+  background: rgba(255,255,255,0.04);
+  border    : 1px solid $color-border-medium;
+  color     : $color-text-secondary;
+  position  : relative;
+  &:hover { background: rgba(255,255,255,0.07); }
+  &.filterBtnActive { border-color: $color-border-active; color: $color-accent-light; }
+}
+
+.filterBadge {
+  @include flex-center;
+  width        : 16px;
+  height       : 16px;
+  border-radius: $radius-full;
+  background   : $color-accent;
+  color        : #fff;
+  font-size    : 0.65rem;
+  font-weight  : 700;
+  position     : absolute;
+  top          : -6px;
+  right        : -6px;
+}
+
+.clearBtn {
+  @include btn-base;
+  background: rgba(255,255,255,0.04);
+  border    : 1px solid $color-border-medium;
+  color     : $color-text-muted;
+  padding   : $space-2;
+  &:hover { color: $color-expense; background: $color-expense-bg; }
+}
+
+.newBtn {
+  @include btn-base;
+  background: $color-accent;
+  color     : #fff;
+  font-size : 0.82rem;
+  box-shadow: $shadow-accent;
+  &:hover { filter: brightness(1.1); }
+}
+
+.filterPanel {
+  @include card;
+  padding: $space-5;
+  @include flex-col;
+  gap    : $space-4;
+}
+
+.filterGrid {
+  display              : grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap                  : $space-4;
+}
+
+.filterField  { @include flex-col; gap: $space-1; }
+
+.filterLabel {
+  font-size     : 0.7rem;
+  font-weight   : 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color         : $color-text-muted;
+}
+
+.filterInput,
+.filterSelect { @include input-base; font-size: 0.82rem; padding: $space-2 $space-3; }
+.filterSelect  { appearance: none; cursor: pointer; }
+
+.filterActions {
+  display        : flex;
+  justify-content: flex-end;
+  gap            : $space-2;
+}
+
+.cancelFilterBtn {
+  @include btn-base;
+  font-size : 0.78rem;
+  background: rgba(255,255,255,0.04);
+  border    : 1px solid $color-border-medium;
+  color     : $color-text-muted;
+}
+
+.applyBtn {
+  @include btn-base;
+  font-size : 0.78rem;
+  background: $color-accent;
+  color     : #fff;
+  &:hover   { filter: brightness(1.1); }
+}
+
+.card {
+  @include card;
+  @include flex-col;
+  gap    : $space-4;
+  padding: $space-5 $space-6;
+}
+
+.cardHeader {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap      : $space-3;
+}
+
+.cardTitle {
+  font-size     : 0.85rem;
+  font-weight   : 700;
+  color         : $color-text-secondary;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin        : 0;
+}
+
+.count {
+  font-size  : 0.78rem;
+  color      : $color-text-muted;
+  font-family: $font-mono;
+}
+
+.compGroup  { @include flex-col; gap: $space-3; }
+
+.compGroupLabel {
+  font-size     : 0.7rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : $color-text-muted;
+}
+
+.compTable { @include flex-col; gap: $space-1; }
+
+.compHead {
+  display              : grid;
+  grid-template-columns: 1fr 130px 130px 100px;
+  gap                  : $space-4;
+  padding              : $space-2 $space-4;
+  font-size            : 0.68rem;
+  font-weight          : 600;
+  text-transform       : uppercase;
+  letter-spacing       : 0.07em;
+  color                : $color-text-muted;
+  @include mobile { display: none; }
+}
+
+.compRow {
+  display              : grid;
+  grid-template-columns: 1fr 130px 130px 100px;
+  gap                  : $space-4;
+  align-items          : center;
+  padding              : $space-3 $space-4;
+  border-radius        : $radius-md;
+  border               : 1px solid $color-border;
+  background           : rgba(255,255,255,0.01);
+  transition           : border-color $transition-fast;
+  &:hover { border-color: $color-border-medium; }
+  @include mobile { grid-template-columns: 1fr; gap: $space-1; }
+}
+
+.compInfo  { @include flex-col; gap: 2px; min-width: 0; }
+.compTitle { font-size: 0.85rem; font-weight: 500; color: $color-text-primary; @include truncate; }
+.compCat   { font-size: 0.72rem; color: $color-text-muted; }
+.compVal   { font-size: 0.85rem; color: $color-text-secondary; text-align: right; }
+
+.compTrend {
+  display        : flex;
+  align-items    : center;
+  gap            : $space-1;
+  justify-content: flex-end;
+}
+
+.compPct { font-size: 0.82rem; font-weight: 600; }
+
+.empty {
+  font-size : 0.82rem;
+  color     : $color-text-muted;
+  text-align: center;
+  padding   : $space-8 0;
+}

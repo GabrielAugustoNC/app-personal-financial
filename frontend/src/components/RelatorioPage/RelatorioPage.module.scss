@@ -1,0 +1,296 @@
+.page {
+  display       : flex;
+  flex-direction: column;
+  flex          : 1;
+  gap           : $space-5;
+  padding       : $space-8;
+  width         : 100%;
+
+  @include tablet { padding: $space-5; }
+  @include mobile { padding: $space-4; }
+}
+
+// ---- Header ----
+.header {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap      : $space-4;
+}
+
+.title {
+  font-size     : 1.5rem;
+  font-weight   : 700;
+  color         : $color-text-primary;
+  letter-spacing: -0.02em;
+  margin        : 0;
+}
+
+.subtitle {
+  font-size : 0.8rem;
+  color     : $color-text-muted;
+  margin-top: 3px;
+}
+
+.headerActions {
+  display    : flex;
+  align-items: center;
+  gap        : $space-3;
+}
+
+.yearSelect {
+  @include input-base;
+  width     : 110px;
+  padding   : $space-2 $space-3;
+  font-size : 0.875rem;
+  cursor    : pointer;
+  appearance: none;
+}
+
+.exportBtn {
+  @include btn-base;
+  background: $color-accent;
+  color     : #fff;
+  font-size : 0.82rem;
+  box-shadow: $shadow-accent;
+  &:hover:not(:disabled) { filter: brightness(1.1); }
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+// ---- Skeleton ----
+.skeletonGrid {
+  display              : grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap                  : $space-4;
+  @include tablet { grid-template-columns: repeat(2, 1fr); }
+  @include mobile { grid-template-columns: 1fr; }
+}
+
+.skeletonKpi { height: 110px; border-radius: $radius-lg; }
+
+// ---- Empty state ----
+.empty {
+  @include flex-col;
+  @include flex-center;
+  gap       : $space-4;
+  padding   : $space-16;
+  color     : $color-text-muted;
+  font-size : 0.9rem;
+  text-align: center;
+}
+
+.emptyIcon { opacity: 0.4; }
+
+// ---- KPI Grid ----
+.kpiGrid {
+  display              : grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap                  : $space-4;
+  @include tablet { grid-template-columns: repeat(2, 1fr); }
+  @include mobile { grid-template-columns: 1fr; }
+}
+
+.kpiCard {
+  @include card;
+  @include flex-col;
+  gap    : $space-2;
+  padding: $space-5;
+
+  &.kpiIncome  { border-color: $color-income-border;  background: $color-income-bg;  }
+  &.kpiExpense { border-color: $color-expense-border; background: $color-expense-bg; }
+  &.kpiBalance { border-color: $color-income-border;  background: $color-income-bg;  }
+  &.kpiNegative{ border-color: $color-expense-border; background: $color-expense-bg; }
+}
+
+.kpiHeader {
+  @include flex-between;
+}
+
+.kpiLabel {
+  font-size     : 0.7rem;
+  font-weight   : 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color         : $color-text-muted;
+}
+
+.kpiIcon { color: $color-text-muted; }
+
+.kpiValue {
+  font-size  : 1.3rem;
+  font-weight: 700;
+  color      : $color-text-primary;
+  line-height: 1.2;
+}
+
+.kpiSub {
+  font-size: 0.72rem;
+  color    : $color-text-muted;
+}
+
+// ---- Highlight row ----
+.highlightRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap    : $space-4;
+  @include mobile { grid-template-columns: 1fr; }
+}
+
+.highlightCard {
+  @include card;
+  @include flex-col;
+  gap    : $space-2;
+  padding: $space-5;
+
+  &.highlightBest  { border-color: $color-income-border;  background: $color-income-bg;  }
+  &.highlightWorst { border-color: $color-expense-border; background: $color-expense-bg; }
+}
+
+.highlightLabel {
+  font-size  : 0.75rem;
+  font-weight: 600;
+  color      : $color-text-muted;
+}
+
+.highlightMonth {
+  font-size  : 0.9rem;
+  font-weight: 600;
+  color      : $color-text-primary;
+}
+
+.highlightValue {
+  font-size  : 1.2rem;
+  font-weight: 700;
+  color      : $color-text-primary;
+}
+
+// ---- Card genérico ----
+.card {
+  @include card;
+  @include flex-col;
+  gap    : $space-5;
+  padding: $space-6;
+}
+
+.cardTitle {
+  font-size     : 0.82rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : $color-text-secondary;
+  margin        : 0;
+}
+
+// ---- Top categorias ----
+.catList { @include flex-col; gap: $space-3; }
+
+.catRow {
+  display    : grid;
+  grid-template-columns: 200px 1fr 160px;
+  align-items: center;
+  gap        : $space-4;
+  @include mobile { grid-template-columns: 1fr; gap: $space-1; }
+}
+
+.catMeta {
+  display    : flex;
+  align-items: center;
+  gap        : $space-2;
+}
+
+.catRank {
+  font-size  : 0.7rem;
+  font-weight: 700;
+  color      : $color-text-muted;
+  font-family: $font-mono;
+  width      : 18px;
+}
+
+.catDot {
+  width        : 8px;
+  height       : 8px;
+  border-radius: $radius-full;
+  flex-shrink  : 0;
+}
+
+.catName {
+  font-size  : 0.85rem;
+  font-weight: 500;
+  color      : $color-text-primary;
+  flex       : 1;
+  @include truncate;
+}
+
+.catCount {
+  font-size  : 0.7rem;
+  color      : $color-text-muted;
+  font-family: $font-mono;
+}
+
+.catBarTrack {
+  height       : 6px;
+  border-radius: $radius-full;
+  background   : rgba(255,255,255,0.06);
+  overflow     : hidden;
+}
+
+.catBarFill {
+  height       : 100%;
+  border-radius: $radius-full;
+  transition   : width 0.4s ease;
+  opacity      : 0.85;
+}
+
+.catValues {
+  display        : flex;
+  align-items    : center;
+  justify-content: flex-end;
+  gap            : $space-3;
+}
+
+.catAmount {
+  font-size  : 0.85rem;
+  font-weight: 500;
+  color      : $color-text-primary;
+}
+
+.catPct {
+  font-size  : 0.72rem;
+  color      : $color-text-muted;
+  font-family: $font-mono;
+  min-width  : 36px;
+  text-align : right;
+}
+
+// ---- Tabela mensal ----
+.monthTable { @include flex-col; gap: $space-1; }
+
+.monthHead {
+  display              : grid;
+  grid-template-columns: 80px 1fr 1fr 1fr;
+  gap                  : $space-4;
+  padding              : $space-2 $space-4;
+  font-size            : 0.68rem;
+  font-weight          : 600;
+  text-transform       : uppercase;
+  letter-spacing       : 0.07em;
+  color                : $color-text-muted;
+}
+
+.monthRow {
+  display              : grid;
+  grid-template-columns: 80px 1fr 1fr 1fr;
+  gap                  : $space-4;
+  align-items          : center;
+  padding              : $space-3 $space-4;
+  border-radius        : $radius-md;
+  border               : 1px solid $color-border;
+  background           : rgba(255,255,255,0.01);
+  transition           : border-color $transition-fast;
+
+  &:hover { border-color: $color-border-medium; }
+}
+
+.monthLabel   { font-size: 0.82rem; font-weight: 500; color: $color-text-primary; }
+.monthIncome  { font-size: 0.82rem; color: $color-income; text-align: right; }
+.monthExpense { font-size: 0.82rem; color: $color-expense; text-align: right; }
+.monthBalance { font-size: 0.85rem; font-weight: 600; text-align: right; }

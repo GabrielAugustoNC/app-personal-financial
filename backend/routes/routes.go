@@ -35,9 +35,11 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 	transactionService := services.NewTransactionService(transactionRepo)
 	transactionHandler := handlers.NewTransactionHandler(transactionService)
 
-	analyticsRepo    := repositories.NewMongoAnalyticsRepository(db)
-	analyticsService := services.NewAnalyticsService(analyticsRepo)
-	analyticsHandler := handlers.NewAnalyticsHandler(analyticsService)
+	analyticsRepo       := repositories.NewMongoAnalyticsRepository(db)
+	analyticsService    := services.NewAnalyticsService(analyticsRepo)
+	analyticsHandler    := handlers.NewAnalyticsHandler(analyticsService)
+	annualReportRepo    := repositories.NewMongoAnnualReportRepository(db)
+	annualReportHandler := handlers.NewAnnualReportHandler(annualReportRepo)
 
 	walletRepo    := repositories.NewMongoWalletRepository(db)
 	walletService := services.NewWalletService(walletRepo)
@@ -86,6 +88,7 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 		}
 
 		api.GET("/analytics/overview", analyticsHandler.GetOverview)
+		api.GET("/analytics/annual",   annualReportHandler.GetAnnualReport)
 
 		w := api.Group("/wallet")
 		{

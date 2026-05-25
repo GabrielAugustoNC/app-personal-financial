@@ -38,6 +38,7 @@ interface FormState {
   date       : string;
   recurring  : boolean;
   frequency  : RecurringFrequency;
+  tags       : string[];
 }
 
 interface ImportState {
@@ -65,6 +66,7 @@ const DEFAULT_FORM: FormState = {
   date       : new Date().toISOString().substring(0, 10),
   recurring  : false,
   frequency  : 'monthly',
+  tags       : [],
 };
 
 const DEFAULT_IMPORT: ImportState = {
@@ -109,6 +111,7 @@ export function TransactionForm({ onSubmit, onClose, onRefetch, editData }: Tran
         date       : formatDateInput(editData.date),
         recurring  : editData.recurring ?? false,
         frequency  : (editData.frequency as RecurringFrequency) ?? 'monthly',
+        tags       : editData.tags ?? [],
       });
     }
   }, [editData]);
@@ -170,6 +173,7 @@ export function TransactionForm({ onSubmit, onClose, onRefetch, editData }: Tran
       date       : new Date(form.date).toISOString(),
       recurring  : form.recurring,
       frequency  : form.recurring ? form.frequency : undefined,
+      tags       : form.tags.length > 0 ? form.tags : undefined,
     };
     setIsSubmitting(true);
     try { await onSubmit(payload); onClose(); }
@@ -353,6 +357,16 @@ export function TransactionForm({ onSubmit, onClose, onRefetch, editData }: Tran
                 Descrição <span className={styles.optional}>(opcional)</span>
               </label>
               <textarea id="description" name="description" className={styles.textarea} value={form.description} onChange={handleChange} placeholder="Detalhes adicionais..." rows={2} />
+            </div>
+
+            {/* ---- Tags ---- */}
+            <div className={styles.field}>
+              <label className={styles.label} htmlFor="tags">Tags</label>
+              <TagInput
+                tags={form.tags}
+                onChange={newTags => setForm(prev => ({ ...prev, tags: newTags }))}
+              />
+              <span className={styles.fieldHint}>Enter ou vírgula para adicionar · Backspace para remover</span>
             </div>
 
             {/* ---- Recorrência ---- */}

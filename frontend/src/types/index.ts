@@ -27,6 +27,7 @@ export interface Transaction {
   recurring     : boolean;
   frequency?    : RecurringFrequency;
   next_due_date?: string;
+  tags?         : string[];
 }
 
 // CreateTransactionInput define os dados necessários para criar uma nova transação.
@@ -40,6 +41,7 @@ export interface CreateTransactionInput {
   date        : string;
   recurring?  : boolean;
   frequency?  : RecurringFrequency;
+  tags?       : string[];
 }
 
 // UpdateTransactionInput define os dados para atualização parcial de uma transação.
@@ -53,6 +55,7 @@ export interface UpdateTransactionInput {
   date?        : string;
   recurring?   : boolean;
   frequency?   : RecurringFrequency;
+  tags?        : string[];
 }
 
 // TransactionFilter define os parâmetros aceitos para filtrar a listagem de transações.
@@ -63,6 +66,7 @@ export interface TransactionFilter {
   title?      : string;
   start_date? : string;
   end_date?   : string;
+  tag?        : string;
 }
 
 // TransactionSummary representa o resumo financeiro agregado retornado pelo backend.

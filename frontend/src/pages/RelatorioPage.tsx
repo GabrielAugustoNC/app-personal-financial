@@ -1,0 +1,339 @@
+// ============================================================
+// RelatorioPage — relatório anual consolidado.
+// Exibe KPIs, evolução mensal, top categorias e permite exportar PDF.
+// ============================================================
+
+import { useEffect, useState } from 'react';
+import type { AnnualReport }   from '@/types/annual_report';
+import { annualReportService } from '@/services/annualReportService';
+import { formatCurrency }      from '@/utils/format';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid,
+  Tooltip, ResponsiveContainer, Legend,
+} from 'recharts';
+import { FileDown, TrendingUp, TrendingDown, Calendar, Target } from 'lucide-react';
+import styles from './RelatorioPage.module.scss';
+
+const CURRENT_YEAR = new Date().getFullYear();
+const YEARS = Array.from({ length: 5 }, (_, i) => CURRENT_YEAR - i);
+
+// Formata número como percentual
+function fmtPct(v: number): string {
+  return `${v >= 0 ? '+' : ''}${v}%`;
+}
+
+// Gera e faz download do PDF do relatório anual
+async function exportPDF(report: AnnualReport): Promise<void> {
+  const { jsPDF }  = await import('jspdf');
+  const autoTable  = (await import('jspdf-autotable')).default;
+
+  const doc    = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const W      = doc.internal.pageSize.getWidth();
+  const margin = 14;
+  const PURPLE = [124, 106, 247] as [number, number, number];
+  const GREEN  = [0, 180, 130]   as [number, number, number];
+  const RED    = [220, 60, 100]  as [number, number, number];
+  const DARK   = [26, 26, 46]    as [number, number, number];
+  const GRAY   = [140, 140, 160] as [number, number, number];
+
+  // Header
+  doc.setFillColor(...PURPLE);
+  doc.rect(0, 0, W, 32, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(255, 255, 255);
+  doc.text(`Relatório Anual ${report.year}`, margin, 14);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(200, 195, 255);
+  doc.text(`Gerado em ${new Date().toLocaleDateString('pt-BR')}`, margin, 22);
+
+  let y = 42;
+
+  // KPIs
+  autoTable(doc, {
+    startY: y, margin: { left: margin, right: margin },
+    styles: { fontSize: 9, cellPadding: 3, textColor: DARK },
+    headStyles: { fillColor: PURPLE, textColor: [255,255,255] as [number,number,number], fontStyle: 'bold' },
+    columns: [{ header: 'Indicador', dataKey: 'label' }, { header: 'Valor', dataKey: 'value' }],
+    body: [
+      { label: 'Total de Receitas',       value: formatCurrency(report.total_income) },
+      { label: 'Total de Despesas',       value: formatCurrency(report.total_expenses) },
+      { label: 'Saldo Líquido',           value: formatCurrency(report.net_balance) },
+      { label: 'Taxa de Poupança',        value: `${report.savings_rate}%` },
+      { label: 'Meses Positivos',         value: `${report.positive_months} de ${report.positive_months + report.negative_months}` },
+      { label: 'Receita Média Mensal',    value: formatCurrency(report.avg_monthly_income) },
+      { label: 'Despesa Média Mensal',    value: formatCurrency(report.avg_monthly_expense) },
+      { label: 'Melhor Mês',             value: `${report.best_month.month} (${formatCurrency(report.best_month.balance)})` },
+      { label: 'Pior Mês',               value: `${report.worst_month.month} (${formatCurrency(report.worst_month.balance)})` },
+    ],
+  });
+
+  y = (doc as any).lastAutoTable.finalY + 10;
+
+  // Evolução mensal
+  doc.setFontSize(11); doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...DARK);
+  doc.text('Evolução Mensal', margin, y); y += 6;
+
+  autoTable(doc, {
+    startY: y, margin: { left: margin, right: margin },
+    styles: { fontSize: 9, cellPadding: 3, textColor: DARK },
+    headStyles: { fillColor: DARK, textColor: [255,255,255] as [number,number,number], fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [250,250,255] as [number,number,number] },
+    columns: [
+      { header: 'Mês',      dataKey: 'month' },
+      { header: 'Receitas', dataKey: 'income' },
+      { header: 'Despesas', dataKey: 'expenses' },
+      { header: 'Saldo',    dataKey: 'balance' },
+    ],
+    body: report.monthly_breakdown.map(m => ({
+      month   : m.month,
+      income  : formatCurrency(m.income),
+      expenses: formatCurrency(m.expenses),
+      balance : formatCurrency(m.balance),
+    })),
+    didDrawCell: (hookData: any) => {
+      if (hookData.section === 'body' && hookData.column.dataKey === 'balance') {
+        const raw = hookData.row.raw.balance as string;
+        hookData.cell.styles.textColor = raw.startsWith('-') ? RED : GREEN;
+      }
+    },
+  });
+
+  y = (doc as any).lastAutoTable.finalY + 10;
+  if (y > 220) { doc.addPage(); y = 20; }
+
+  // Top categorias
+  doc.setFontSize(11); doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...DARK);
+  doc.text('Top Categorias de Despesa', margin, y); y += 6;
+
+  autoTable(doc, {
+    startY: y, margin: { left: margin, right: margin },
+    styles: { fontSize: 9, cellPadding: 3, textColor: DARK },
+    headStyles: { fillColor: RED, textColor: [255,255,255] as [number,number,number], fontStyle: 'bold' },
+    columns: [
+      { header: 'Categoria',  dataKey: 'category' },
+      { header: 'Total',      dataKey: 'amount' },
+      { header: '% do Total', dataKey: 'pct' },
+      { header: 'Qtd',        dataKey: 'count' },
+    ],
+    body: report.top_categories.map(c => ({
+      category: c.category,
+      amount  : formatCurrency(c.amount),
+      pct     : `${c.percentage}%`,
+      count   : c.count,
+    })),
+  });
+
+  // Rodapé
+  const pages = doc.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) {
+    doc.setPage(i);
+    doc.setFontSize(7); doc.setTextColor(...GRAY);
+    doc.text(
+      `Finanças App · Relatório ${report.year} · Página ${i} de ${pages}`,
+      margin, doc.internal.pageSize.getHeight() - 8
+    );
+  }
+
+  doc.save(`relatorio-anual-${report.year}.pdf`);
+}
+
+export function RelatorioPage() {
+  const [year, setYear]         = useState<number>(CURRENT_YEAR);
+  const [report, setReport]     = useState<AnnualReport | null>(null);
+  const [loading, setLoading]   = useState<boolean>(true);
+  const [exporting, setExporting] = useState<boolean>(false);
+
+  useEffect(() => {
+    setLoading(true);
+    annualReportService.getAnnualReport(year)
+      .then(setReport)
+      .catch(() => setReport(null))
+      .finally(() => setLoading(false));
+  }, [year]);
+
+  async function handleExport(): Promise<void> {
+    if (!report) return;
+    setExporting(true);
+    try { await exportPDF(report); }
+    finally { setExporting(false); }
+  }
+
+  return (
+    <div className={styles.page}>
+      {/* Header */}
+      <header className={styles.header}>
+        <div>
+          <h1 className={styles.title}>Relatório Anual</h1>
+          <p className={styles.subtitle}>Visão consolidada do ano fiscal</p>
+        </div>
+        <div className={styles.headerActions}>
+          <select
+            className={styles.yearSelect}
+            value={year}
+            onChange={e => setYear(Number(e.target.value))}
+          >
+            {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+          <button
+            className={styles.exportBtn}
+            onClick={handleExport}
+            disabled={exporting || !report}
+          >
+            <FileDown size={15} />
+            {exporting ? 'Gerando...' : 'Exportar PDF'}
+          </button>
+        </div>
+      </header>
+
+      {loading ? (
+        <div className={styles.skeletonGrid}>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className={`skeleton ${styles.skeletonKpi}`} />
+          ))}
+        </div>
+      ) : !report || report.monthly_breakdown.length === 0 ? (
+        <div className={styles.empty}>
+          <Calendar size={36} className={styles.emptyIcon} />
+          <p>Nenhuma transação registrada em {year}.</p>
+        </div>
+      ) : (
+        <>
+          {/* KPI Cards */}
+          <div className={styles.kpiGrid}>
+            <div className={`${styles.kpiCard} ${styles.kpiIncome}`}>
+              <div className={styles.kpiHeader}>
+                <span className={styles.kpiLabel}>Total Receitas</span>
+                <TrendingUp size={16} className={styles.kpiIcon} />
+              </div>
+              <span className={`${styles.kpiValue} mono`}>{formatCurrency(report.total_income)}</span>
+              <span className={styles.kpiSub}>Média: {formatCurrency(report.avg_monthly_income)}/mês</span>
+            </div>
+
+            <div className={`${styles.kpiCard} ${styles.kpiExpense}`}>
+              <div className={styles.kpiHeader}>
+                <span className={styles.kpiLabel}>Total Despesas</span>
+                <TrendingDown size={16} className={styles.kpiIcon} />
+              </div>
+              <span className={`${styles.kpiValue} mono`}>{formatCurrency(report.total_expenses)}</span>
+              <span className={styles.kpiSub}>Média: {formatCurrency(report.avg_monthly_expense)}/mês</span>
+            </div>
+
+            <div className={`${styles.kpiCard} ${report.net_balance >= 0 ? styles.kpiBalance : styles.kpiNegative}`}>
+              <div className={styles.kpiHeader}>
+                <span className={styles.kpiLabel}>Saldo Líquido</span>
+                <Target size={16} className={styles.kpiIcon} />
+              </div>
+              <span className={`${styles.kpiValue} mono`}>{formatCurrency(report.net_balance)}</span>
+              <span className={styles.kpiSub}>Taxa de poupança: {report.savings_rate}%</span>
+            </div>
+
+            <div className={styles.kpiCard}>
+              <div className={styles.kpiHeader}>
+                <span className={styles.kpiLabel}>Meses Positivos</span>
+                <Calendar size={16} className={styles.kpiIcon} />
+              </div>
+              <span className={`${styles.kpiValue} mono`}>{report.positive_months}</span>
+              <span className={styles.kpiSub}>
+                {report.negative_months} meses negativos
+              </span>
+            </div>
+          </div>
+
+          {/* Melhor e pior mês */}
+          <div className={styles.highlightRow}>
+            <div className={`${styles.highlightCard} ${styles.highlightBest}`}>
+              <span className={styles.highlightLabel}>🏆 Melhor mês</span>
+              <span className={`${styles.highlightMonth}`}>{report.best_month.month}/{year}</span>
+              <span className={`${styles.highlightValue} mono`}>{formatCurrency(report.best_month.balance)}</span>
+            </div>
+            <div className={`${styles.highlightCard} ${styles.highlightWorst}`}>
+              <span className={styles.highlightLabel}>⚠️ Pior mês</span>
+              <span className={styles.highlightMonth}>{report.worst_month.month}/{year}</span>
+              <span className={`${styles.highlightValue} mono`}>{formatCurrency(report.worst_month.balance)}</span>
+            </div>
+          </div>
+
+          {/* Gráfico de evolução mensal */}
+          <div className={styles.card}>
+            <h2 className={styles.cardTitle}>Evolução Mensal — {year}</h2>
+            <ResponsiveContainer width="100%" height={260}>
+              <BarChart data={report.monthly_breakdown} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
+                <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" />
+                <XAxis dataKey="month" tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={(v: number) => formatCurrency(v)} tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+                <Tooltip
+                  contentStyle={{ background: '#111120', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, fontSize: 12, color: '#EEEEFF' }}
+                  itemStyle={{ color: '#EEEEFF' }}
+                  formatter={(v: number) => formatCurrency(v)}
+                />
+                <Legend wrapperStyle={{ fontSize: 12, color: '#8888AA' }} />
+                <Bar dataKey="income"   name="Receitas" fill="#00D9A3" radius={[4,4,0,0]} />
+                <Bar dataKey="expenses" name="Despesas" fill="#FF5B7F" radius={[4,4,0,0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Top categorias */}
+          <div className={styles.card}>
+            <h2 className={styles.cardTitle}>Top 5 Categorias de Despesa</h2>
+            <div className={styles.catList}>
+              {report.top_categories.map((cat, i) => {
+                const colors = ['#7C6AF7','#FF5B7F','#F59E0B','#60A5FA','#10B981'];
+                return (
+                  <div key={cat.category} className={styles.catRow}>
+                    <div className={styles.catMeta}>
+                      <span className={styles.catRank}>#{i + 1}</span>
+                      <span className={styles.catDot} style={{ background: colors[i] }} />
+                      <span className={styles.catName}>{cat.category}</span>
+                      <span className={styles.catCount}>{cat.count}x</span>
+                    </div>
+                    <div className={styles.catBarTrack}>
+                      <div
+                        className={styles.catBarFill}
+                        style={{ width: `${cat.percentage}%`, background: colors[i] }}
+                      />
+                    </div>
+                    <div className={styles.catValues}>
+                      <span className={`${styles.catAmount} mono`}>{formatCurrency(cat.amount)}</span>
+                      <span className={styles.catPct}>{cat.percentage}%</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Tabela mensal detalhada */}
+          <div className={styles.card}>
+            <h2 className={styles.cardTitle}>Detalhamento Mensal</h2>
+            <div className={styles.monthTable}>
+              <div className={styles.monthHead}>
+                <span>Mês</span>
+                <span>Receitas</span>
+                <span>Despesas</span>
+                <span>Saldo</span>
+              </div>
+              {report.monthly_breakdown.map(m => (
+                <div key={m.month} className={styles.monthRow}>
+                  <span className={styles.monthLabel}>{m.month}/{year}</span>
+                  <span className={`${styles.monthIncome} mono`}>{formatCurrency(m.income)}</span>
+                  <span className={`${styles.monthExpense} mono`}>{formatCurrency(m.expenses)}</span>
+                  <span
+                    className={`${styles.monthBalance} mono`}
+                    style={{ color: m.balance >= 0 ? 'var(--color-income)' : 'var(--color-expense)' }}
+                  >
+                    {formatCurrency(m.balance)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
