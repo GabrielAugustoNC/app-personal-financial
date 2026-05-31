@@ -1,13 +1,12 @@
 .dashboard {
   @include flex-col;
-  flex     : 1;
-  gap      : $space-6;
-  padding  : $space-8;
-  width    : 100%;
-  animation: fadeIn 0.3s ease both;
+  flex   : 1;
+  gap    : $space-6;
+  padding: $space-8;
+  width  : 100%;
 
-  @include tablet { padding: $space-5; }
-  @include mobile { padding: $space-4; }
+  @include tablet { padding: $space-5; gap: $space-5; }
+  @include mobile { padding: $space-4; gap: $space-4; }
 }
 
 // ---- Header ----
@@ -17,218 +16,192 @@
   gap      : $space-4;
 }
 
+.headerLeft {}
+
 .pageTitle {
-  font-size     : 1.5rem;
-  font-weight   : 600;
+  font-size     : 1.75rem;
+  font-weight   : 800;
+  letter-spacing: -0.03em;
   color         : $color-text-primary;
-  letter-spacing: -0.02em;
+  margin        : 0;
 }
 
 .pageSubtitle {
   font-size : 0.8rem;
   color     : $color-text-muted;
-  margin-top: $space-1;
+  margin-top: 4px;
 }
 
 .headerActions {
   display    : flex;
   align-items: center;
-  gap        : $space-3;
+  gap        : $space-2;
+  flex-wrap  : wrap;
 }
 
-
-.headerLeft { @include flex-col; gap: 2px; }
-
-// ---- Quick filters (Todas / Receitas / Despesas) ----
+// ---- Quick filters ----
 .quickFilters {
-  display    : flex;
-  align-items: center;
-  gap        : $space-1;
-  background : rgba(255,255,255,0.03);
-  border     : 1px solid $color-border-medium;
-  border-radius: $radius-md;
-  padding    : 3px;
+  display      : flex;
+  align-items  : center;
+  gap          : 3px;
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border;
+  border-radius: $radius-full;
+  padding      : 3px;
 }
 
 .quickBtn {
-  @include flex-center;
+  display      : inline-flex;
+  align-items  : center;
   gap          : $space-1;
-  padding      : $space-2 $space-3;
-  border-radius: $radius-sm;
-  font-size    : 0.8rem;
+  padding      : $space-1 $space-3;
+  border-radius: $radius-full;
+  font-size    : 0.78rem;
   font-weight  : 500;
   color        : $color-text-muted;
+  border       : none;
+  cursor       : pointer;
   transition   : all $transition-fast;
-  white-space  : nowrap;
+  background   : transparent;
 
-  &:hover { color: $color-text-secondary; background: rgba(255,255,255,0.04); }
+  &:hover { color: $color-text-secondary; }
 
-  &.quickActive {
-    &.quick-default { background: $color-accent-dim; color: $color-accent-light; border: 1px solid rgba($color-accent, 0.25); }
-    &.quick-income  { background: $color-income-bg;  color: $color-income;       border: 1px solid $color-income-border; }
-    &.quick-expense { background: $color-expense-bg; color: $color-expense;      border: 1px solid $color-expense-border; }
-  }
+  &.quick-income.quickActive  { background: $color-income-bg;  color: $color-income;  border: 1px solid $color-income-border; }
+  &.quick-expense.quickActive { background: $color-expense-bg; color: $color-expense; border: 1px solid $color-expense-border; }
+  &.quick-default.quickActive { background: $color-accent-dim; color: $color-accent-light; }
 }
 
 .divider {
   width     : 1px;
-  height    : 24px;
+  height    : 20px;
   background: $color-border-medium;
   flex-shrink: 0;
 }
 
+// ---- Filter button ----
 .filterBtn {
   @include btn-base;
-  position   : relative;
-  color      : $color-text-secondary;
-  background : rgba(255, 255, 255, 0.04);
-  border     : 1px solid $color-border-medium;
+  font-size : 0.78rem;
+  background: $color-bg-elevated;
+  border    : 1px solid $color-border-medium;
+  color     : $color-text-secondary;
+  border-radius: $radius-full;
+  position  : relative;
 
-  &:hover { background: rgba(255, 255, 255, 0.07); }
-
-  &.filterBtnActive {
-    background   : $color-accent-dim;
-    border-color : rgba($color-accent, 0.35);
-    color        : $color-accent-light;
-  }
+  &:hover { border-color: $color-border-strong; }
+  &.filterBtnActive { border-color: var(--color-accent); color: $color-accent-light; }
 }
 
 .filterBadge {
   @include flex-center;
-  width         : 18px;
-  height        : 18px;
-  border-radius : $radius-full;
-  background    : $color-accent;
-  color         : #fff;
-  font-size     : 0.65rem;
-  font-weight   : 700;
-  margin-left   : $space-1;
-}
-
-.newBtn {
-  @include btn-base;
-  background : $color-accent;
-  color      : #fff;
-  padding    : $space-2 $space-5;
-  font-size  : 0.875rem;
-
-  &:hover { filter: brightness(1.1); box-shadow: $shadow-accent; }
-}
-
-// ---- Painel de Filtros ----
-.filterPanel {
-  @include card;
-  @include flex-col;
-  gap    : $space-5;
-  padding: $space-5 $space-6;
-}
-
-.filterGrid {
-  display              : grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap                  : $space-4;
-
-  @include tablet {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @include mobile {
-    grid-template-columns: 1fr;
-  }
-}
-
-.filterField {
-  @include flex-col;
-  gap: $space-2;
-}
-
-.filterLabel {
-  font-size     : 0.7rem;
-  font-weight   : 600;
-  color         : $color-text-secondary;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.filterInput {
-  @include input-base;
-  padding   : $space-2 $space-3;
-  font-size : 0.82rem;
-
-  // Estilo para o date picker no tema dark
-  color-scheme: dark;
-}
-
-.filterSelect {
-  @include input-base;
-  padding   : $space-2 $space-3;
-  font-size : 0.82rem;
-  appearance: none;
-  cursor    : pointer;
-
-  option {
-    background: $color-bg-card;
-    color     : $color-text-primary;
-  }
-}
-
-.filterActions {
-  @include flex-between;
-  padding-top : $space-3;
-  border-top  : 1px solid $color-border;
-  flex-wrap   : wrap;
-  gap         : $space-3;
-}
-
-.filterActionsRight {
-  display    : flex;
-  align-items: center;
-  gap        : $space-2;
+  width        : 16px;
+  height       : 16px;
+  border-radius: $radius-full;
+  background   : $color-accent;
+  color        : #fff;
+  font-size    : 0.62rem;
+  font-weight  : 700;
+  position     : absolute;
+  top : -5px; right: -5px;
 }
 
 .clearBtn {
   @include btn-base;
-  color    : $color-text-muted;
-  font-size: 0.8rem;
-  gap      : $space-1;
-
-  &:hover { color: $color-text-secondary; }
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border-medium;
+  color        : $color-text-muted;
+  padding      : $space-2;
+  border-radius: $radius-full;
+  &:hover { color: $color-expense; background: $color-expense-bg; }
 }
 
-.cancelFilterBtn {
+.newBtn {
   @include btn-base;
-  color      : $color-text-secondary;
-  background : rgba(255, 255, 255, 0.04);
-  border     : 1px solid $color-border-medium;
-
-  &:hover { background: rgba(255, 255, 255, 0.07); }
-}
-
-.applyBtn {
-  @include btn-base;
-  background : $color-accent;
-  color      : #fff;
-  padding    : $space-2 $space-5;
-
+  background   : $color-accent;
+  color        : #fff;
+  font-size    : 0.82rem;
+  border-radius: $radius-full;
+  box-shadow   : $shadow-accent;
   &:hover { filter: brightness(1.1); }
 }
 
-// ---- Seções ----
-.sectionTitle {
-  font-size     : 0.8rem;
-  font-weight   : 600;
-  color         : $color-text-secondary;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.chartCard {
+// ---- Filter Panel ----
+.filterPanel {
   @include card;
   @include flex-col;
   gap    : $space-5;
   padding: $space-6;
 }
 
+.filterGrid {
+  display              : grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap                  : $space-4;
+}
+
+.filterField  { @include flex-col; gap: $space-2; }
+.filterLabel  {
+  font-size     : 0.68rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : $color-text-muted;
+}
+.filterInput,
+.filterSelect  { @include input-base; font-size: 0.82rem; padding: $space-2 $space-4; }
+.filterSelect  { appearance: none; cursor: pointer; }
+.filterActions {
+  display        : flex;
+  justify-content: flex-end;
+  gap            : $space-2;
+}
+.cancelFilterBtn {
+  @include btn-base;
+  font-size    : 0.78rem;
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border;
+  color        : $color-text-muted;
+  border-radius: $radius-full;
+}
+.applyBtn {
+  @include btn-base;
+  font-size    : 0.78rem;
+  background   : $color-accent;
+  color        : #fff;
+  border-radius: $radius-full;
+  &:hover { filter: brightness(1.1); }
+}
+
+// ---- Chart card ----
+.chartCard {
+  @include card;
+  padding: $space-6;
+}
+
+.chartHeader {
+  @include flex-between;
+  margin-bottom: $space-5;
+  flex-wrap    : wrap;
+  gap          : $space-3;
+}
+
+.sectionTitle {
+  font-size     : 0.78rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : $color-text-muted;
+  margin        : 0;
+}
+
+.emptyChart {
+  font-size : 0.82rem;
+  color     : $color-text-muted;
+  text-align: center;
+  padding   : $space-12;
+}
+
+// ---- List card ----
 .listCard {
   @include card;
   @include flex-col;
@@ -238,26 +211,16 @@
 
 .listHeader {
   @include flex-between;
+  flex-wrap: wrap;
+  gap      : $space-3;
 }
 
 .count {
-  font-size    : 0.75rem;
-  font-family  : $font-mono;
-  color        : $color-text-muted;
-  background   : rgba(255, 255, 255, 0.04);
-  border       : 1px solid $color-border;
+  font-size  : 0.75rem;
+  color      : $color-text-muted;
+  font-family: $font-mono;
+  background : $color-bg-elevated;
+  padding    : 3px $space-3;
   border-radius: $radius-full;
-  padding      : 2px $space-3;
-}
-
-.chartHeader {
-  @include flex-between;
-  align-items: center;
-}
-
-.emptyChart {
-  font-size : 0.8rem;
-  color     : $color-text-muted;
-  text-align: center;
-  padding   : $space-8;
+  border     : 1px solid $color-border;
 }

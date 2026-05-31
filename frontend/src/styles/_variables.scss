@@ -1,95 +1,110 @@
 // ============================================================
-// Design Tokens — CSS custom properties com suporte a Dark/Light mode.
-// O tema é controlado pelo atributo data-theme="dark"|"light" no <html>.
-// Persistido no localStorage via useTheme hook.
+// Design System — Finanças App
+// Paleta inspirada no Nubank: roxo profundo, preto quase puro,
+// tipografia bold, espaçamentos generosos, raios grandes.
 // ============================================================
 
-// Tipografia
-$font-primary : 'Plus Jakarta Sans', sans-serif;
-$font-mono    : 'JetBrains Mono', monospace;
+$font-primary : 'Inter', 'Plus Jakarta Sans', sans-serif;
+$font-mono    : 'JetBrains Mono', 'Fira Code', monospace;
 
 // ---- Tema Dark (padrão) ----
 :root,
 [data-theme="dark"] {
-  --color-bg-deep        : #07070F;
-  --color-bg-base        : #0C0C18;
-  --color-bg-card        : #111120;
-  --color-bg-card-hover  : #16162A;
-  --color-bg-sidebar     : #09090F;
-  --color-bg-modal       : #0E0E1E;
-  --color-bg-input       : #0A0A18;
+  // Fundos em escala de profundidade
+  --color-bg-deep        : #06060A;
+  --color-bg-base        : #0A0A10;
+  --color-bg-card        : #13131C;
+  --color-bg-card-hover  : #18182400;
+  --color-bg-sidebar     : #0D0D14;
+  --color-bg-modal       : #111119;
+  --color-bg-input       : #0F0F18;
+  --color-bg-elevated    : #1A1A26;
 
-  --color-border         : rgba(255,255,255,0.06);
-  --color-border-medium  : rgba(255,255,255,0.10);
-  --color-border-strong  : rgba(255,255,255,0.16);
-  --color-border-active  : rgba(124,106,247,0.5);
+  // Bordas ultra-sutis
+  --color-border         : rgba(255,255,255,0.05);
+  --color-border-medium  : rgba(255,255,255,0.09);
+  --color-border-strong  : rgba(255,255,255,0.15);
+  --color-border-active  : rgba(130,10,209,0.6);
 
-  --color-accent         : #7C6AF7;
-  --color-accent-light   : #9D8EFF;
-  --color-accent-dim     : rgba(124,106,247,0.12);
-  --color-accent-glow    : rgba(124,106,247,0.25);
+  // Roxo Nubank — cor de destaque primária
+  --color-accent         : #820AD1;
+  --color-accent-light   : #A855F7;
+  --color-accent-bright  : #C084FC;
+  --color-accent-dim     : rgba(130,10,209,0.12);
+  --color-accent-glow    : rgba(130,10,209,0.3);
 
-  --color-income         : #00D9A3;
-  --color-income-bg      : rgba(0,217,163,0.08);
-  --color-income-border  : rgba(0,217,163,0.2);
-  --color-expense        : #FF5B7F;
-  --color-expense-bg     : rgba(255,91,127,0.08);
-  --color-expense-border : rgba(255,91,127,0.2);
-  --color-balance        : #60A5FA;
-  --color-balance-bg     : rgba(96,165,250,0.08);
-  --color-balance-border : rgba(96,165,250,0.2);
+  // Verde esmeralda — valores positivos/receitas
+  --color-income         : #00C2AA;
+  --color-income-bg      : rgba(0,194,170,0.08);
+  --color-income-border  : rgba(0,194,170,0.18);
 
-  --color-text-primary   : #EEEEFF;
-  --color-text-secondary : #8888AA;
-  --color-text-muted     : #44445A;
+  // Vermelho coral — valores negativos/despesas
+  --color-expense        : #E84D3D;
+  --color-expense-bg     : rgba(232,77,61,0.08);
+  --color-expense-border : rgba(232,77,61,0.18);
 
-  --shadow-card   : 0 1px 3px rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.2);
-  --shadow-modal  : 0 32px 64px rgba(0,0,0,0.7), 0 0 0 1px var(--color-border);
-  --shadow-accent : 0 0 24px var(--color-accent-glow);
+  // Azul — saldo
+  --color-balance        : #3B82F6;
+  --color-balance-bg     : rgba(59,130,246,0.08);
+  --color-balance-border : rgba(59,130,246,0.18);
+
+  // Hierarquia de texto
+  --color-text-primary   : #F0F0FF;
+  --color-text-secondary : #7B7B9A;
+  --color-text-muted     : #3D3D55;
+
+  // Sombras
+  --shadow-card   : 0 1px 2px rgba(0,0,0,0.6), 0 4px 16px rgba(0,0,0,0.3);
+  --shadow-modal  : 0 24px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+  --shadow-accent : 0 0 32px rgba(130,10,209,0.35);
+  --shadow-card-hover: 0 8px 32px rgba(0,0,0,0.4);
 }
 
 // ---- Tema Light ----
 [data-theme="light"] {
-  --color-bg-deep        : #F0F0F8;
-  --color-bg-base        : #F5F5FC;
+  --color-bg-deep        : #F4F3FF;
+  --color-bg-base        : #FAF9FF;
   --color-bg-card        : #FFFFFF;
-  --color-bg-card-hover  : #F8F8FF;
-  --color-bg-sidebar     : #EBEBF5;
+  --color-bg-card-hover  : #F8F7FF;
+  --color-bg-sidebar     : #EFEEFC;
   --color-bg-modal       : #FFFFFF;
-  --color-bg-input       : #F0F0F8;
+  --color-bg-input       : #F4F3FF;
+  --color-bg-elevated    : #EDEAFF;
 
-  --color-border         : rgba(0,0,0,0.07);
-  --color-border-medium  : rgba(0,0,0,0.12);
-  --color-border-strong  : rgba(0,0,0,0.18);
-  --color-border-active  : rgba(100,82,230,0.45);
+  --color-border         : rgba(0,0,0,0.06);
+  --color-border-medium  : rgba(0,0,0,0.10);
+  --color-border-strong  : rgba(0,0,0,0.15);
+  --color-border-active  : rgba(130,10,209,0.4);
 
-  --color-accent         : #6452E6;
-  --color-accent-light   : #7C6AF7;
-  --color-accent-dim     : rgba(100,82,230,0.08);
-  --color-accent-glow    : rgba(100,82,230,0.2);
+  --color-accent         : #820AD1;
+  --color-accent-light   : #6B21A8;
+  --color-accent-bright  : #7C3AED;
+  --color-accent-dim     : rgba(130,10,209,0.08);
+  --color-accent-glow    : rgba(130,10,209,0.2);
 
-  --color-income         : #00A87D;
-  --color-income-bg      : rgba(0,168,125,0.08);
-  --color-income-border  : rgba(0,168,125,0.2);
-  --color-expense        : #E03060;
-  --color-expense-bg     : rgba(224,48,96,0.08);
-  --color-expense-border : rgba(224,48,96,0.2);
+  --color-income         : #059669;
+  --color-income-bg      : rgba(5,150,105,0.07);
+  --color-income-border  : rgba(5,150,105,0.18);
+
+  --color-expense        : #DC2626;
+  --color-expense-bg     : rgba(220,38,38,0.07);
+  --color-expense-border : rgba(220,38,38,0.18);
+
   --color-balance        : #2563EB;
-  --color-balance-bg     : rgba(37,99,235,0.08);
-  --color-balance-border : rgba(37,99,235,0.2);
+  --color-balance-bg     : rgba(37,99,235,0.07);
+  --color-balance-border : rgba(37,99,235,0.18);
 
-  --color-text-primary   : #1A1A2E;
-  --color-text-secondary : #5A5A7A;
-  --color-text-muted     : #9A9AB0;
+  --color-text-primary   : #0F0F1A;
+  --color-text-secondary : #5B5B7A;
+  --color-text-muted     : #9B9BB0;
 
-  --shadow-card   : 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
-  --shadow-modal  : 0 16px 48px rgba(0,0,0,0.15), 0 0 0 1px var(--color-border);
-  --shadow-accent : 0 0 20px var(--color-accent-glow);
+  --shadow-card   : 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-modal  : 0 16px 64px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06);
+  --shadow-accent : 0 0 24px rgba(130,10,209,0.2);
+  --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.08);
 }
 
-// ---- Mapeamento SCSS das CSS variables ----
-// Os módulos SCSS usam estas variáveis SCSS que apontam para as CSS vars.
-// Ao mudar o tema, as CSS vars mudam automaticamente sem recompilação.
+// ---- Mapeamento SCSS ↔ CSS vars ----
 $color-bg-deep        : var(--color-bg-deep);
 $color-bg-base        : var(--color-bg-base);
 $color-bg-card        : var(--color-bg-card);
@@ -97,6 +112,7 @@ $color-bg-card-hover  : var(--color-bg-card-hover);
 $color-bg-sidebar     : var(--color-bg-sidebar);
 $color-bg-modal       : var(--color-bg-modal);
 $color-bg-input       : var(--color-bg-input);
+$color-bg-elevated    : var(--color-bg-elevated);
 
 $color-border         : var(--color-border);
 $color-border-medium  : var(--color-border-medium);
@@ -105,6 +121,7 @@ $color-border-active  : var(--color-border-active);
 
 $color-accent         : var(--color-accent);
 $color-accent-light   : var(--color-accent-light);
+$color-accent-bright  : var(--color-accent-bright);
 $color-accent-dim     : var(--color-accent-dim);
 $color-accent-glow    : var(--color-accent-glow);
 
@@ -122,22 +139,29 @@ $color-text-primary   : var(--color-text-primary);
 $color-text-secondary : var(--color-text-secondary);
 $color-text-muted     : var(--color-text-muted);
 
-$shadow-card   : var(--shadow-card);
-$shadow-modal  : var(--shadow-modal);
-$shadow-accent : var(--shadow-accent);
+$shadow-card       : var(--shadow-card);
+$shadow-modal      : var(--shadow-modal);
+$shadow-accent     : var(--shadow-accent);
+$shadow-card-hover : var(--shadow-card-hover);
 
-// ---- Tokens estáticos (não mudam com o tema) ----
+// ---- Espaçamento (base 4px) ----
 $space-1  :  4px; $space-2  :  8px; $space-3  : 12px; $space-4  : 16px;
 $space-5  : 20px; $space-6  : 24px; $space-8  : 32px; $space-10 : 40px;
 $space-12 : 48px; $space-16 : 64px;
 
-$radius-sm   :  6px; $radius-md   : 10px; $radius-lg   : 14px;
-$radius-xl   : 20px; $radius-full : 9999px;
+// ---- Raios — maiores que antes, mais modernos ----
+$radius-sm   :  8px;
+$radius-md   : 12px;
+$radius-lg   : 16px;
+$radius-xl   : 20px;
+$radius-2xl  : 28px;
+$radius-full : 9999px;
 
-$sidebar-width     : 220px;
-$header-height     :  64px;
-$content-max-width : 1200px;
+// ---- Layout ----
+$sidebar-width     : 240px;
+$content-max-width : 1280px;
 
-$transition-fast   : 0.12s ease;
-$transition-base   : 0.22s ease;
+// ---- Transições ----
+$transition-fast   : 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-base   : 0.2s  cubic-bezier(0.4, 0, 0.2, 1);
 $transition-smooth : 0.35s cubic-bezier(0.4, 0, 0.2, 1);

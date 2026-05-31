@@ -1,138 +1,77 @@
-.container {
-  @include flex-col;
-  gap: $space-4;
-}
+.container { @include flex-col; gap: $space-4; }
 
-.empty {
-  font-size : 0.82rem;
-  color     : $color-text-muted;
-  text-align: center;
-  padding   : $space-6 0;
-}
+.empty { font-size: 0.82rem; color: $color-text-muted; text-align: center; padding: $space-6 0; }
 
-// ---- Row de meta ----
 .row {
   @include flex-col;
   gap          : $space-2;
   padding      : $space-4 $space-5;
-  border-radius: $radius-md;
+  border-radius: $radius-xl;
   border       : 1px solid $color-border;
-  background   : rgba(255,255,255,0.02);
+  background   : rgba(255,255,255,0.01);
   transition   : border-color $transition-fast;
 
-  &.warning  { border-color: rgba(245,158,11,0.25);  background: rgba(245,158,11,0.04); }
-  &.exceeded { border-color: rgba(255,91,127,0.25); background: rgba(255,91,127,0.04); }
+  &.warning  { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.04); }
+  &.exceeded { border-color: $color-expense-border; background: $color-expense-bg; }
 }
 
-.rowHeader {
-  @include flex-between;
-  gap: $space-3;
-  flex-wrap: wrap;
-}
-
-.rowLeft {
-  display    : flex;
-  align-items: center;
-  gap        : $space-2;
-}
-
+.rowHeader  { @include flex-between; gap: $space-3; flex-wrap: wrap; }
+.rowLeft    { display: flex; align-items: center; gap: $space-2; }
 .targetIcon { flex-shrink: 0; }
 
 .categoryName {
   font-size  : 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   color      : $color-text-primary;
 }
 
 .badge {
-  font-size    : 0.65rem;
+  font-size    : 0.62rem;
   font-weight  : 700;
-  padding      : 1px $space-2;
+  padding      : 2px $space-2;
   border-radius: $radius-full;
   background   : $color-expense-bg;
   color        : $color-expense;
   border       : 1px solid $color-expense-border;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
 
-  &.badgeWarning {
-    background : rgba(245,158,11,0.1);
-    color      : #F59E0B;
-    border-color: rgba(245,158,11,0.3);
-  }
+  &.badgeWarning { background: rgba(245,158,11,0.1); color: #F59E0B; border-color: rgba(245,158,11,0.3); }
 }
 
-.rowRight {
-  display    : flex;
-  align-items: center;
-  gap        : $space-2;
-}
-
-.spent {
-  font-size  : 0.85rem;
-  font-weight: 500;
-  color      : $color-text-primary;
-}
-
-.separator {
-  color    : $color-text-muted;
-  font-size: 0.75rem;
-}
-
-.limit {
-  font-size: 0.82rem;
-  color    : $color-text-secondary;
-}
+.rowRight  { display: flex; align-items: center; gap: $space-2; }
+.spent     { font-size: 0.875rem; font-weight: 700; font-family: $font-mono; color: $color-text-primary; }
+.separator { color: $color-text-muted; font-size: 0.75rem; }
+.limit     { font-size: 0.8rem; font-family: $font-mono; color: $color-text-secondary; }
 
 .removeBtn {
   @include flex-center;
   width        : 22px;
   height       : 22px;
-  border-radius: $radius-sm;
+  border-radius: $radius-md;
   color        : $color-text-muted;
   margin-left  : $space-1;
   transition   : all $transition-fast;
-
+  background   : transparent;
+  border       : none;
+  cursor       : pointer;
   &:hover { background: $color-expense-bg; color: $color-expense; }
 }
 
-// ---- Barra de progresso ----
-.barTrack {
-  height       : 8px;
-  border-radius: $radius-full;
-  background   : rgba(255,255,255,0.06);
-  overflow     : hidden;
-}
+.barTrack { height: 8px; border-radius: $radius-full; background: rgba(255,255,255,0.06); overflow: hidden; }
+.barFill  { height: 100%; border-radius: $radius-full; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); opacity: 0.9; }
 
-.barFill {
-  height       : 100%;
-  border-radius: $radius-full;
-  transition   : width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  opacity      : 0.9;
-}
+.rowFooter { @include flex-between; }
+.pct       { font-size: 0.72rem; font-family: $font-mono; font-weight: 700; }
+.remaining { font-size: 0.72rem; color: $color-text-muted; }
 
-.rowFooter {
-  @include flex-between;
-}
-
-.pct {
-  font-size  : 0.72rem;
-  font-family: $font-mono;
-  font-weight: 600;
-}
-
-.remaining {
-  font-size: 0.72rem;
-  color    : $color-text-muted;
-}
-
-// ---- Formulário de nova meta ----
+// Form
 .form {
   @include flex-col;
   gap          : $space-3;
   padding      : $space-4 $space-5;
-  border-radius: $radius-md;
-  border       : 1.5px dashed $color-border-medium;
+  border-radius: $radius-xl;
+  border       : 2px dashed $color-border-medium;
   background   : rgba(255,255,255,0.02);
 }
 
@@ -142,58 +81,40 @@
   font-size : 0.82rem;
   appearance: none;
   cursor    : pointer;
-
-  option { background: $color-bg-card; color: $color-text-primary; }
+  option    { background: $color-bg-card; color: $color-text-primary; }
 }
 
-.formAmountRow {
-  display    : flex;
-  align-items: center;
-  gap        : $space-2;
-}
-
-.formPrefix {
-  font-size : 0.75rem;
-  color     : $color-text-muted;
-  flex-shrink: 0;
-}
-
-.formInput {
-  @include input-base;
-  padding  : $space-2 $space-3;
-  font-size: 0.82rem;
-  flex     : 1;
-}
+.formAmountRow { display: flex; align-items: center; gap: $space-2; }
+.formPrefix    { font-size: 0.75rem; color: $color-text-muted; flex-shrink: 0; }
+.formInput     { @include input-base; padding: $space-2 $space-3; font-size: 0.82rem; flex: 1; }
 
 .formError {
-  font-size    : 0.78rem;
+  font-size    : 0.75rem;
   color        : $color-expense;
   background   : $color-expense-bg;
   border       : 1px solid $color-expense-border;
-  border-radius: $radius-sm;
+  border-radius: $radius-md;
   padding      : $space-2 $space-3;
 }
 
-.formActions {
-  display    : flex;
-  gap        : $space-2;
-  justify-content: flex-end;
-}
+.formActions { display: flex; gap: $space-2; justify-content: flex-end; }
 
 .cancelBtn {
   @include btn-base;
-  font-size  : 0.78rem;
-  color      : $color-text-muted;
-  background : rgba(255,255,255,0.04);
-  border     : 1px solid $color-border;
+  font-size    : 0.78rem;
+  color        : $color-text-muted;
+  background   : rgba(255,255,255,0.04);
+  border       : 1px solid $color-border;
+  border-radius: $radius-full;
   &:hover { color: $color-text-secondary; }
 }
 
 .saveBtn {
   @include btn-base;
-  font-size  : 0.78rem;
-  background : $color-accent;
-  color      : #fff;
+  font-size    : 0.78rem;
+  background   : $color-accent;
+  color        : #fff;
+  border-radius: $radius-full;
   &:hover:not(:disabled) { filter: brightness(1.1); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
@@ -202,16 +123,14 @@
   @include btn-base;
   @include flex-center;
   justify-content: center;
-  width      : 100%;
-  font-size  : 0.82rem;
-  background : rgba(255,255,255,0.03);
-  border     : 1.5px dashed $color-border-medium;
-  color      : $color-text-muted;
-  padding    : $space-3;
-  &:hover { border-color: $color-border-strong; color: $color-text-secondary; }
+  width          : 100%;
+  font-size      : 0.82rem;
+  background     : rgba(255,255,255,0.03);
+  border         : 2px dashed $color-border-medium;
+  color          : $color-text-muted;
+  padding        : $space-3;
+  border-radius  : $radius-xl;
+  &:hover { border-color: var(--color-accent); color: $color-accent-light; background: $color-accent-dim; }
 }
 
-.skeleton {
-  height       : 88px;
-  border-radius: $radius-md;
-}
+.skeleton { height: 88px; border-radius: $radius-xl; }

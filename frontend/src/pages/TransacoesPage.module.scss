@@ -1,10 +1,9 @@
 .page {
-  display       : flex;
-  flex-direction: column;
-  flex          : 1;
-  gap           : $space-5;
-  padding       : $space-8;
-  width         : 100%;
+  @include flex-col;
+  flex   : 1;
+  gap    : $space-6;
+  padding: $space-8;
+  width  : 100%;
 
   @include tablet { padding: $space-5; }
   @include mobile { padding: $space-4; }
@@ -16,34 +15,18 @@
   gap      : $space-4;
 }
 
-.title {
-  font-size     : 1.5rem;
-  font-weight   : 700;
-  color         : $color-text-primary;
-  letter-spacing: -0.02em;
-  margin        : 0;
-}
+.title    { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; color: $color-text-primary; margin: 0; }
+.subtitle { font-size: 0.8rem; color: $color-text-muted; margin-top: 4px; }
 
-.subtitle {
-  font-size : 0.8rem;
-  color     : $color-text-muted;
-  margin-top: 3px;
-}
-
-.actions {
-  display    : flex;
-  align-items: center;
-  gap        : $space-2;
-  flex-wrap  : wrap;
-}
+.actions  { display: flex; align-items: center; gap: $space-2; flex-wrap: wrap; }
 
 .quickFilters {
   display      : flex;
   align-items  : center;
-  gap          : $space-1;
-  background   : rgba(255,255,255,0.03);
-  border       : 1px solid $color-border-medium;
-  border-radius: $radius-md;
+  gap          : 3px;
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border;
+  border-radius: $radius-full;
   padding      : 3px;
 }
 
@@ -52,32 +35,28 @@
   align-items  : center;
   gap          : $space-1;
   padding      : $space-1 $space-3;
-  border-radius: $radius-sm;
+  border-radius: $radius-full;
   font-size    : 0.78rem;
   font-weight  : 500;
   color        : $color-text-muted;
   border       : 1px solid transparent;
   cursor       : pointer;
   transition   : all $transition-fast;
-
+  background   : transparent;
   &:hover { color: $color-text-secondary; }
-
-  &.quickActive {
-    background  : $color-accent-dim;
-    border-color: rgba($color-accent, 0.3);
-    color       : $color-accent-light;
-  }
+  &.quickActive { background: $color-accent-dim; border-color: rgba(130,10,209,0.3); color: $color-accent-light; }
 }
 
 .filterBtn {
   @include btn-base;
-  font-size : 0.78rem;
-  background: rgba(255,255,255,0.04);
-  border    : 1px solid $color-border-medium;
-  color     : $color-text-secondary;
-  position  : relative;
-  &:hover { background: rgba(255,255,255,0.07); }
-  &.filterBtnActive { border-color: $color-border-active; color: $color-accent-light; }
+  font-size    : 0.78rem;
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border-medium;
+  color        : $color-text-secondary;
+  border-radius: $radius-full;
+  position     : relative;
+  &:hover { border-color: $color-border-strong; }
+  &.filterBtnActive { border-color: var(--color-accent); color: $color-accent-light; }
 }
 
 .filterBadge {
@@ -87,129 +66,102 @@
   border-radius: $radius-full;
   background   : $color-accent;
   color        : #fff;
-  font-size    : 0.65rem;
+  font-size    : 0.62rem;
   font-weight  : 700;
   position     : absolute;
-  top          : -6px;
-  right        : -6px;
+  top: -5px; right: -5px;
 }
 
 .clearBtn {
   @include btn-base;
-  background: rgba(255,255,255,0.04);
-  border    : 1px solid $color-border-medium;
-  color     : $color-text-muted;
-  padding   : $space-2;
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border-medium;
+  color        : $color-text-muted;
+  padding      : $space-2;
+  border-radius: $radius-full;
   &:hover { color: $color-expense; background: $color-expense-bg; }
 }
 
 .newBtn {
   @include btn-base;
-  background: $color-accent;
-  color     : #fff;
-  font-size : 0.82rem;
-  box-shadow: $shadow-accent;
+  background   : $color-accent;
+  color        : #fff;
+  font-size    : 0.82rem;
+  border-radius: $radius-full;
+  box-shadow   : $shadow-accent;
   &:hover { filter: brightness(1.1); }
 }
 
-.filterPanel {
-  @include card;
-  padding: $space-5;
-  @include flex-col;
-  gap    : $space-4;
-}
-
-.filterGrid {
-  display              : grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap                  : $space-4;
-}
-
-.filterField  { @include flex-col; gap: $space-1; }
-
-.filterLabel {
-  font-size     : 0.7rem;
-  font-weight   : 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color         : $color-text-muted;
-}
-
+// Filter panel
+.filterPanel  { @include card; @include flex-col; gap: $space-5; padding: $space-6; }
+.filterGrid   { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: $space-4; }
+.filterField  { @include flex-col; gap: $space-2; }
+.filterLabel  { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: $color-text-muted; }
 .filterInput,
-.filterSelect { @include input-base; font-size: 0.82rem; padding: $space-2 $space-3; }
-.filterSelect  { appearance: none; cursor: pointer; }
-
-.filterActions {
-  display        : flex;
-  justify-content: flex-end;
-  gap            : $space-2;
-}
+.filterSelect { @include input-base; font-size: 0.82rem; padding: $space-2 $space-4; }
+.filterSelect { appearance: none; cursor: pointer; }
+.filterActions { display: flex; justify-content: flex-end; gap: $space-2; }
 
 .cancelFilterBtn {
   @include btn-base;
-  font-size : 0.78rem;
-  background: rgba(255,255,255,0.04);
-  border    : 1px solid $color-border-medium;
-  color     : $color-text-muted;
+  font-size    : 0.78rem;
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border;
+  color        : $color-text-muted;
+  border-radius: $radius-full;
 }
 
 .applyBtn {
   @include btn-base;
-  font-size : 0.78rem;
-  background: $color-accent;
-  color     : #fff;
-  &:hover   { filter: brightness(1.1); }
+  font-size    : 0.78rem;
+  background   : $color-accent;
+  color        : #fff;
+  border-radius: $radius-full;
+  &:hover { filter: brightness(1.1); }
 }
 
+// Cards
 .card {
   @include card;
   @include flex-col;
   gap    : $space-4;
-  padding: $space-5 $space-6;
+  padding: $space-6;
 }
 
-.cardHeader {
-  @include flex-between;
-  flex-wrap: wrap;
-  gap      : $space-3;
-}
+.cardHeader { @include flex-between; flex-wrap: wrap; gap: $space-3; }
 
 .cardTitle {
-  font-size     : 0.85rem;
+  font-size     : 0.72rem;
   font-weight   : 700;
-  color         : $color-text-secondary;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
+  color         : $color-text-muted;
   margin        : 0;
 }
 
 .count {
-  font-size  : 0.78rem;
-  color      : $color-text-muted;
-  font-family: $font-mono;
+  font-size    : 0.72rem;
+  color        : $color-text-muted;
+  font-family  : $font-mono;
+  background   : $color-bg-elevated;
+  padding      : 3px $space-3;
+  border-radius: $radius-full;
+  border       : 1px solid $color-border;
 }
 
-.compGroup  { @include flex-col; gap: $space-3; }
-
-.compGroupLabel {
-  font-size     : 0.7rem;
-  font-weight   : 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color         : $color-text-muted;
-}
-
-.compTable { @include flex-col; gap: $space-1; }
-
+// Comparativo
+.compGroup     { @include flex-col; gap: $space-3; }
+.compGroupLabel { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: $color-text-muted; }
+.compTable     { @include flex-col; gap: $space-1; }
 .compHead {
   display              : grid;
   grid-template-columns: 1fr 130px 130px 100px;
   gap                  : $space-4;
   padding              : $space-2 $space-4;
-  font-size            : 0.68rem;
-  font-weight          : 600;
+  font-size            : 0.65rem;
+  font-weight          : 700;
   text-transform       : uppercase;
-  letter-spacing       : 0.07em;
+  letter-spacing       : 0.08em;
   color                : $color-text-muted;
   @include mobile { display: none; }
 }
@@ -220,7 +172,7 @@
   gap                  : $space-4;
   align-items          : center;
   padding              : $space-3 $space-4;
-  border-radius        : $radius-md;
+  border-radius        : $radius-lg;
   border               : 1px solid $color-border;
   background           : rgba(255,255,255,0.01);
   transition           : border-color $transition-fast;
@@ -229,22 +181,9 @@
 }
 
 .compInfo  { @include flex-col; gap: 2px; min-width: 0; }
-.compTitle { font-size: 0.85rem; font-weight: 500; color: $color-text-primary; @include truncate; }
-.compCat   { font-size: 0.72rem; color: $color-text-muted; }
-.compVal   { font-size: 0.85rem; color: $color-text-secondary; text-align: right; }
-
-.compTrend {
-  display        : flex;
-  align-items    : center;
-  gap            : $space-1;
-  justify-content: flex-end;
-}
-
-.compPct { font-size: 0.82rem; font-weight: 600; }
-
-.empty {
-  font-size : 0.82rem;
-  color     : $color-text-muted;
-  text-align: center;
-  padding   : $space-8 0;
-}
+.compTitle { font-size: 0.85rem; font-weight: 600; color: $color-text-primary; @include truncate; }
+.compCat   { font-size: 0.7rem; color: $color-text-muted; }
+.compVal   { font-size: 0.82rem; color: $color-text-secondary; text-align: right; font-family: $font-mono; }
+.compTrend { display: flex; align-items: center; gap: 3px; justify-content: flex-end; }
+.compPct   { font-size: 0.8rem; font-weight: 700; font-family: $font-mono; }
+.empty     { font-size: 0.82rem; color: $color-text-muted; text-align: center; padding: $space-8; }

@@ -1,56 +1,57 @@
 .widget {
-  display       : flex;
-  align-items   : center;
-  gap           : $space-3;
-  padding       : $space-3 $space-4;
-  background    : $color-accent-dim;
-  border        : 1px solid rgba($color-accent, 0.2);
-  border-radius : $radius-lg;
-  width         : 100%;
+  display      : flex;
+  align-items  : center;
+  gap          : $space-3;
+  padding      : $space-4 $space-3;
+  border-radius: $radius-lg;
+  background   : $color-accent-dim;
+  border       : 1px solid rgba(130,10,209,0.2);
+  cursor       : default;
+  transition   : all $transition-base;
+
+  &:hover { border-color: rgba(130,10,209,0.35); }
 }
 
 .walletIcon {
   @include flex-center;
-  width         : 28px;
-  height        : 28px;
-  border-radius : $radius-sm;
-  background    : rgba($color-accent, 0.15);
-  color         : $color-accent-light;
-  flex-shrink   : 0;
+  width        : 30px;
+  height       : 30px;
+  border-radius: $radius-md;
+  background   : $color-accent;
+  color        : #fff;
+  flex-shrink  : 0;
 }
 
 .content {
   @include flex-col;
-  gap    : 2px;
-  flex   : 1;
+  gap      : 2px;
+  flex     : 1;
   min-width: 0;
 }
 
 .label {
-  font-size     : 0.65rem;
-  font-weight   : 600;
-  color         : $color-text-muted;
+  font-size     : 0.62rem;
+  font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
+  color         : $color-accent-light;
 }
 
 .valueBtn {
-  background : transparent;
-  text-align : left;
-  padding    : 0;
-  cursor     : pointer;
+  cursor    : pointer;
+  background: transparent;
+  border    : none;
+  padding   : 0;
+  text-align: left;
 
-  &:hover .value {
-    color: $color-accent-light;
-  }
+  &:hover .value { color: #fff; }
 }
 
 .value {
-  font-size  : 0.9rem;
-  font-weight: 500;
-  color      : $color-text-primary;
+  font-size  : 0.95rem;
+  font-weight: 700;
+  color      : $color-accent-bright;
   transition : color $transition-fast;
-  white-space: nowrap;
 }
 
 .editRow {
@@ -60,35 +61,35 @@
 }
 
 .prefix {
-  font-size  : 0.75rem;
-  color      : $color-text-muted;
+  font-size : 0.7rem;
+  color     : $color-accent-light;
   flex-shrink: 0;
 }
 
 .input {
-  width         : 90px;
-  background    : $color-bg-input;
-  border        : 1px solid $color-border-active;
-  border-radius : $radius-sm;
-  color         : $color-text-primary;
-  font-family   : $font-mono;
-  font-size     : 0.82rem;
-  padding       : 2px $space-2;
-  outline       : none;
+  width       : 80px;
+  background  : rgba(0,0,0,0.2);
+  border      : 1px solid rgba(130,10,209,0.4);
+  border-radius: $radius-sm;
+  color       : #fff;
+  font-size   : 0.85rem;
+  font-family : $font-mono;
+  padding     : 2px $space-2;
+  outline     : none;
 
-  &::-webkit-inner-spin-button,
-  &::-webkit-outer-spin-button { -webkit-appearance: none; }
+  &:focus { border-color: $color-accent-bright; }
 }
 
 .iconBtn {
   @include flex-center;
-  width         : 20px;
-  height        : 20px;
-  border-radius : $radius-sm;
-  color         : $color-text-muted;
-  flex-shrink   : 0;
-  transition    : all $transition-fast;
+  width        : 22px;
+  height       : 22px;
+  border-radius: $radius-sm;
+  color        : $color-accent-light;
+  transition   : all $transition-fast;
+  border       : none;
+  background   : transparent;
+  cursor       : pointer;
 
-  &:hover { background: rgba(255,255,255,0.08); color: $color-text-primary; }
-  &:disabled { opacity: 0.4; }
+  &:hover { background: rgba(130,10,209,0.3); color: #fff; }
 }

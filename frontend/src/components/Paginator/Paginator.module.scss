@@ -4,17 +4,17 @@
   justify-content: space-between;
   padding-top    : $space-4;
   border-top     : 1px solid $color-border;
-  flex-wrap      : wrap;
   gap            : $space-3;
+  flex-wrap      : wrap;
 }
 
-.summary {
-  font-size  : 0.75rem;
-  font-family: $font-mono;
+.info {
+  font-size  : 0.72rem;
   color      : $color-text-muted;
+  font-family: $font-mono;
 }
 
-.nav {
+.controls {
   display    : flex;
   align-items: center;
   gap        : $space-1;
@@ -22,40 +22,38 @@
 
 .btn {
   @include flex-center;
-  min-width    : 32px;
+  width        : 32px;
   height       : 32px;
-  padding      : 0 $space-2;
-  border-radius: $radius-sm;
-  font-size    : 0.8rem;
-  font-weight  : 500;
-  color        : $color-text-secondary;
-  background   : transparent;
+  border-radius: $radius-full;
+  font-size    : 0.78rem;
+  font-weight  : 600;
+  color        : $color-text-muted;
   border       : 1px solid transparent;
+  cursor       : pointer;
   transition   : all $transition-fast;
+  background   : transparent;
+  font-family  : $font-mono;
 
   &:hover:not(:disabled) {
-    background  : rgba(255,255,255,0.06);
+    background  : $color-bg-elevated;
     border-color: $color-border-medium;
-    color       : $color-text-primary;
-  }
-
-  &:disabled {
-    opacity: 0.3;
-    cursor : not-allowed;
+    color       : $color-text-secondary;
   }
 
   &.active {
-    background  : $color-accent-dim;
-    border-color: rgba(var(--color-accent), 0.3);
-    color       : $color-accent-light;
-    font-weight : 600;
+    background  : $color-accent;
+    color       : #fff;
+    border-color: $color-accent;
+    box-shadow  : $shadow-accent;
   }
+
+  &:disabled { opacity: 0.3; cursor: not-allowed; }
 }
 
-.ellipsis {
-  width     : 28px;
-  text-align: center;
-  color     : $color-text-muted;
-  font-size : 0.85rem;
-  line-height: 32px;
+.dots {
+  @include flex-center;
+  width    : 32px;
+  height   : 32px;
+  font-size: 0.78rem;
+  color    : $color-text-muted;
 }

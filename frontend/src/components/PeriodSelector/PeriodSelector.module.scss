@@ -1,28 +1,29 @@
 .selector {
-  display       : flex;
-  align-items   : center;
-  gap           : 2px;
-  background    : rgba(255,255,255,0.03);
-  border        : 1px solid $color-border-medium;
-  border-radius : $radius-md;
-  padding       : 3px;
+  display      : flex;
+  gap          : 3px;
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border;
+  border-radius: $radius-full;
+  padding      : 3px;
 }
 
 .btn {
-  padding      : $space-1 $space-3;
-  border-radius: $radius-sm;
+  padding      : $space-1 $space-4;
+  border-radius: $radius-full;
   font-size    : 0.75rem;
   font-weight  : 600;
-  font-family  : $font-mono;
   color        : $color-text-muted;
+  border       : 1px solid transparent;
+  cursor       : pointer;
   transition   : all $transition-fast;
-  white-space  : nowrap;
+  background   : transparent;
+  letter-spacing: 0.01em;
 
-  &:hover { color: $color-text-secondary; background: rgba(255,255,255,0.05); }
+  &:hover { color: $color-text-secondary; }
 
   &.active {
-    background : $color-accent-dim;
-    color      : $color-accent-light;
-    border     : 1px solid rgba($color-accent, 0.25);
+    background  : $color-accent;
+    color       : #fff;
+    box-shadow  : $shadow-accent;
   }
 }

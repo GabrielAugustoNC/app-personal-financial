@@ -1,15 +1,18 @@
 .layout {
-  display   : flex;
-  min-height: 100vh;
-  width     : 100%;
-  background: $color-bg-base;
+  display       : flex;
+  height        : 100%;
+  background    : $color-bg-deep;
+  overflow      : hidden;
 }
 
 .main {
-  @include flex-col;
-  flex      : 1;
-  min-width : 0;
-  background: $color-bg-base;
+  display        : flex;
+  flex-direction : column;
+  flex           : 1;
+  min-width      : 0;
+  background     : $color-bg-base;
+  overflow-y     : auto;
+  @include scrollbar;
 }
 
 .loadingScreen {
@@ -18,11 +21,12 @@
   justify-content: center;
   min-height     : 100vh;
   background     : $color-bg-deep;
+  flex-direction : column;
+  gap            : $space-4;
 }
 
 .loadingIcon {
-  font-size  : 2rem;
-  color      : $color-accent-light;
-  opacity    : 0.5;
-  animation  : pulse 1.5s ease-in-out infinite;
+  font-size: 2rem;
+  color    : $color-accent-light;
+  animation: pulse 1.5s ease-in-out infinite;
 }

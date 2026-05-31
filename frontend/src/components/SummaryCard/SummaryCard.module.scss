@@ -1,76 +1,96 @@
 .grid {
-  display               : grid;
-  grid-template-columns : repeat(3, 1fr);
-  gap                   : $space-4;
+  display              : grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap                  : $space-4;
 
-  @include tablet {
-    grid-template-columns: repeat(1, 1fr);
-  }
+  @include tablet { grid-template-columns: repeat(3, 1fr); }
+  @include mobile { grid-template-columns: 1fr; }
 }
 
 .card {
-  @include card;
   @include flex-col;
-  gap     : $space-3;
-  padding : $space-6;
-  position: relative;
-  overflow: hidden;
+  gap          : $space-3;
+  padding      : $space-6;
+  border-radius: $radius-xl;
+  border       : 1px solid $color-border;
+  background   : $color-bg-card;
+  transition   : all $transition-base;
+  position     : relative;
+  overflow     : hidden;
 
-  // Linha decorativa no topo do card
+  // Linha de destaque superior
   &::before {
-    content       : '';
-    position      : absolute;
-    top           : 0;
-    left          : 0;
-    right         : 0;
-    height        : 2px;
-    border-radius : $radius-full $radius-full 0 0;
-    opacity       : 0.6;
+    content      : '';
+    position     : absolute;
+    top          : 0; left: 0; right: 0;
+    height       : 3px;
+    border-radius: $radius-full;
+    opacity      : 0;
+    transition   : opacity $transition-base;
   }
 
-  &.income::before   { background: $color-income; }
-  &.expense::before  { background: $color-expense; }
-  &.balance::before  { background: $color-balance; }
+  &:hover::before { opacity: 1; }
+  &:hover { border-color: $color-border-medium; }
 
-  &.skeleton { min-height: 110px; }
+  &.income {
+    &::before { background: $color-income; }
+    .value    { color: $color-income; }
+    .icon     { color: $color-income; background: $color-income-bg; }
+  }
+
+  &.expense {
+    &::before { background: $color-expense; }
+    .value    { color: $color-expense; }
+    .icon     { color: $color-expense; background: $color-expense-bg; }
+  }
+
+  &.balance {
+    &::before { background: $color-accent; }
+    .value    { color: $color-text-primary; }
+    .icon     { color: $color-accent-light; background: $color-accent-dim; }
+  }
 }
 
 .header {
   @include flex-between;
+  align-items: flex-start;
 }
 
 .label {
-  font-size   : 0.75rem;
-  font-weight : 600;
-  color       : $color-text-secondary;
+  font-size     : 0.72rem;
+  font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  color         : $color-text-muted;
 }
 
 .icon {
   @include flex-center;
-  width         : 32px;
-  height        : 32px;
-  border-radius : $radius-md;
-  flex-shrink   : 0;
-
-  .income &  { color: $color-income;  background: $color-income-bg; }
-  .expense & { color: $color-expense; background: $color-expense-bg; }
-  .balance & { color: $color-balance; background: $color-balance-bg; }
+  width        : 34px;
+  height       : 34px;
+  border-radius: $radius-md;
+  flex-shrink  : 0;
+  transition   : all $transition-base;
 }
 
 .value {
-  font-size   : 1.75rem;
-  font-weight : 500;
-  line-height : 1;
-  letter-spacing: -0.02em;
-
-  .income &  { color: $color-income; }
-  .expense & { color: $color-expense; }
-  .balance & { color: $color-balance; }
+  font-size     : 1.6rem;
+  font-weight   : 700;
+  letter-spacing: -0.03em;
+  line-height   : 1;
+  font-family   : $font-mono;
 }
 
-// Skeleton placeholders
-.skeletonIcon  { width: 32px; height: 32px; }
-.skeletonLabel { width: 60px; height: 12px; }
-.skeletonValue { width: 130px; height: 32px; margin-top: $space-2; }
+// ---- Skeleton ----
+.skeleton {
+  @include flex-col;
+  gap          : $space-3;
+  padding      : $space-6;
+  border-radius: $radius-xl;
+  border       : 1px solid $color-border;
+  background   : $color-bg-card;
+}
+
+.skeletonIcon  { width: 34px; height: 34px; border-radius: $radius-md; }
+.skeletonLabel { height: 10px; width: 70px; border-radius: $radius-full; }
+.skeletonValue { height: 28px; width: 140px; border-radius: $radius-md; margin-top: $space-1; }

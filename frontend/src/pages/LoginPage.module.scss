@@ -1,83 +1,98 @@
 .page {
   @include flex-center;
-  flex       : 1;
-  min-height : 100vh;
-  width      : 100%;
-  background : $color-bg-deep;
-  padding    : $space-4;
+  flex      : 1;
+  min-height: 100vh;
+  width     : 100%;
+  background: $color-bg-deep;
+  padding   : $space-4;
+  position  : relative;
+  overflow  : hidden;
 
-  // Padrão de grade sutil no fundo
-  background-image: radial-gradient(
-    circle at 50% 0%,
-    rgba(124, 106, 247, 0.08) 0%,
-    transparent 60%
-  );
+  // Glow roxo de fundo — efeito Nubank
+  &::before {
+    content      : '';
+    position     : absolute;
+    top          : -20%;
+    left         : 50%;
+    transform    : translateX(-50%);
+    width        : 600px;
+    height       : 600px;
+    border-radius: $radius-full;
+    background   : radial-gradient(circle, rgba(130,10,209,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
 }
 
 .card {
-  width         : 100%;
-  max-width     : 400px;
-  background    : $color-bg-card;
-  border        : 1px solid $color-border-medium;
-  border-radius : $radius-xl;
-  padding       : $space-8 $space-8;
-  box-shadow    : $shadow-modal;
+  width        : 100%;
+  max-width    : 420px;
+  background   : $color-bg-card;
+  border       : 1px solid $color-border-medium;
+  border-radius: $radius-2xl;
+  padding      : $space-8;
+  box-shadow   : $shadow-modal;
+  position     : relative;
+  z-index      : 1;
 }
 
-// ---- Logo ----
+// Logo
 .logo {
-  @include flex-center;
-  gap           : $space-3;
-  margin-bottom : $space-6;
-  justify-content: flex-start;
+  display        : flex;
+  align-items    : center;
+  gap            : $space-3;
+  margin-bottom  : $space-8;
 }
 
 .logoIcon {
   @include flex-center;
-  width         : 40px;
-  height        : 40px;
-  background    : $color-accent-dim;
-  border        : 1px solid rgba($color-accent, 0.3);
-  border-radius : $radius-md;
-  font-size     : 1.1rem;
-  color         : $color-accent-light;
+  width        : 44px;
+  height       : 44px;
+  background   : $color-accent;
+  border-radius: $radius-lg;
+  font-size    : 1.2rem;
+  color        : #fff;
+  font-weight  : 800;
+  box-shadow   : $shadow-accent;
 }
 
 .logoText {
-  font-size     : 1.2rem;
-  font-weight   : 600;
+  font-size     : 1.25rem;
+  font-weight   : 800;
   color         : $color-text-primary;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 
-// ---- Tabs ----
+// Tabs
 .tabs {
-  display               : grid;
-  grid-template-columns : 1fr 1fr;
-  gap                   : $space-1;
-  background            : rgba(255,255,255,0.04);
-  border                : 1px solid $color-border-medium;
-  border-radius         : $radius-md;
-  padding               : 3px;
-  margin-bottom         : $space-5;
+  display              : grid;
+  grid-template-columns: 1fr 1fr;
+  gap                  : 3px;
+  background           : $color-bg-elevated;
+  border               : 1px solid $color-border;
+  border-radius        : $radius-full;
+  padding              : 3px;
+  margin-bottom        : $space-6;
 }
 
 .tab {
   @include flex-center;
   gap          : $space-2;
   padding      : $space-2 $space-3;
-  border-radius: $radius-sm;
+  border-radius: $radius-full;
   font-size    : 0.85rem;
-  font-weight  : 500;
+  font-weight  : 600;
   color        : $color-text-muted;
-  transition   : all $transition-fast;
+  border       : 1px solid transparent;
+  cursor       : pointer;
+  background   : transparent;
+  transition   : all $transition-base;
 
   &:hover { color: $color-text-secondary; }
 
   &.tabActive {
-    background : $color-accent-dim;
-    color      : $color-accent-light;
-    border     : 1px solid rgba($color-accent, 0.25);
+    background  : $color-accent;
+    color       : #fff;
+    box-shadow  : $shadow-accent;
   }
 }
 
@@ -88,71 +103,59 @@
   line-height  : 1.5;
 }
 
-// ---- Formulário ----
-.form {
-  @include flex-col;
-  gap: $space-4;
-}
+// Form
+.form { @include flex-col; gap: $space-4; }
 
-.field {
-  @include flex-col;
-  gap: $space-2;
-}
+.field { @include flex-col; gap: $space-2; }
 
 .label {
-  font-size     : 0.75rem;
-  font-weight   : 600;
-  color         : $color-text-secondary;
+  font-size     : 0.7rem;
+  font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
+  color         : $color-text-muted;
 }
 
 .input { @include input-base; }
 
-.passwordWrapper {
-  position: relative;
-}
-
-.passwordInput {
-  @include input-base;
-  padding-right: 42px;
-}
+.passwordWrapper { position: relative; }
+.passwordInput   { @include input-base; padding-right: 44px; }
 
 .eyeBtn {
-  position   : absolute;
-  right      : $space-3;
-  top        : 50%;
-  transform  : translateY(-50%);
-  color      : $color-text-muted;
-  transition : color $transition-fast;
+  position  : absolute;
+  right     : $space-3;
+  top       : 50%;
+  transform : translateY(-50%);
+  color     : $color-text-muted;
+  transition: color $transition-fast;
   @include flex-center;
-
+  background: transparent;
+  border    : none;
+  cursor    : pointer;
   &:hover { color: $color-text-secondary; }
 }
 
 .errorMsg {
-  font-size    : 0.8rem;
+  font-size    : 0.78rem;
   color        : $color-expense;
   background   : $color-expense-bg;
   border       : 1px solid $color-expense-border;
-  border-radius: $radius-md;
+  border-radius: $radius-lg;
   padding      : $space-3 $space-4;
 }
 
 .submitBtn {
   @include btn-base;
   justify-content: center;
-  width      : 100%;
-  background : $color-accent;
-  color      : #fff;
-  font-size  : 0.9rem;
-  padding    : $space-3;
-  margin-top : $space-2;
+  width        : 100%;
+  background   : $color-accent;
+  color        : #fff;
+  font-size    : 0.9rem;
+  padding      : $space-3 $space-5;
+  margin-top   : $space-2;
+  border-radius: $radius-full;
+  box-shadow   : $shadow-accent;
 
-  &:hover:not(:disabled) {
-    filter    : brightness(1.1);
-    box-shadow: $shadow-accent;
-  }
-
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &:hover:not(:disabled) { filter: brightness(1.1); }
+  &:disabled { opacity: 0.45; cursor: not-allowed; }
 }

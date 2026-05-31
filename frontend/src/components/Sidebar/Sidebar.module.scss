@@ -1,155 +1,165 @@
 .sidebar {
-  @include flex-col;
-  width      : $sidebar-width;
-  min-height : 100vh;
-  background : $color-bg-sidebar;
-  border-right: 1px solid $color-border;
-  padding    : $space-6 $space-4;
-  flex-shrink: 0;
-  position   : sticky;
-  top        : 0;
+  display        : flex;
+  flex-direction : column;
+  width          : 240px;
+  min-width      : 240px;
+  height         : 100%;
+  background     : $color-bg-sidebar;
+  border-right   : 1px solid $color-border;
+  padding        : $space-6 $space-4;
+  gap            : $space-2;
+  overflow-y     : auto;
+  @include scrollbar;
+
+  @include tablet { width: 200px; min-width: 200px; }
 }
 
+// ---- Logo ----
 .logo {
-  @include flex-center;
-  gap           : $space-3;
-  padding       : $space-2 $space-3 $space-6;
-  border-bottom : 1px solid $color-border;
-  margin-bottom : $space-6;
-  justify-content: flex-start;
+  display        : flex;
+  align-items    : center;
+  gap            : $space-3;
+  padding        : $space-2 $space-3;
+  margin-bottom  : $space-4;
 }
 
 .logoIcon {
-  @include flex-center;
-  width         : 36px;
-  height        : 36px;
-  background    : $color-accent-dim;
-  border        : 1px solid rgba($color-accent, 0.3);
-  border-radius : $radius-md;
-  font-size     : 1rem;
-  color         : $color-accent-light;
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  width          : 38px;
+  height         : 38px;
+  background     : $color-accent;
+  border-radius  : $radius-md;
+  font-size      : 1.1rem;
+  color          : #fff;
+  font-weight    : 700;
+  box-shadow     : $shadow-accent;
 }
 
 .logoText {
-  font-size   : 1rem;
-  font-weight : 600;
-  color       : $color-text-primary;
-  letter-spacing: -0.01em;
+  font-size     : 1.1rem;
+  font-weight   : 700;
+  color         : $color-text-primary;
+  letter-spacing: -0.02em;
 }
 
-.nav {
-  @include flex-col;
-  gap  : $space-1;
-  flex : 1;
-}
-
+// ---- Nav ----
 .navLabel {
   font-size     : 0.65rem;
-  font-weight   : 600;
-  color         : $color-text-muted;
+  font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
+  color         : $color-text-muted;
   padding       : 0 $space-3;
-  margin-bottom : $space-2;
+  margin-top    : $space-2;
+  margin-bottom : $space-1;
 }
 
 .navItem {
-  @include flex-center;
-  justify-content : flex-start;
-  gap             : $space-3;
-  width           : 100%;
-  padding         : $space-3;
-  border-radius   : $radius-md;
-  color           : $color-text-secondary;
-  font-size       : 0.875rem;
-  font-weight     : 500;
-  transition      : all $transition-fast;
-  text-align      : left;
+  display       : flex;
+  align-items   : center;
+  gap           : $space-3;
+  width         : 100%;
+  padding       : $space-3 $space-3;
+  border-radius : $radius-lg;
+  font-size     : 0.875rem;
+  font-weight   : 500;
+  color         : $color-text-secondary;
+  transition    : all $transition-fast;
+  cursor        : pointer;
+  border        : none;
+  background    : transparent;
+  text-align    : left;
 
   &:hover {
-    background : rgba(255, 255, 255, 0.04);
-    color      : $color-text-primary;
+    background: rgba(255,255,255,0.05);
+    color     : $color-text-primary;
   }
 
   &.active {
     background : $color-accent-dim;
     color      : $color-accent-light;
-    border     : 1px solid rgba($color-accent, 0.2);
+    font-weight: 600;
 
     .navIcon { color: $color-accent-light; }
-  }
-
-  &.accent-income.active {
-    background : $color-income-bg;
-    color      : $color-income;
-    border-color: $color-income-border;
-  }
-
-  &.accent-expense.active {
-    background : $color-expense-bg;
-    color      : $color-expense;
-    border-color: $color-expense-border;
   }
 }
 
 .navIcon {
-  color      : $color-text-muted;
-  transition : color $transition-fast;
-  flex-shrink: 0;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  width           : 20px;
+  color           : $color-text-muted;
+  flex-shrink     : 0;
+  transition      : color $transition-fast;
 }
 
-.footer {
-  display      : flex;
-  align-items  : center;
-  gap          : $space-2;
-  padding-top  : $space-4;
-  border-top   : 1px solid $color-border;
-  margin-top   : auto;
-}
-
-.version {
-  font-size : 0.7rem;
-  color     : $color-text-muted;
-  font-family: $font-mono;
-}
-
-.viewSection {
-  @include flex-col;
-  gap           : $space-1;
-  padding-top   : $space-4;
-  border-top    : 1px solid $color-border;
-  margin-top    : $space-4;
-}
-
+// ---- Wallet area ----
 .walletArea {
-  margin-top : auto;
+  margin-top: auto;
   padding-top: $space-4;
   border-top : 1px solid $color-border;
-  margin-bottom: $space-4;
 }
 
-// ---- Rodapé com usuário e logout ----
+// ---- Theme toggle ----
+.themeToggle {
+  display       : flex;
+  align-items   : center;
+  gap           : $space-3;
+  width         : 100%;
+  padding       : $space-3 $space-3;
+  border-radius : $radius-lg;
+  font-size     : 0.82rem;
+  font-weight   : 500;
+  color         : $color-text-muted;
+  transition    : all $transition-fast;
+  cursor        : pointer;
+  margin-top    : $space-2;
+
+  &:hover {
+    background: rgba(255,255,255,0.05);
+    color     : $color-text-secondary;
+  }
+
+  span { flex: 1; text-align: left; }
+}
+
+// ---- Footer ----
+.footer {
+  display    : flex;
+  align-items: center;
+  gap        : $space-2;
+  padding-top: $space-3;
+  margin-top : $space-2;
+  border-top : 1px solid $color-border;
+}
+
 .userInfo {
   @include flex-col;
-  gap      : 2px;
+  gap      : 1px;
   flex     : 1;
   min-width: 0;
 }
 
 .userName {
-  font-size    : 0.78rem;
-  font-weight  : 500;
-  color        : $color-text-secondary;
-  overflow     : hidden;
-  text-overflow: ellipsis;
-  white-space  : nowrap;
+  font-size    : 0.82rem;
+  font-weight  : 600;
+  color        : $color-text-primary;
+  @include truncate;
+}
+
+.version {
+  font-size: 0.65rem;
+  color    : $color-text-muted;
 }
 
 .logoutBtn {
   @include flex-center;
-  width        : 28px;
-  height       : 28px;
-  border-radius: $radius-sm;
+  width        : 30px;
+  height       : 30px;
+  border-radius: $radius-md;
   color        : $color-text-muted;
   flex-shrink  : 0;
   transition   : all $transition-fast;
@@ -158,26 +168,4 @@
     background: $color-expense-bg;
     color     : $color-expense;
   }
-}
-
-// ---- Theme toggle button ----
-.themeToggle {
-  display      : flex;
-  align-items  : center;
-  gap          : $space-2;
-  width        : 100%;
-  padding      : $space-2 $space-3;
-  border-radius: $radius-md;
-  font-size    : 0.82rem;
-  font-weight  : 500;
-  color        : $color-text-muted;
-  transition   : all $transition-fast;
-  margin-bottom: $space-2;
-
-  &:hover {
-    background: rgba(255,255,255,0.05);
-    color     : $color-text-secondary;
-  }
-
-  span { flex: 1; text-align: left; }
 }

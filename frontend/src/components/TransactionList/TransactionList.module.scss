@@ -1,216 +1,47 @@
 .container {
   @include flex-col;
-  gap        : $space-2;
-  max-height : 520px;
-  overflow-y : auto;
-
+  gap       : 2px;
+  overflow-y: auto;
+  max-height: 520px;
   @include scrollbar;
 }
 
+// ---- Row ----
 .row {
-  @include flex-between;
-  gap           : $space-4;
-  padding       : $space-4 $space-5;
-  border-radius : $radius-md;
-  background    : $color-bg-card;
-  border        : 1px solid $color-border;
-  transition    : border-color $transition-fast, background $transition-fast;
-  cursor        : default;
+  display      : flex;
+  align-items  : center;
+  gap          : $space-3;
+  padding      : $space-4 $space-5;
+  border-radius: $radius-lg;
+  transition   : background $transition-fast;
+  cursor       : default;
 
   &:hover {
-    background   : $color-bg-card-hover;
-    border-color : $color-border-medium;
+    background: rgba(255,255,255,0.03);
 
     .actions { opacity: 1; }
   }
 
-  &.income .dot  { background: $color-income; box-shadow: 0 0 8px $color-income; }
-  &.expense .dot { background: $color-expense; box-shadow: 0 0 8px $color-expense; }
+  &.income .dot  { background: $color-income; }
+  &.expense .dot { background: $color-expense; }
 }
 
+// Indicador de tipo
 .dot {
-  width         : 8px;
-  height        : 8px;
-  border-radius : $radius-full;
-  flex-shrink   : 0;
-  margin-top    : 2px;
-  align-self    : flex-start;
+  width        : 8px;
+  height       : 8px;
+  border-radius: $radius-full;
+  flex-shrink  : 0;
+  box-shadow   : 0 0 6px currentColor;
 }
 
+// Info principal
 .info {
   @include flex-col;
-  gap  : $space-1;
-  flex : 1;
+  gap    : 3px;
+  flex   : 1;
   min-width: 0;
 }
-
-.title {
-  font-size   : 0.9rem;
-  font-weight : 500;
-  color       : $color-text-primary;
-
-  @include truncate;
-}
-
-.meta {
-  display     : flex;
-  align-items : center;
-  flex-wrap   : wrap;
-  gap         : $space-1;
-  font-size   : 0.75rem;
-  color       : $color-text-secondary;
-}
-
-.category {
-  font-weight : 500;
-  color       : $color-text-secondary;
-}
-
-.sep {
-  color   : $color-text-muted;
-  font-size: 0.6rem;
-}
-
-.date { color: $color-text-muted; }
-
-.description {
-  @include truncate;
-  max-width: 200px;
-  color    : $color-text-muted;
-}
-
-.right {
-  @include flex-center;
-  gap        : $space-4;
-  flex-shrink: 0;
-}
-
-.amount {
-  font-size     : 0.95rem;
-  font-weight   : 500;
-  letter-spacing: -0.01em;
-  white-space   : nowrap;
-
-  .income &  { color: $color-income; }
-  .expense & { color: $color-expense; }
-}
-
-.actions {
-  @include flex-center;
-  gap     : $space-1;
-  opacity : 0;
-  transition: opacity $transition-fast;
-}
-
-.actionBtn {
-  @include flex-center;
-  width         : 28px;
-  height        : 28px;
-  border-radius : $radius-sm;
-  color         : $color-text-muted;
-  transition    : all $transition-fast;
-  background    : transparent;
-
-  &:hover {
-    background : rgba(255, 255, 255, 0.06);
-    color      : $color-text-secondary;
-  }
-}
-
-.deleteBtn:hover {
-  background : $color-expense-bg !important;
-  color      : $color-expense !important;
-}
-
-// Empty state
-.empty {
-  @include flex-col;
-  @include flex-center;
-  gap           : $space-3;
-  padding       : $space-16 $space-8;
-  text-align    : center;
-}
-
-.emptyIcon {
-  font-size: 2.5rem;
-  opacity  : 0.4;
-}
-
-.emptyTitle {
-  font-size  : 0.95rem;
-  font-weight: 500;
-  color      : $color-text-secondary;
-}
-
-.emptySubtitle {
-  font-size: 0.8rem;
-  color    : $color-text-muted;
-  max-width: 280px;
-}
-
-// Skeleton
-.skeletonRow {
-  @include flex-between;
-  gap    : $space-4;
-  padding: $space-4 $space-5;
-}
-
-.skeletonDot    { width: 8px; height: 8px; border-radius: $radius-full; }
-.skeletonContent{ @include flex-col; gap: $space-2; flex: 1; }
-.skeletonTitle  { width: 40%; height: 14px; }
-.skeletonMeta   { width: 60%; height: 11px; }
-.skeletonAmount { width: 80px; height: 14px; }
-
-// ---- Edição inline de categoria ----
-
-// Pill clicável que mostra a categoria atual e abre o select ao clicar
-.categoryPill {
-  display      : inline-flex;
-  align-items  : center;
-  padding      : 2px $space-2;
-  border-radius: $radius-full;
-  background   : rgba(255,255,255,0.04);
-  border       : 1px solid $color-border;
-  color        : $color-text-secondary;
-  font-size    : 0.72rem;
-  font-weight  : 500;
-  cursor       : pointer;
-  transition   : all $transition-fast;
-  white-space  : nowrap;
-
-  &:hover {
-    background  : $color-accent-dim;
-    border-color: rgba($color-accent, 0.3);
-    color       : $color-accent-light;
-  }
-}
-
-// Select inline que substitui o pill durante edição
-.categorySelect {
-  @include input-base;
-  padding      : 1px $space-2;
-  font-size    : 0.72rem;
-  height       : 22px;
-  width        : auto;
-  min-width    : 110px;
-  max-width    : 160px;
-  appearance   : none;
-  cursor       : pointer;
-
-  option { background: $color-bg-card; color: $color-text-primary; }
-}
-
-// Botão de detalhes do cartão — destaque azul
-.cardBtn {
-  color: $color-balance !important;
-
-  &:hover {
-    background : $color-balance-bg !important;
-    color      : $color-balance !important;
-  }
-}
-
-// ---- Recorrência ----
 
 .titleRow {
   display    : flex;
@@ -219,35 +50,140 @@
   flex-wrap  : wrap;
 }
 
-.recurringBadge {
-  display      : inline-flex;
-  align-items  : center;
-  gap          : 3px;
+.title {
+  font-size  : 0.875rem;
+  font-weight: 600;
+  color      : $color-text-primary;
+  @include truncate;
+}
+
+.meta {
+  display    : flex;
+  align-items: center;
+  gap        : $space-2;
+  flex-wrap  : wrap;
+}
+
+.sep { color: $color-text-muted; font-size: 0.6rem; }
+
+.date        { font-size: 0.72rem; color: $color-text-muted; }
+.description { font-size: 0.72rem; color: $color-text-muted; @include truncate; max-width: 200px; }
+
+// Tags
+.tagChips { display: flex; flex-wrap: wrap; gap: 3px; }
+.tagChip {
+  font-size    : 0.62rem;
+  font-weight  : 600;
   padding      : 1px $space-2;
   border-radius: $radius-full;
   background   : $color-accent-dim;
-  border       : 1px solid rgba(124,106,247,0.25);
-  color        : $color-accent-light;
-  font-size    : 0.65rem;
-  font-weight  : 600;
+  border       : 1px solid rgba(130,10,209,0.2);
+  color        : $color-accent-bright;
   white-space  : nowrap;
 }
 
-// ---- Tag chips na lista ----
-.tagChips {
+// Lado direito
+.right {
   display    : flex;
-  flex-wrap  : wrap;
-  gap        : 3px;
-  margin-left: $space-1;
+  align-items: center;
+  gap        : $space-3;
+  flex-shrink: 0;
 }
 
-.tagChip {
-  font-size    : 0.65rem;
-  font-weight  : 500;
-  padding      : 1px $space-2;
-  border-radius: $radius-full;
-  background   : rgba(124,106,247,0.1);
-  border       : 1px solid rgba(124,106,247,0.2);
-  color        : #9D8EFF;
-  white-space  : nowrap;
+.amount {
+  font-size  : 0.9rem;
+  font-weight: 700;
+  color      : $color-text-primary;
+  letter-spacing: -0.01em;
+
+  .income &  { color: $color-income; }
+  .expense & { color: $color-expense; }
 }
+
+.actions {
+  display    : flex;
+  align-items: center;
+  gap        : $space-1;
+  opacity    : 0;
+  transition : opacity $transition-fast;
+}
+
+.actionBtn {
+  @include flex-center;
+  width        : 28px;
+  height       : 28px;
+  border-radius: $radius-md;
+  color        : $color-text-muted;
+  transition   : all $transition-fast;
+  border       : none;
+  background   : transparent;
+
+  &:hover { background: rgba(255,255,255,0.07); color: $color-text-secondary; }
+}
+
+.deleteBtn:hover { background: $color-expense-bg !important; color: $color-expense !important; }
+.cardBtn         { color: $color-balance !important; }
+.cardBtn:hover   { background: $color-balance-bg !important; }
+
+// ---- Inline category edit ----
+.categoryPill {
+  display      : inline-flex;
+  align-items  : center;
+  padding      : 2px $space-2;
+  border-radius: $radius-full;
+  background   : transparent;
+  border       : 1px solid $color-border-medium;
+  color        : $color-text-muted;
+  font-size    : 0.7rem;
+  font-weight  : 500;
+  cursor       : pointer;
+  transition   : all $transition-fast;
+  white-space  : nowrap;
+
+  &:hover {
+    border-color: var(--color-accent);
+    color       : $color-accent-light;
+    background  : $color-accent-dim;
+  }
+}
+
+.categorySelect {
+  @include input-base;
+  padding   : 2px $space-2;
+  font-size : 0.7rem;
+  height    : 24px;
+  width     : auto;
+  min-width : 110px;
+  max-width : 170px;
+  appearance: none;
+  cursor    : pointer;
+  option    { background: $color-bg-card; color: $color-text-primary; }
+}
+
+// ---- Skeleton ----
+.skeletonRow {
+  display      : flex;
+  align-items  : center;
+  gap          : $space-3;
+  padding      : $space-4 $space-5;
+  border-radius: $radius-lg;
+}
+
+.skeletonDot     { width: 8px; height: 8px; border-radius: $radius-full; flex-shrink: 0; }
+.skeletonContent { @include flex-col; gap: $space-2; flex: 1; }
+.skeletonTitle   { height: 14px; width: 55%; border-radius: $radius-full; }
+.skeletonMeta    { height: 10px; width: 35%; border-radius: $radius-full; }
+.skeletonAmount  { height: 16px; width: 80px; border-radius: $radius-full; }
+
+// ---- Empty state ----
+.empty {
+  @include flex-col;
+  @include flex-center;
+  gap       : $space-3;
+  padding   : $space-16;
+  text-align: center;
+}
+
+.emptyIcon     { font-size: 2.5rem; opacity: 0.5; }
+.emptyTitle    { font-size: 0.9rem; font-weight: 600; color: $color-text-secondary; }
+.emptySubtitle { font-size: 0.78rem; color: $color-text-muted; }
