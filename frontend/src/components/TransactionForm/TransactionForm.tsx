@@ -11,6 +11,7 @@ import type {
 import { useCategories } from '@/hooks/useCategories';
 import { transactionService } from '@/services/transactionService';
 import { formatDateInput, formatCurrency } from '@/utils/format';
+import { TagInput } from '@/components/TagInput/TagInput';
 import styles from './TransactionForm.module.scss';
 import {
   X, Upload, FileJson, CheckCircle,
@@ -364,7 +365,7 @@ export function TransactionForm({ onSubmit, onClose, onRefetch, editData }: Tran
               <label className={styles.label} htmlFor="tags">Tags</label>
               <TagInput
                 tags={form.tags}
-                onChange={newTags => setForm(prev => ({ ...prev, tags: newTags }))}
+                onChange={(newTags: string[]) => setForm(prev => ({ ...prev, tags: newTags }))}
               />
               <span className={styles.fieldHint}>Enter ou vírgula para adicionar · Backspace para remover</span>
             </div>

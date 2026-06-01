@@ -17,11 +17,6 @@ import styles from './RelatorioPage.module.scss';
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: 5 }, (_, i) => CURRENT_YEAR - i);
 
-// Formata número como percentual
-function fmtPct(v: number): string {
-  return `${v >= 0 ? '+' : ''}${v}%`;
-}
-
 // Gera e faz download do PDF do relatório anual
 async function exportPDF(report: AnnualReport): Promise<void> {
   const { jsPDF }  = await import('jspdf');
