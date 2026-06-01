@@ -32,20 +32,61 @@ func NewTransactionService(repo interfaces.TransactionRepository) interfaces.Tra
 }
 
 
-// GetPaginated aplica os filtros de domínio e delega ao repositório com paginação.
-// Lógica de filtro idêntica ao GetAll — centralizada para evitar duplicação.
+// GetPaginated aplica os filtros de domínio e retorna uma página de resultados.
+// Usa FindAll e faz a paginação em memória quando o repositório não exponha um método
+// específico de paginação.
 func (s *TransactionService) GetPaginated(
 	ctx context.Context,
 	filter *models.TransactionFilter,
 ) (*models.PaginatedTransactions, error) {
+	if filter == nil {
+		filter = &models.TransactionFilter{}
+	}
+
 	mongoFilter := s.buildMongoFilter(filter)
 
-	page  := filter.Page
-	limit := filter.Limit
-	if page  < 1  { page  = 1  }
-	if limit < 1  { limit = 20 }
+	page := filter.Page
+	if page < 1 {
+		page = 1
+	}
 
-	return s.repository.FindPaginated(ctx, mongoFilter, page, limit)
+	limit := filter.Limit
+	if limit < 1 {
+		limit = 20
+	}
+
+	all, err := s.repository.FindAll(ctx, mongoFilter)
+	if err != nil {
+		return nil, err
+	}
+
+	total := int64(len(all))
+	start := (page - 1) * limit
+	if start < 0 {
+		start = 0
+	}
+	if start > len(all) {
+		start = len(all)
+	}
+
+	end := start + limit
+	if end > len(all) {
+		end = len(all)
+	}
+
+	pageData := all[start:end]
+	totalPages := int64(0)
+	if total > 0 {
+		totalPages = (total + int64(limit) - 1) / int64(limit)
+	}
+
+	return &models.PaginatedTransactions{
+		Data:       pageData,
+		Total:      total,
+		Page:       page,
+		Limit:      limit,
+		TotalPages: totalPages,
+	}, nil
 }
 
 // buildMongoFilter converte o TransactionFilter de domínio em um filtro BSON.
