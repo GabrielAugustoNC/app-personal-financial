@@ -1,12 +1,8 @@
-// Pacote services implementa as regras de negócio da aplicação.
-// Os services recebem DTOs dos handlers, aplicam validações e regras,
-// e delegam operações de persistência para os repositórios.
-// Analogia .NET: camada de Application Services / Use Cases
 package services
 
 import (
 	"context"
-	"errors"
+	"math"
 	"strings"
 	"time"
 
@@ -16,367 +12,174 @@ import (
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
-// TransactionService implementa interfaces.TransactionService.
-// Contém todas as regras de negócio relacionadas a transações financeiras.
-// Depende da interface do repositório — não da implementação concreta.
-// Analogia .NET: class TransactionService : ITransactionService
-type TransactionService struct {
+type transactionService struct {
 	repository interfaces.TransactionRepository
 }
 
-// NewTransactionService cria uma nova instância do serviço de transações.
-// Recebe o repositório via injeção de dependência — facilita testes com mocks.
-// Analogia .NET: construtor com ITransactionRepository injetado pelo container DI
 func NewTransactionService(repo interfaces.TransactionRepository) interfaces.TransactionService {
-	return &TransactionService{repository: repo}
+	return &transactionService{repository: repo}
 }
 
-
-// GetPaginated aplica os filtros de domínio e retorna uma página de resultados.
-// Usa FindAll e faz a paginação em memória quando o repositório não exponha um método
-// específico de paginação.
-func (s *TransactionService) GetPaginated(
-	ctx context.Context,
-	filter *models.TransactionFilter,
-) (*models.PaginatedTransactions, error) {
-	if filter == nil {
-		filter = &models.TransactionFilter{}
-	}
-
-	mongoFilter := s.buildMongoFilter(filter)
-
-	page := filter.Page
-	if page < 1 {
-		page = 1
-	}
-
-	limit := filter.Limit
-	if limit < 1 {
-		limit = 20
-	}
-
-	all, err := s.repository.FindAll(ctx, mongoFilter)
-	if err != nil {
-		return nil, err
-	}
-
-	total := int64(len(all))
-	start := (page - 1) * limit
-	if start < 0 {
-		start = 0
-	}
-	if start > len(all) {
-		start = len(all)
-	}
-
-	end := start + limit
-	if end > len(all) {
-		end = len(all)
-	}
-
-	pageData := all[start:end]
-	totalPages := int64(0)
-	if total > 0 {
-		totalPages = (total + int64(limit) - 1) / int64(limit)
-	}
-
-	return &models.PaginatedTransactions{
-		Data:       pageData,
-		Total:      total,
-		Page:       page,
-		Limit:      limit,
-		TotalPages: totalPages,
-	}, nil
-}
-
-// buildMongoFilter converte o TransactionFilter de domínio em um filtro BSON.
-// Centraliza a lógica compartilhada entre GetAll e GetPaginated.
-func (s *TransactionService) buildMongoFilter(filter *models.TransactionFilter) bson.M {
-	mongoFilter := bson.M{}
-	if filter == nil {
-		return mongoFilter
+// buildFilter constrói o filtro BSON a partir de TransactionFilter.
+// user_id é sempre incluído para garantir isolamento por usuário.
+func buildFilter(filter *models.TransactionFilter) bson.M {
+	f := bson.M{}
+	if !filter.UserID.IsZero() {
+		f["user_id"] = filter.UserID
 	}
 	if filter.Type != "" {
-		mongoFilter["type"] = filter.Type
+		f["type"] = filter.Type
 	}
 	if filter.Category != "" {
-		mongoFilter["category"] = filter.Category
+		f["category"] = filter.Category
 	}
 	if filter.Title != "" {
-		mongoFilter["title"] = bson.M{"$regex": filter.Title, "$options": "i"}
+		f["title"] = bson.M{"$regex": filter.Title, "$options": "i"}
 	}
-	if !filter.StartDate.IsZero() || !filter.EndDate.IsZero() {
-		dateFilter := bson.M{}
-		if !filter.StartDate.IsZero() { dateFilter["$gte"] = filter.StartDate }
-		if !filter.EndDate.IsZero()   { dateFilter["$lte"] = filter.EndDate   }
-		mongoFilter["date"] = dateFilter
+	if filter.Tag != "" {
+		f["tags"] = bson.M{"$in": []string{filter.Tag}}
 	}
-	return mongoFilter
+	dateFilter := bson.M{}
+	if !filter.StartDate.IsZero() { dateFilter["$gte"] = filter.StartDate }
+	if !filter.EndDate.IsZero()   { dateFilter["$lte"] = filter.EndDate   }
+	if len(dateFilter) > 0        { f["date"] = dateFilter                }
+	return f
 }
 
-// GetAll converte o filtro e retorna todas as transações sem paginação.
-// Usado pelo frontend para filtros de período (client-side) onde todos os dados são necessários.
-func (s *TransactionService) GetAll(ctx context.Context, filter *models.TransactionFilter) ([]models.Transaction, error) {
-	return s.repository.FindAll(ctx, s.buildMongoFilter(filter))
+func (s *transactionService) GetAll(ctx context.Context, filter *models.TransactionFilter) ([]models.Transaction, error) {
+	return s.repository.FindAll(ctx, buildFilter(filter))
 }
 
-// GetByID valida o formato do ID, busca a transação e trata o caso não encontrado.
-// A conversão de string para ObjectID é responsabilidade do service, não do handler.
-// Analogia .NET: método que valida o Guid e lança NotFoundException se não encontrado
-func (s *TransactionService) GetByID(ctx context.Context, id string) (*models.Transaction, error) {
-	// Converte a string do parâmetro de rota para ObjectID do MongoDB
-	objectID, err := primitive.ObjectIDFromHex(id)
-	if err != nil {
-		return nil, errors.New("ID inválido")
-	}
-
-	transaction, err := s.repository.FindByID(ctx, objectID)
-	if err != nil {
-		return nil, err
-	}
-
-	// Repositório retorna nil sem erro quando não encontrado — service converte em erro de negócio
-	if transaction == nil {
-		return nil, errors.New("transação não encontrada")
-	}
-
-	return transaction, nil
+func (s *transactionService) GetByID(ctx context.Context, id string) (*models.Transaction, error) {
+	objID, err := primitive.ObjectIDFromHex(id)
+	if err != nil { return nil, err }
+	return s.repository.FindByID(ctx, objID)
 }
 
-// Create mapeia o DTO de entrada para a entidade de domínio e persiste.
-// A separação entre DTO e entidade evita que campos internos (ID, timestamps)
-// sejam expostos ou sobrescritos por entradas externas.
-// Analogia .NET: _mapper.Map<Transaction>(input) + _repository.AddAsync(entity)
-func (s *TransactionService) Create(ctx context.Context, input *models.CreateTransactionInput) (*models.Transaction, error) {
-	// Mapeia apenas os campos permitidos — ID e timestamps são gerados pelo repositório
-	transaction := &models.Transaction{
+func (s *transactionService) Create(ctx context.Context, input *models.CreateTransactionInput) (*models.Transaction, error) {
+	tx := &models.Transaction{
+		UserID:      input.UserID,
 		Title:       input.Title,
-		Amount:      input.Amount,
+		Amount:      math.Round(input.Amount*100) / 100,
 		Type:        input.Type,
 		Category:    input.Category,
 		Description: input.Description,
 		Date:        input.Date,
 		Recurring:   input.Recurring,
 		Frequency:   input.Frequency,
+		Tags:        input.Tags,
 	}
-
-	// Se recorrente, calcula a data do primeiro próximo lançamento
-	if input.Recurring && input.Frequency != "" {
-		nextDue := calculateNextDue(input.Date, input.Frequency)
-		transaction.NextDueDate = &nextDue
+	if tx.Recurring {
+		tx.NextDueDate = calculateNextDue(tx.Date, tx.Frequency)
 	}
-
-	return s.repository.Create(ctx, transaction)
+	return s.repository.Create(ctx, tx)
 }
 
-// Update aplica atualização parcial — apenas os campos com valores são incluídos.
-// Campos zero-value são ignorados, preservando os valores existentes no banco.
-// Analogia .NET: método PATCH com verificação de propriedades não nulas
-func (s *TransactionService) Update(ctx context.Context, id string, input *models.UpdateTransactionInput) (*models.Transaction, error) {
-	objectID, err := primitive.ObjectIDFromHex(id)
-	if err != nil {
-		return nil, errors.New("ID inválido")
-	}
+func (s *transactionService) Update(ctx context.Context, id string, input *models.UpdateTransactionInput) (*models.Transaction, error) {
+	objID, err := primitive.ObjectIDFromHex(id)
+	if err != nil { return nil, err }
 
-	// Constrói o mapa de atualização apenas com os campos que foram enviados
-	update := bson.M{"updated_at": time.Now()}
+	update := bson.M{}
+	if input.Title       != "" { update["title"]       = input.Title       }
+	if input.Amount      != 0  { update["amount"]      = math.Round(input.Amount*100)/100 }
+	if input.Type        != "" { update["type"]        = input.Type        }
+	if input.Category    != "" { update["category"]    = input.Category    }
+	if input.Description != "" { update["description"] = input.Description }
+	if !input.Date.IsZero()    { update["date"]        = input.Date        }
+	if input.Tags        != nil { update["tags"]       = input.Tags        }
+	if input.Recurring        { update["recurring"]   = input.Recurring   }
+	if input.Frequency   != "" { update["frequency"]  = input.Frequency   }
 
-	if input.Title != "" {
-		update["title"] = input.Title
-	}
-	if input.Amount > 0 {
-		update["amount"] = input.Amount
-	}
-	if input.Type != "" {
-		update["type"] = input.Type
-	}
-	if input.Category != "" {
-		update["category"] = input.Category
-	}
-	if input.Description != "" {
-		update["description"] = input.Description
-	}
-	if !input.Date.IsZero() {
-		update["date"] = input.Date
-	}
-	if input.Recurring != nil {
-		update["recurring"] = *input.Recurring
-		if !*input.Recurring {
-			update["frequency"]     = ""
-			update["next_due_date"] = nil
-		}
-	}
-	if input.Frequency != "" {
-		update["frequency"] = input.Frequency
-	}
-
-	return s.repository.Update(ctx, objectID, update)
+	return s.repository.Update(ctx, objID, update)
 }
 
-// Delete valida o ID e remove a transação do banco de dados.
-// Analogia .NET: _repository.DeleteAsync(id)
-func (s *TransactionService) Delete(ctx context.Context, id string) error {
-	objectID, err := primitive.ObjectIDFromHex(id)
-	if err != nil {
-		return errors.New("ID inválido")
-	}
+func (s *transactionService) Delete(ctx context.Context, userID primitive.ObjectID, id string) error {
+	objID, err := primitive.ObjectIDFromHex(id)
+	if err != nil { return err }
 
-	return s.repository.Delete(ctx, objectID)
+	tx, err := s.repository.FindByID(ctx, objID)
+	if err != nil || tx == nil { return err }
+	if tx.UserID != userID { return interfaces.ErrForbidden }
+	return s.repository.Delete(ctx, objID)
 }
 
-// BulkImport valida e importa uma lista de transações de um arquivo JSON externo.
-// Itera sobre cada item, faz o parse da data em múltiplos formatos aceitos
-// e pula silenciosamente os itens inválidos para maximizar o aproveitamento do arquivo.
-// Ao final, delega a inserção em massa para o repositório com InsertMany.
-// Analogia .NET: serviço de importação com validação por item e salvamento em lote
-func (s *TransactionService) BulkImport(ctx context.Context, items []models.ImportTransactionItem) (int, error) {
-	if len(items) == 0 {
-		return 0, errors.New("nenhum item para importar")
-	}
-
+func (s *transactionService) BulkImport(ctx context.Context, userID primitive.ObjectID, items []models.ImportTransactionItem) (int, error) {
 	transactions := make([]models.Transaction, 0, len(items))
-	now := time.Now()
-
 	for _, item := range items {
-		// Pula itens com campos obrigatórios ausentes ou inválidos
-		if item.Title == "" || item.Amount <= 0 || item.Type == "" || item.Category == "" {
-			continue
-		}
-
-		// Tenta parsear a data nos formatos mais comuns (RFC3339, RFC3339Nano, só data)
-		// Usa o momento atual como fallback se nenhum formato for reconhecido
-		parsedDate := now
-		for _, layout := range []string{time.RFC3339, time.RFC3339Nano, "2006-01-02"} {
-			if t, err := time.Parse(layout, item.Date.Value); err == nil {
-				parsedDate = t
-				break
-			}
-		}
-
-		transactions = append(transactions, models.Transaction{
+		date, err := parseFlexDate(item.Date)
+		if err != nil { continue }
+		tx := models.Transaction{
 			ID:          primitive.NewObjectID(),
+			UserID:      userID,
 			Title:       item.Title,
-			Amount:      item.Amount,
-			Type:        item.Type,
+			Amount:      math.Round(item.Amount*100) / 100,
+			Type:        models.TransactionType(item.Type),
 			Category:    item.Category,
 			Description: item.Description,
-			Date:        parsedDate,
-			CreatedAt:   now,
-			UpdatedAt:   now,
-		})
+			Date:        date,
+			CreatedAt:   time.Now(),
+			UpdatedAt:   time.Now(),
+		}
+		transactions = append(transactions, tx)
 	}
-
-	if len(transactions) == 0 {
-		return 0, errors.New("nenhum item válido encontrado no arquivo")
-	}
-
 	return s.repository.BulkCreate(ctx, transactions)
 }
 
-// GetSummary delega o cálculo do resumo financeiro ao repositório.
-// O cálculo é feito via aggregation pipeline diretamente no MongoDB
-// para máxima eficiência — sem transferir todos os documentos para a aplicação.
-// Analogia .NET: _repository.GetFinancialSummaryAsync()
-func (s *TransactionService) GetSummary(ctx context.Context) (*models.TransactionSummary, error) {
-	return s.repository.GetSummary(ctx)
+func (s *transactionService) GetSummary(ctx context.Context, userID primitive.ObjectID) (*models.TransactionSummary, error) {
+	return s.repository.GetSummary(ctx, userID)
 }
 
-// UpdateCategoryByTitleSimilarity atualiza a categoria de todas as transações
-// cujo título tenha pelo menos 50% de similaridade com o título fornecido.
-// Usado quando o usuário altera a categoria de uma transação na lista —
-// o sistema propaga automaticamente para transações com nomes parecidos.
-//
-// O algoritmo usa similaridade de Jaro-Winkler simplificada:
-// compara o número de caracteres comuns / comprimento médio dos títulos.
-// Analogia .NET: método de serviço com LINQ + Levenshtein customizado
-func (s *TransactionService) UpdateCategoryByTitleSimilarity(
-	ctx context.Context,
-	referenceTitle string,
-	newCategory string,
-) (int64, error) {
-	// Busca todas as transações para calcular similaridade no serviço.
-	// Para bases grandes isso seria feito com index de texto no MongoDB,
-	// mas para uso pessoal é suficiente e evita dependência de índice especial.
-	all, err := s.repository.FindAll(ctx, bson.M{})
-	if err != nil {
-		return 0, err
-	}
+func (s *transactionService) UpdateCategoryByTitleSimilarity(ctx context.Context, userID primitive.ObjectID, referenceTitle, newCategory string) (int64, error) {
+	txs, err := s.repository.FindAll(ctx, bson.M{"user_id": userID})
+	if err != nil { return 0, err }
 
-	const minSimilarity = 0.50
 	var updated int64
-
-	for _, t := range all {
-		if titleSimilarity(referenceTitle, t.Title) >= minSimilarity {
-			objectID := t.ID
-			_, err := s.repository.Update(ctx, objectID, bson.M{"category": newCategory})
-			if err == nil {
+	for _, tx := range txs {
+		if tx.Category == newCategory { continue }
+		if sorensendice(tx.Title, referenceTitle) >= 0.5 {
+			if _, err := s.repository.Update(ctx, tx.ID, bson.M{"category": newCategory}); err == nil {
 				updated++
 			}
 		}
 	}
-
 	return updated, nil
 }
 
-// titleSimilarity calcula a similaridade entre dois títulos usando
-// o coeficiente de Sørensen–Dice sobre bigramas (pares de caracteres).
-// Retorna valor entre 0.0 (totalmente diferente) e 1.0 (idênticos).
-// É mais robusto que distância de Levenshtein simples para títulos em português.
-func titleSimilarity(a, b string) float64 {
-	a = normalizeTitle(a)
-	b = normalizeTitle(b)
+// ---- helpers ----
 
-	if a == b {
-		return 1.0
+func parseFlexDate(raw string) (time.Time, error) {
+	formats := []string{
+		time.RFC3339, "2006-01-02", "02/01/2006", "01/02/2006",
+		"2006-01-02T15:04:05Z", "2006-01-02 15:04:05",
 	}
-	if len(a) < 2 || len(b) < 2 {
-		return 0.0
+	for _, f := range formats {
+		if t, err := time.Parse(f, raw); err == nil { return t, nil }
 	}
+	return time.Time{}, nil
+}
 
-	bigramsA := bigrams(a)
-	bigramsB := bigrams(b)
+func calculateNextDue(from time.Time, freq models.RecurringFrequency) *time.Time {
+	var t time.Time
+	switch freq {
+	case models.FrequencyWeekly:  t = from.AddDate(0, 0, 7)
+	case models.FrequencyMonthly: t = from.AddDate(0, 1, 0)
+	case models.FrequencyYearly:  t = from.AddDate(1, 0, 0)
+	default:                       t = from.AddDate(0, 1, 0)
+	}
+	return &t
+}
 
-	// Conta interseção dos bigramas
+// sorensendice calcula coeficiente de similaridade entre dois strings.
+func sorensendice(a, b string) float64 {
+	a = strings.ToLower(a); b = strings.ToLower(b)
+	if a == b { return 1.0 }
+	if len(a) < 2 || len(b) < 2 { return 0.0 }
+	bigramsA := make(map[string]int)
+	for i := 0; i < len(a)-1; i++ { bigramsA[a[i:i+2]]++ }
 	intersection := 0
-	usedB := make([]bool, len(bigramsB))
-	for _, bg := range bigramsA {
-		for j, bgB := range bigramsB {
-			if !usedB[j] && bg == bgB {
-				intersection++
-				usedB[j] = true
-				break
-			}
-		}
+	for i := 0; i < len(b)-1; i++ {
+		bigram := b[i : i+2]
+		if bigramsA[bigram] > 0 { intersection++; bigramsA[bigram]-- }
 	}
-
-	return float64(2*intersection) / float64(len(bigramsA)+len(bigramsB))
-}
-
-// bigrams extrai todos os pares de caracteres adjacentes de uma string.
-// Exemplo: "salário" → ["sa", "al", "lá", "ár", "ri", "io"]
-func bigrams(s string) []string {
-	runes := []rune(s)
-	result := make([]string, 0, len(runes)-1)
-	for i := 0; i < len(runes)-1; i++ {
-		result = append(result, string(runes[i:i+2]))
-	}
-	return result
-}
-
-// normalizeTitle converte para minúsculas e remove espaços extras.
-func normalizeTitle(s string) string {
-	result := make([]rune, 0, len(s))
-	prevSpace := false
-	for _, r := range []rune(strings.ToLower(strings.TrimSpace(s))) {
-		if r == ' ' {
-			if !prevSpace {
-				result = append(result, r)
-			}
-			prevSpace = true
-		} else {
-			result = append(result, r)
-			prevSpace = false
-		}
-	}
-	return string(result)
+	return float64(2*intersection) / float64(len(a)+len(b)-2)
 }

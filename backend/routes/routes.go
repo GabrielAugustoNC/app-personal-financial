@@ -1,10 +1,6 @@
-// Pacote routes configura todas as rotas HTTP e faz o wiring manual de dependências.
-// Analogia .NET: Program.cs combinando builder.Services (DI) com app.MapControllers()
 package routes
 
 import (
-	"context"
-
 	"github.com/user/financas-api/handlers"
 	"github.com/user/financas-api/middleware"
 	"github.com/user/financas-api/repositories"
@@ -15,57 +11,55 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-// Setup registra middlewares, constrói o grafo de dependências e mapeia as rotas.
 func Setup(router *gin.Engine, db *mongo.Database) {
 
-	// ---- CORS ----
 	router.Use(cors.New(cors.Config{
-		AllowOrigins:     []string{"http://localhost:5173", "http://localhost:5174"},
+		AllowOrigins:     []string{"http://localhost:5173", "http://localhost:5174", "http://financas.local"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
 		AllowHeaders:     []string{"Origin", "Content-Type", "Authorization"},
 		AllowCredentials: true,
 	}))
 
-	// ---- Composition Root ----
-	userRepo    := repositories.NewMongoUserRepository(db)
-	authService := services.NewAuthService(userRepo)
-	authHandler := handlers.NewAuthHandler(authService)
-
-	transactionRepo    := repositories.NewMongoTransactionRepository(db)
-	transactionService := services.NewTransactionService(transactionRepo)
-	transactionHandler := handlers.NewTransactionHandler(transactionService)
-
-	analyticsRepo       := repositories.NewMongoAnalyticsRepository(db)
-	analyticsService    := services.NewAnalyticsService(analyticsRepo)
-	analyticsHandler    := handlers.NewAnalyticsHandler(analyticsService)
-	annualReportRepo    := repositories.NewMongoAnnualReportRepository(db)
-	annualReportHandler := handlers.NewAnnualReportHandler(annualReportRepo)
-
-	walletRepo    := repositories.NewMongoWalletRepository(db)
-	walletService := services.NewWalletService(walletRepo)
-	walletHandler := handlers.NewWalletHandler(walletService)
-
+	// ---- Repositories (concrete types) ----
+	userRepo        := repositories.NewMongoUserRepositoryConcrete(db)
+	transactionRepo := repositories.NewMongoTransactionRepository(db)
+	analyticsRepo   := repositories.NewMongoAnalyticsRepository(db)
+	walletRepo      := repositories.NewMongoWalletRepository(db)
 	categoryRepo    := repositories.NewMongoCategoryRepository(db)
-	categoryService := services.NewCategoryService(categoryRepo)
-	categoryHandler := handlers.NewCategoryHandler(categoryService, transactionService)
-	_ = categoryService.EnsureDefaults(context.Background())
+	cardDetailRepo  := repositories.NewMongoCardDetailRepository(db)
+	goalRepo        := repositories.NewMongoGoalRepository(db)
+	annualRepo      := repositories.NewMongoAnnualReportRepository(db)
 
-	cardDetailRepo    := repositories.NewMongoCardDetailRepository(db)
-	cardDetailService := services.NewCardDetailService(cardDetailRepo)
-	cardDetailHandler := handlers.NewCardDetailHandler(cardDetailService, transactionService)
+	// ---- Services ----
+	authService        := services.NewAuthService(userRepo)
+	transactionService := services.NewTransactionService(transactionRepo)
+	analyticsService   := services.NewAnalyticsService(analyticsRepo)
+	walletService      := services.NewWalletService(walletRepo)
+	categoryService    := services.NewCategoryService(categoryRepo)
+	goalService        := services.NewGoalService(goalRepo)
+	recurringService   := services.NewRecurringService(transactionRepo)
+	userMgmtService    := services.NewUserManagementService(
+		userRepo, transactionRepo, categoryRepo, goalRepo,
+		walletRepo, cardDetailRepo, categoryService,
+	)
 
-	goalRepo    := repositories.NewMongoGoalRepository(db)
-	goalService := services.NewGoalService(goalRepo)
-	goalHandler := handlers.NewGoalHandler(goalService)
-
-	recurringSvc     := services.NewRecurringService(transactionRepo)
-	recurringHandler := handlers.NewRecurringHandler(recurringSvc)
+	// ---- Handlers ----
+	authHandler        := handlers.NewAuthHandler(authService)
+	transactionHandler := handlers.NewTransactionHandler(transactionService)
+	analyticsHandler   := handlers.NewAnalyticsHandler(analyticsService)
+	walletHandler      := handlers.NewWalletHandler(walletService)
+	categoryHandler    := handlers.NewCategoryHandler(categoryService, transactionService)
+	cardDetailHandler  := handlers.NewCardDetailHandler(cardDetailRepo, transactionService)
+	goalHandler        := handlers.NewGoalHandler(goalService)
+	annualHandler      := handlers.NewAnnualReportHandler(annualRepo)
+	recurringHandler   := handlers.NewRecurringHandler(recurringService)
+	userHandler        := handlers.NewUserHandler(userMgmtService)
 
 	// ---- Rotas públicas ----
-	authPublic := router.Group("/api/auth")
+	authGroup := router.Group("/api/auth")
 	{
-		authPublic.POST("/register", authHandler.Register)
-		authPublic.POST("/login",    authHandler.Login)
+		authGroup.POST("/register", authHandler.Register)
+		authGroup.POST("/login",    authHandler.Login)
 	}
 
 	// ---- Rotas protegidas ----
@@ -76,19 +70,19 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 
 		tx := api.Group("/transactions")
 		{
-			tx.GET("",               transactionHandler.GetAll)
-			tx.GET("/summary",       transactionHandler.GetSummary)
-			tx.GET("/:id",           transactionHandler.GetByID)
-			tx.POST("",              transactionHandler.Create)
-			tx.POST("/bulk-import",  transactionHandler.BulkImport)
-			tx.PUT("/:id",           transactionHandler.Update)
-			tx.DELETE("/:id",        transactionHandler.Delete)
+			tx.GET("",                   transactionHandler.GetAll)
+			tx.GET("/summary",           transactionHandler.GetSummary)
+			tx.GET("/:id",               transactionHandler.GetByID)
+			tx.POST("",                  transactionHandler.Create)
+			tx.POST("/bulk-import",      transactionHandler.BulkImport)
+			tx.PUT("/:id",               transactionHandler.Update)
+			tx.DELETE("/:id",            transactionHandler.Delete)
 			tx.GET("/:id/card-details",  cardDetailHandler.GetByTransaction)
 			tx.POST("/:id/card-details", cardDetailHandler.Import)
 		}
 
 		api.GET("/analytics/overview", analyticsHandler.GetOverview)
-		api.GET("/analytics/annual",   annualReportHandler.GetAnnualReport)
+		api.GET("/analytics/annual",   annualHandler.GetAnnualReport)
 
 		w := api.Group("/wallet")
 		{
@@ -106,11 +100,19 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 
 		goals := api.Group("/goals")
 		{
-			goals.GET("",        goalHandler.GetAll)
-			goals.POST("",       goalHandler.Upsert)
-			goals.DELETE("/:id", goalHandler.Delete)
+			goals.GET("",         goalHandler.GetAll)
+			goals.POST("",        goalHandler.Upsert)
+			goals.DELETE("/:id",  goalHandler.Delete)
 		}
 
 		api.POST("/recurring/process", recurringHandler.ProcessDue)
+
+		// Gestão de usuários — apenas admin
+		usersGroup := api.Group("/users")
+		{
+			usersGroup.GET("",         userHandler.ListUsers)
+			usersGroup.POST("",        userHandler.CreateUser)
+			usersGroup.POST("/import", userHandler.ImportData)
+		}
 	}
 }
