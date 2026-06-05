@@ -13,6 +13,7 @@ import (
 // Analogia .NET: entidade Goal com repositório e serviço próprios.
 type Goal struct {
 	ID          primitive.ObjectID `json:"id"           bson:"_id,omitempty"`
+	UserID      primitive.ObjectID `json:"user_id"      bson:"user_id"`
 	Category    string             `json:"category"     bson:"category"`
 	LimitAmount float64            `json:"limit_amount" bson:"limit_amount"`
 	CreatedAt   time.Time          `json:"created_at"   bson:"created_at"`

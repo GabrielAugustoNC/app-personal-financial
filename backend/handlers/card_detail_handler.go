@@ -3,10 +3,10 @@ package handlers
 import (
 	"net/http"
 
+	"github.com/user/financas-api/interfaces"
 	"github.com/user/financas-api/middleware"
 	"github.com/user/financas-api/models"
 	"github.com/user/financas-api/repositories"
-	"github.com/user/financas-api/interfaces"
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
@@ -23,7 +23,6 @@ func NewCardDetailHandler(repo *repositories.MongoCardDetailRepository, txServic
 func (h *CardDetailHandler) GetByTransaction(c *gin.Context) {
 	txID, err := primitive.ObjectIDFromHex(c.Param("id"))
 	if err != nil { c.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"}); return }
-
 	detail, err := h.repo.GetByTransactionID(c.Request.Context(), txID)
 	if err != nil { c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()}); return }
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": detail})
@@ -48,7 +47,6 @@ func (h *CardDetailHandler) Import(c *gin.Context) {
 		TransactionID: txID,
 		Items:         input.Items,
 	}
-
 	saved, err := h.repo.Upsert(c.Request.Context(), detail)
 	if err != nil { c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()}); return }
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": saved})

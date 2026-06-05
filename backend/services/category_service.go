@@ -45,12 +45,10 @@ func (s *categoryService) Delete(ctx context.Context, userID primitive.ObjectID,
 	return s.repository.Delete(ctx, objID)
 }
 
-// EnsureDefaults cria as 16 categorias padrão para um usuário caso ele ainda não tenha nenhuma.
 func (s *categoryService) EnsureDefaults(ctx context.Context, userID primitive.ObjectID) error {
 	existing, err := s.repository.FindAll(ctx, bson.M{"user_id": userID})
 	if err != nil { return err }
 	if len(existing) > 0 { return nil }
-
 	for _, def := range defaultCategories {
 		cat := &models.Category{
 			UserID: userID,
@@ -63,5 +61,5 @@ func (s *categoryService) EnsureDefaults(ctx context.Context, userID primitive.O
 }
 
 func (s *categoryService) UpdateCategoryBulk(ctx context.Context, userID primitive.ObjectID, referenceTitle, newCategory string) error {
-	return nil // delegado ao TransactionService.UpdateCategoryByTitleSimilarity
+	return nil
 }

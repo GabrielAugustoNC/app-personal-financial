@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/user/financas-api/interfaces"
 	"github.com/user/financas-api/models"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -11,38 +12,44 @@ import (
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
+// MongoCardDetailRepository implementa interfaces.CardDetailRepository.
+// Cada transação de cartão de crédito tem no máximo um documento de detalhe.
 type MongoCardDetailRepository struct {
 	collection *mongo.Collection
 }
 
-func NewMongoCardDetailRepository(db *mongo.Database) *MongoCardDetailRepository {
+func NewMongoCardDetailRepository(db *mongo.Database) interfaces.CardDetailRepository {
 	return &MongoCardDetailRepository{collection: db.Collection("card_details")}
 }
 
-func (r *MongoCardDetailRepository) GetByTransactionID(ctx context.Context, txID primitive.ObjectID) (*models.CardDetail, error) {
+// FindByTransactionID busca o documento de detalhe de uma fatura.
+// Retorna (nil, nil) quando não existir ainda — comportamento intencional.
+func (r *MongoCardDetailRepository) FindByTransactionID(ctx context.Context, transactionID primitive.ObjectID) (*models.CardDetail, error) {
 	var detail models.CardDetail
-	err := r.collection.FindOne(ctx, bson.M{"transaction_id": txID}).Decode(&detail)
+	err := r.collection.FindOne(ctx, bson.M{"transaction_id": transactionID}).Decode(&detail)
+	if err == mongo.ErrNoDocuments {
+		return nil, nil
+	}
 	if err != nil {
-		if err == mongo.ErrNoDocuments { return nil, nil }
 		return nil, err
 	}
 	return &detail, nil
 }
 
+// Upsert cria ou substitui os detalhes de uma fatura.
+// Usa ReplaceOne com upsert=true para garantir documento único por transaction_id.
 func (r *MongoCardDetailRepository) Upsert(ctx context.Context, detail *models.CardDetail) (*models.CardDetail, error) {
 	detail.UpdatedAt = time.Now()
-	filter := bson.M{"transaction_id": detail.TransactionID}
-	update := bson.M{"$set": detail, "$setOnInsert": bson.M{"created_at": time.Now()}}
-	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
+	if detail.ID.IsZero() {
+		detail.ID = primitive.NewObjectID()
+	}
 
-	var result models.CardDetail
-	if err := r.collection.FindOneAndUpdate(ctx, filter, update, opts).Decode(&result); err != nil {
+	filter := bson.M{"transaction_id": detail.TransactionID}
+	opts := options.Replace().SetUpsert(true)
+
+	_, err := r.collection.ReplaceOne(ctx, filter, detail, opts)
+	if err != nil {
 		return nil, err
 	}
-	return &result, nil
-}
-
-func (r *MongoCardDetailRepository) DeleteByUserID(ctx context.Context, userID primitive.ObjectID) error {
-	_, err := r.collection.DeleteMany(ctx, bson.M{"user_id": userID})
-	return err
+	return detail, nil
 }

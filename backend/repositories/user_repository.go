@@ -74,25 +74,23 @@ func (r *MongoUserRepository) Create(ctx context.Context, user *models.User) (*m
 	return user, nil
 }
 
-// FindAll retorna todos os usuários cadastrados — usado pela gestão de usuários.
+// CreateUser é um alias para Create — usado pelo UserManagementService.
+func (r *MongoUserRepository) CreateUser(ctx context.Context, user *models.User) error {
+	_, err := r.Create(ctx, user)
+	return err
+}
+
+// FindAll retorna todos os usuários cadastrados.
 func (r *MongoUserRepository) FindAll(ctx context.Context) ([]models.User, error) {
 	cursor, err := r.collection.Find(ctx, bson.M{})
 	if err != nil { return nil, err }
 	defer cursor.Close(ctx)
-
 	var users []models.User
 	if err := cursor.All(ctx, &users); err != nil { return nil, err }
 	return users, nil
 }
 
-// NewMongoUserRepositoryConcrete retorna a struct concreta (não a interface).
-// Usado nas rotas que precisam do tipo concreto para o UserManagementService.
-func NewMongoUserRepositoryConcrete(db *mongo.Database) *MongoUserRepository {
-	return &MongoUserRepository{collection: db.Collection("users")}
-}
-
-// FindFirstAdmin retorna o primeiro usuário com is_admin=true.
-// Usado na migração de dados legados no startup.
+// FindFirstAdmin retorna o primeiro usuário admin para migração de dados.
 func (r *MongoUserRepository) FindFirstAdmin(ctx context.Context) (*models.User, error) {
 	var user models.User
 	err := r.collection.FindOne(ctx, bson.M{"is_admin": true}).Decode(&user)

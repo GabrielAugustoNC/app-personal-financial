@@ -21,6 +21,7 @@ type CardDetailItem struct {
 // O campo Remaining contém o valor não alocado, registrado automaticamente como "Outros".
 type CardDetail struct {
 	ID            primitive.ObjectID `json:"id"             bson:"_id,omitempty"`
+	UserID        primitive.ObjectID `json:"user_id"        bson:"user_id"`
 	TransactionID primitive.ObjectID `json:"transaction_id" bson:"transaction_id"`
 	Items         []CardDetailItem   `json:"items"          bson:"items"`
 	InvoiceTotal  float64            `json:"invoice_total"  bson:"invoice_total"`  // valor original da fatura

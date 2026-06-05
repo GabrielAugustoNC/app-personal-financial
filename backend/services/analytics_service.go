@@ -30,32 +30,28 @@ func (s *analyticsService) GetOverview(ctx context.Context, userID primitive.Obj
 	if err != nil { return nil, err }
 
 	overview := &models.AnalyticsOverview{
-		MonthComparison:  comparison,
+		MonthComparison:   comparison,
 		CategoryBreakdown: breakdown,
-		MonthlyEvolution: evolution,
-		AttentionPoints:  attention,
+		MonthlyEvolution:  evolution,
+		AttentionPoints:   attention,
 	}
 
-	// Projeção: média dos últimos 3 meses
 	if len(evolution) >= 2 {
-		n := len(evolution)
-		last := min(3, n)
+		n    := len(evolution)
+		last := 3; if last > n { last = n }
 		var sumIncome, sumExpense float64
 		for _, m := range evolution[n-last:] {
-			sumIncome += m.Income
+			sumIncome  += m.Income
 			sumExpense += m.Expenses
 		}
-		overview.Projection = &models.BalanceProjection{
-			EstimatedIncome:  sumIncome  / float64(last),
-			EstimatedExpense: sumExpense / float64(last),
-			EstimatedBalance: (sumIncome - sumExpense) / float64(last),
+		fl := float64(last)
+		proj := models.BalanceProjection{
+			EstimatedIncome:  sumIncome  / fl,
+			EstimatedExpense: sumExpense / fl,
+			EstimatedBalance: (sumIncome - sumExpense) / fl,
 		}
+		overview.Projection = &proj
 	}
 
 	return overview, nil
-}
-
-func min(a, b int) int {
-	if a < b { return a }
-	return b
 }

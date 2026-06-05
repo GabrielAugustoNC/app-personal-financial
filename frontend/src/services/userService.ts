@@ -1,4 +1,3 @@
-// userService.ts — acesso aos endpoints de gestão de usuários.
 import type { ApiResponse } from '@/types';
 import apiClient from './api';
 
@@ -21,18 +20,13 @@ class UserService {
     const res = await apiClient.get<ApiResponse<UserInfo[]>>('/users');
     return res.data.data ?? [];
   }
-
   async createUser(input: CreateUserInput): Promise<UserInfo> {
     const res = await apiClient.post<ApiResponse<UserInfo>>('/users', input);
     if (!res.data.data) throw new Error('Erro ao criar usuário');
     return res.data.data;
   }
-
   async importData(fromUserID: string, toUserID: string): Promise<number> {
-    const res = await apiClient.post<ApiResponse<{ imported: number }>>('/users/import', {
-      from_user_id: fromUserID,
-      to_user_id  : toUserID,
-    });
+    const res = await apiClient.post('/users/import', { from_user_id: fromUserID, to_user_id: toUserID });
     return (res.data as any).imported ?? 0;
   }
 }

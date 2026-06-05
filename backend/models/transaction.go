@@ -38,7 +38,8 @@ const (
 // As tags `json` controlam a serialização na API REST.
 // Analogia .NET: classe de entidade com anotações [BsonElement] e [JsonPropertyName]
 type Transaction struct {
-	ID          primitive.ObjectID `json:"id"          bson:"_id,omitempty"`
+	ID          primitive.ObjectID 
+	UserID      primitive.ObjectID `json:"id"          bson:"_id,omitempty"`
 	Title       string             `json:"title"       bson:"title"`
 	Amount      float64            `json:"amount"      bson:"amount"`
 	Type        TransactionType    `json:"type"        bson:"type"`
@@ -84,6 +85,7 @@ type UpdateTransactionInput struct {
 // Vinculado via query string pelo Gin (tag `form`).
 // Analogia .NET: TransactionQueryParams com [FromQuery] + IPagedRequest
 type TransactionFilter struct {
+	UserID    primitive.ObjectID 
 	Type      TransactionType `form:"type"`
 	Category  string          `form:"category"`
 	Title     string          `form:"title"`

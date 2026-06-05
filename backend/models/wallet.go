@@ -15,6 +15,7 @@ import (
 // O campo Type é sempre "wallet" e serve como chave de busca para o upsert.
 type Wallet struct {
 	ID        primitive.ObjectID `json:"id"         bson:"_id,omitempty"` // ObjectID gerado pelo MongoDB
+	UserID    primitive.ObjectID `json:"user_id"    bson:"user_id"`
 	Type      string             `json:"type"       bson:"type"`           // Discriminador — sempre "wallet"
 	Balance   float64            `json:"balance"    bson:"balance"`         // Saldo atual em reais
 	UpdatedAt time.Time          `json:"updated_at" bson:"updated_at"`     // Timestamp da última atualização
