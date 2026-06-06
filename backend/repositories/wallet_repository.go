@@ -31,10 +31,10 @@ func NewMongoWalletRepository(db *mongo.Database) interfaces.WalletRepository {
 // Get busca o documento de carteira na collection "settings".
 // Retorna um Wallet com balance zero se nenhum documento foi criado ainda (primeira execução).
 // Analogia .NET: FindAsync + retorno de objeto default quando não encontrado
-func (r *MongoWalletRepository) Get(ctx context.Context) (*models.Wallet, error) {
+func (r *MongoWalletRepository) Get(ctx context.Context, userID primitive.ObjectID) (*models.Wallet, error) {
 	var wallet models.Wallet
 
-	err := r.collection.FindOne(ctx, bson.M{"type": "wallet"}).Decode(&wallet)
+	err := r.collection.FindOne(ctx, bson.M{"type": "wallet", "user_id": userID}).Decode(&wallet)
 	if err == mongo.ErrNoDocuments {
 		// Primeira execução: retorna zero-value sem erro — o frontend exibe R$ 0,00
 		return &models.Wallet{Balance: 0, Type: "wallet"}, nil
@@ -55,7 +55,7 @@ func (r *MongoWalletRepository) Upsert(ctx context.Context, balance float64) (*m
 	now := time.Now()
 
 	// Filtro de busca — encontra o documento singleton da carteira
-	filter := bson.M{"type": "wallet"}
+	filter := bson.M{"type": "wallet", "user_id": wallet.UserID}
 
 	// Operações de atualização:
 	// $set: campos atualizados em toda execução (balance e timestamp)

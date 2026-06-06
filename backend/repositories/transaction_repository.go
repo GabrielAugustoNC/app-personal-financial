@@ -146,7 +146,7 @@ func (r *MongoTransactionRepository) Delete(ctx context.Context, id primitive.Ob
 // GetSummary calcula o resumo financeiro usando Aggregation Pipeline do MongoDB.
 // Agrupa por tipo (income/expense), soma os valores e conta os documentos.
 // Analogia .NET: _context.Transactions.GroupBy(t => t.Type).Select(g => new { Total = g.Sum(t => t.Amount) })
-func (r *MongoTransactionRepository) GetSummary(ctx context.Context) (*models.TransactionSummary, error) {
+func (r *MongoTransactionRepository) GetSummary(ctx context.Context, userID primitive.ObjectID) (*models.TransactionSummary, error) {
 	pipeline := mongo.Pipeline{
 		{{Key: "$group", Value: bson.D{
 			{Key: "_id", Value: "$type"},

@@ -112,5 +112,16 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 		}
 
 		api.POST("/recurring/process", recurringHandler.ProcessDue)
+
+		// Compromissos financeiros (empréstimos, financiamentos)
+		comm := api.Group("/commitments")
+		{
+			comm.GET("",         commitmentHandler.GetAll)
+			comm.POST("",        commitmentHandler.Create)
+			comm.PUT("/:id",     commitmentHandler.Update)
+			comm.DELETE("/:id",  commitmentHandler.Delete)
+			comm.PATCH("/:id/pay",  commitmentHandler.Pay)
+			comm.PATCH("/:id/undo", commitmentHandler.Undo)
+		}
 	}
 }

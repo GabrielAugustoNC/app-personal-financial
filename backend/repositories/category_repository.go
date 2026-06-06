@@ -69,7 +69,7 @@ func (r *MongoCategoryRepository) Seed(ctx context.Context) error {
 }
 
 // FindAll retorna categorias filtradas por tipo (income/expense) ou todas se tipo vazio.
-func (r *MongoCategoryRepository) FindAll(ctx context.Context, categoryType models.CategoryType) ([]models.Category, error) {
+func (r *MongoCategoryRepository) FindAll(ctx context.Context, filter bson.M) ([]models.Category, error) {
 	filter := bson.M{}
 	if categoryType != "" {
 		filter["type"] = categoryType
@@ -105,5 +105,11 @@ func (r *MongoCategoryRepository) Create(ctx context.Context, category *models.C
 // Delete remove uma categoria pelo ObjectID.
 func (r *MongoCategoryRepository) Delete(ctx context.Context, id primitive.ObjectID) error {
 	_, err := r.collection.DeleteOne(ctx, bson.M{"_id": id})
+	return err
+}
+
+// DeleteByUserID remove todas as categorias de um usuário — usado na importação de dados.
+func (r *MongoCategoryRepository) DeleteByUserID(ctx context.Context, userID primitive.ObjectID) error {
+	_, err := r.collection.DeleteMany(ctx, bson.M{"user_id": userID})
 	return err
 }

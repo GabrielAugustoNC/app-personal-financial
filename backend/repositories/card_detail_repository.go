@@ -4,7 +4,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/user/financas-api/interfaces"
 	"github.com/user/financas-api/models"
 	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
@@ -18,7 +17,7 @@ type MongoCardDetailRepository struct {
 	collection *mongo.Collection
 }
 
-func NewMongoCardDetailRepository(db *mongo.Database) interfaces.CardDetailRepository {
+func NewMongoCardDetailRepository(db *mongo.Database) *MongoCardDetailRepository {
 	return &MongoCardDetailRepository{collection: db.Collection("card_details")}
 }
 

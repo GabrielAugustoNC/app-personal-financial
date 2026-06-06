@@ -28,7 +28,7 @@ func NewMongoGoalRepository(db *mongo.Database) interfaces.GoalRepository {
 }
 
 // FindAll retorna todas as metas ordenadas por categoria.
-func (r *MongoGoalRepository) FindAll(ctx context.Context) ([]models.Goal, error) {
+func (r *MongoGoalRepository) FindAll(ctx context.Context, filter bson.M) ([]models.Goal, error) {
 	opts := options.Find().SetSort(bson.D{{Key: "category", Value: 1}})
 	cursor, err := r.goals.Find(ctx, bson.M{}, opts)
 	if err != nil {

@@ -12,8 +12,6 @@ import { Dashboard }         from '@/components/Dashboard/Dashboard';
 import { AnalyticsDashboard } from '@/components/Analytics/AnalyticsDashboard';
 import { LoginPage }         from '@/pages/LoginPage';
 import { SettingsPage }      from '@/pages/SettingsPage';
-import { TransacoesPage }    from '@/pages/TransacoesPage';
-import { RelatorioPage }     from '@/pages/RelatorioPage';
 import styles from './App.module.scss';
 
 // AppContent é o conteúdo real — separado do App para poder usar o hook useAuth
@@ -50,7 +48,8 @@ function AppContent() {
         {activeView === 'analytics' && <AnalyticsDashboard />}
         {activeView === 'settings'   && <SettingsPage />}
         {activeView === 'transacoes' && <TransacoesPage />}
-        {activeView === 'relatorio'  && <RelatorioPage />}
+        {activeView === 'relatorio'    && <RelatorioPage />}
+        {activeView === 'compromissos' && <CompromissosPage />}
       </main>
     </div>
   );

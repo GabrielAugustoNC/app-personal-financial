@@ -30,7 +30,7 @@ func NewMongoAnalyticsRepository(db *mongo.Database) interfaces.AnalyticsReposit
 
 // GetMonthComparison compara transações de mesmo título entre o mês atual e o anterior.
 // Usa aggregation para agrupar por título+tipo e calcular totais por mês.
-func (r *MongoAnalyticsRepository) GetMonthComparison(ctx context.Context) ([]models.TransactionComparison, error) {
+func (r *MongoAnalyticsRepository) GetMonthComparison(ctx context.Context, userID primitive.ObjectID) ([]models.TransactionComparison, error) {
 	now := time.Now()
 	// Início do mês atual
 	currentMonthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
@@ -150,13 +150,14 @@ type cardSubItem struct {
 // Transações da categoria "Cartão de Crédito" que possuem subcategorias registradas
 // em card_details são expandidas — seus itens substituem o valor total da fatura.
 // Faturas sem detalhes são mantidas como "Cartão de Crédito" normalmente.
-func (r *MongoAnalyticsRepository) GetCategoryBreakdown(ctx context.Context) ([]models.CategoryBreakdown, error) {
+func (r *MongoAnalyticsRepository) GetCategoryBreakdown(ctx context.Context, userID primitive.ObjectID) ([]models.CategoryBreakdown, error) {
 	now := time.Now()
 	monthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 
 	// ---- Passo 1: busca todas as despesas do mês com seu ID e categoria ----
 	pipeline := mongo.Pipeline{
 		{{Key: "$match", Value: bson.D{
+			{Key: "user_id", Value: userID},
 			{Key: "type", Value: "expense"},
 			{Key: "date", Value: bson.D{{Key: "$gte", Value: monthStart}}},
 		}}},
@@ -275,7 +276,7 @@ func (r *MongoAnalyticsRepository) GetCategoryBreakdown(ctx context.Context) ([]
 	return breakdown, nil
 }
 // GetMonthlyEvolution retorna receitas e despesas dos últimos N meses.
-func (r *MongoAnalyticsRepository) GetMonthlyEvolution(ctx context.Context, months int) ([]models.MonthlyEvolution, error) {
+func (r *MongoAnalyticsRepository) GetMonthlyEvolution(ctx context.Context, userID primitive.ObjectID, months int) ([]models.MonthlyEvolution, error) {
 	now := time.Now()
 	since := time.Date(now.Year(), now.Month()-time.Month(months-1), 1, 0, 0, 0, 0, time.UTC)
 
@@ -357,7 +358,7 @@ func (r *MongoAnalyticsRepository) GetMonthlyEvolution(ctx context.Context, mont
 }
 
 // GetTopExpenses retorna as N maiores despesas do mês atual com variação vs mês anterior.
-func (r *MongoAnalyticsRepository) GetTopExpenses(ctx context.Context, limit int) ([]models.AttentionPoint, error) {
+func (r *MongoAnalyticsRepository) GetTopExpenses(ctx context.Context, userID primitive.ObjectID, limit int) ([]models.AttentionPoint, error) {
 	now := time.Now()
 	currentMonthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
 	lastMonthStart := time.Date(now.Year(), now.Month()-1, 1, 0, 0, 0, 0, time.UTC)
