@@ -51,35 +51,24 @@ func (r *MongoWalletRepository) Get(ctx context.Context, userID primitive.Object
 // $setOnInsert define _id e type apenas na criação — evita sobrescrever o ID existente.
 // ReturnDocument.After garante que o documento retornado reflita os valores atualizados.
 // Analogia .NET: dbContext.Settings.AddOrUpdate(wallet) + SaveChangesAsync()
-func (r *MongoWalletRepository) Upsert(ctx context.Context, balance float64) (*models.Wallet, error) {
-	now := time.Now()
-
-	// Filtro de busca — encontra o documento singleton da carteira
+func (r *MongoWalletRepository) Upsert(ctx context.Context, wallet *models.Wallet) (*models.Wallet, error) {
+	wallet.UpdatedAt = time.Now()
 	filter := bson.M{"type": "wallet", "user_id": wallet.UserID}
-
-	// Operações de atualização:
-	// $set: campos atualizados em toda execução (balance e timestamp)
-	// $setOnInsert: campos definidos apenas na criação (ID e discriminador)
 	update := bson.M{
 		"$set": bson.M{
-			"balance":    balance,
-			"updated_at": now,
+			"balance":    wallet.Balance,
+			"user_id":    wallet.UserID,
+			"updated_at": wallet.UpdatedAt,
 		},
 		"$setOnInsert": bson.M{
 			"_id":  primitive.NewObjectID(),
 			"type": "wallet",
 		},
 	}
-
-	opts := options.FindOneAndUpdate().
-		SetUpsert(true).
-		SetReturnDocument(options.After) // Retorna o documento após a atualização
-
-	var wallet models.Wallet
-	err := r.collection.FindOneAndUpdate(ctx, filter, update, opts).Decode(&wallet)
-	if err != nil {
+	opts := options.FindOneAndUpdate().SetUpsert(true).SetReturnDocument(options.After)
+	var result models.Wallet
+	if err := r.collection.FindOneAndUpdate(ctx, filter, update, opts).Decode(&result); err != nil {
 		return nil, err
 	}
-
-	return &wallet, nil
+	return &result, nil
 }

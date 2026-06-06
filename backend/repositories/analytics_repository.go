@@ -9,6 +9,7 @@ import (
 	"github.com/user/financas-api/interfaces"
 	"github.com/user/financas-api/models"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 

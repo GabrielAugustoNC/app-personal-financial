@@ -70,11 +70,6 @@ func (r *MongoCategoryRepository) Seed(ctx context.Context) error {
 
 // FindAll retorna categorias filtradas por tipo (income/expense) ou todas se tipo vazio.
 func (r *MongoCategoryRepository) FindAll(ctx context.Context, filter bson.M) ([]models.Category, error) {
-	filter := bson.M{}
-	if categoryType != "" {
-		filter["type"] = categoryType
-	}
-
 	opts := options.Find().SetSort(bson.D{{Key: "name", Value: 1}})
 	cursor, err := r.collection.Find(ctx, filter, opts)
 	if err != nil {
