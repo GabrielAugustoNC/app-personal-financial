@@ -45,12 +45,11 @@ func (s *analyticsService) GetOverview(ctx context.Context, userID primitive.Obj
 			sumExpense += m.Expenses
 		}
 		fl := float64(last)
-		proj := models.BalanceProjection{
-			EstimatedIncome:  sumIncome  / fl,
-			EstimatedExpense: sumExpense / fl,
-			EstimatedBalance: (sumIncome - sumExpense) / fl,
+		overview.Projection = &models.BalanceProjection{
+			EstimatedIncome:   sumIncome  / fl,
+			EstimatedExpenses: sumExpense / fl,
+			EstimatedBalance:  (sumIncome - sumExpense) / fl,
 		}
-		overview.Projection = &proj
 	}
 
 	return overview, nil

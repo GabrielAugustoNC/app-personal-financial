@@ -21,6 +21,7 @@ const (
 // Analogia .NET: entidade Category com repositório e serviço próprios.
 type Category struct {
 	ID        primitive.ObjectID `json:"id"         bson:"_id,omitempty"`
+	UserID    primitive.ObjectID `json:"user_id"    bson:"user_id"`
 	Name      string             `json:"name"       bson:"name"`
 	Type      CategoryType       `json:"type"       bson:"type"`
 	CreatedAt time.Time          `json:"created_at" bson:"created_at"`
