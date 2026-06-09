@@ -23,7 +23,7 @@ func NewCardDetailHandler(repo *repositories.MongoCardDetailRepository, txServic
 func (h *CardDetailHandler) GetByTransaction(c *gin.Context) {
 	txID, err := primitive.ObjectIDFromHex(c.Param("id"))
 	if err != nil { c.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"}); return }
-	detail, err := h.repo.GetByTransactionID(c.Request.Context(), txID)
+	detail, err := h.repo.FindByTransactionID(c.Request.Context(), txID)
 	if err != nil { c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()}); return }
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": detail})
 }
@@ -31,17 +31,14 @@ func (h *CardDetailHandler) GetByTransaction(c *gin.Context) {
 func (h *CardDetailHandler) Import(c *gin.Context) {
 	userID, err := middleware.GetUserID(c)
 	if err != nil { c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()}); return }
-
 	txID, err := primitive.ObjectIDFromHex(c.Param("id"))
 	if err != nil { c.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"}); return }
-
 	var input struct {
 		Items []models.CardDetailItem `json:"items"`
 	}
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()}); return
 	}
-
 	detail := &models.CardDetail{
 		UserID:        userID,
 		TransactionID: txID,

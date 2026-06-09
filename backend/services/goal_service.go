@@ -33,7 +33,7 @@ func (s *goalService) Upsert(ctx context.Context, userID primitive.ObjectID, inp
 	goal := &models.Goal{
 		UserID:    userID,
 		Category:  input.Category,
-		Limit:     input.Limit,
+		LimitAmount: input.LimitAmount,
 		UpdatedAt: time.Now(),
 	}
 	return s.repository.Upsert(ctx, goal)

@@ -38,8 +38,8 @@ const (
 // As tags `json` controlam a serialização na API REST.
 // Analogia .NET: classe de entidade com anotações [BsonElement] e [JsonPropertyName]
 type Transaction struct {
-	ID          primitive.ObjectID 
-	UserID      primitive.ObjectID `json:"id"          bson:"_id,omitempty"`
+	ID          primitive.ObjectID `json:"id"          bson:"_id,omitempty"`
+	UserID      primitive.ObjectID `json:"user_id"     bson:"user_id"`
 	Title       string             `json:"title"       bson:"title"`
 	Amount      float64            `json:"amount"      bson:"amount"`
 	Type        TransactionType    `json:"type"        bson:"type"`
@@ -48,6 +48,7 @@ type Transaction struct {
 	Date        time.Time          `json:"date"        bson:"date"`
 	Recurring   bool               `json:"recurring"   bson:"recurring"`                     // true = lançamento recorrente
 	Frequency   RecurringFrequency `json:"frequency"   bson:"frequency,omitempty"`           // frequência do lançamento automático
+	Tags        []string           `json:"tags"          bson:"tags,omitempty"`
 	NextDueDate *time.Time         `json:"next_due_date" bson:"next_due_date,omitempty"`     // data do próximo lançamento automático
 	CreatedAt   time.Time          `json:"created_at"  bson:"created_at"`
 	UpdatedAt   time.Time          `json:"updated_at"  bson:"updated_at"`
@@ -57,6 +58,8 @@ type Transaction struct {
 // Validado automaticamente pelo Gin via tags `binding`.
 // Analogia .NET: record CreateTransactionRequest com DataAnnotations ([Required], [Range])
 type CreateTransactionInput struct {
+	UserID      primitive.ObjectID `json:"-"`
+	Tags        []string           `json:"tags"`
 	Title       string          `json:"title"       binding:"required,min=3,max=100"`
 	Amount      float64         `json:"amount"      binding:"required,gt=0"`
 	Type        TransactionType `json:"type"        binding:"required,oneof=income expense"`
@@ -71,6 +74,7 @@ type CreateTransactionInput struct {
 // Todos os campos são opcionais — apenas os enviados serão atualizados (PATCH semantics).
 // Analogia .NET: record UpdateTransactionRequest com campos anuláveis
 type UpdateTransactionInput struct {
+	Tags        []string           `json:"tags"`
 	Title       string          `json:"title"`
 	Amount      float64         `json:"amount"`
 	Type        TransactionType `json:"type"`
@@ -85,6 +89,8 @@ type UpdateTransactionInput struct {
 // Vinculado via query string pelo Gin (tag `form`).
 // Analogia .NET: TransactionQueryParams com [FromQuery] + IPagedRequest
 type TransactionFilter struct {
+	UserID    primitive.ObjectID `form:"-"`
+	Tag       string             `form:"tag"`
 	UserID    primitive.ObjectID 
 	Type      TransactionType `form:"type"`
 	Category  string          `form:"category"`

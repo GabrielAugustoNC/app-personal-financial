@@ -40,7 +40,8 @@ type AuthResponse struct {
 
 // UserInfo são os dados públicos do usuário (sem senha).
 type UserInfo struct {
-	ID    string `json:"id"`
-	Name  string `json:"name"`
-	Email string `json:"email"`
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Email   string `json:"email"`
+	IsAdmin bool   `json:"is_admin"`
 }

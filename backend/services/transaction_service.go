@@ -88,7 +88,7 @@ func (s *transactionService) Delete(ctx context.Context, userID primitive.Object
 func (s *transactionService) BulkImport(ctx context.Context, userID primitive.ObjectID, items []models.ImportTransactionItem) (int, error) {
 	transactions := make([]models.Transaction, 0, len(items))
 	for _, item := range items {
-		date, err := parseFlexDate(item.Date)
+		date, err := parseFlexDate(item.Date.Value)
 		if err != nil { continue }
 		tx := models.Transaction{
 			ID:          primitive.NewObjectID(),
