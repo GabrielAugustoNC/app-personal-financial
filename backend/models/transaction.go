@@ -91,7 +91,6 @@ type UpdateTransactionInput struct {
 type TransactionFilter struct {
 	UserID    primitive.ObjectID `form:"-"`
 	Tag       string             `form:"tag"`
-	UserID    primitive.ObjectID 
 	Type      TransactionType `form:"type"`
 	Category  string          `form:"category"`
 	Title     string          `form:"title"`

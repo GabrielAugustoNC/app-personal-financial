@@ -7,7 +7,7 @@ import { commitmentService } from '@/services/commitmentService';
 import { formatCurrency }    from '@/utils/format';
 import {
   Plus, CheckCircle2, RotateCcw, Pencil, Trash2,
-  X, Check, TrendingDown, AlertCircle,
+  X, Check, AlertCircle,
 } from 'lucide-react';
 
 // ---- Helpers ----

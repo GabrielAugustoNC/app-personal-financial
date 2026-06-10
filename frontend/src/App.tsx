@@ -11,6 +11,9 @@ import { Sidebar }           from '@/components/Sidebar/Sidebar';
 import { Dashboard }         from '@/components/Dashboard/Dashboard';
 import { AnalyticsDashboard } from '@/components/Analytics/AnalyticsDashboard';
 import { LoginPage }         from '@/pages/LoginPage';
+import { TransacoesPage }    from '@/pages/TransacoesPage';
+import { RelatorioPage }     from '@/pages/RelatorioPage';
+import { CompromissosPage }  from '@/pages/CompromissosPage';
 import { SettingsPage }      from '@/pages/SettingsPage';
 import styles from './App.module.scss';
 

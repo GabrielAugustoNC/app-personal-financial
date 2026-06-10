@@ -38,7 +38,8 @@ func (s *analyticsService) GetOverview(ctx context.Context, userID primitive.Obj
 
 	if len(evolution) >= 2 {
 		n    := len(evolution)
-		last := 3; if last > n { last = n }
+		last := 3
+		if last > n { last = n }
 		var sumIncome, sumExpense float64
 		for _, m := range evolution[n-last:] {
 			sumIncome  += m.Income
@@ -50,19 +51,6 @@ func (s *analyticsService) GetOverview(ctx context.Context, userID primitive.Obj
 			EstimatedExpenses: sumExpense / fl,
 			EstimatedBalance:  (sumIncome - sumExpense) / fl,
 		}
-	}
-		var sumIncome, sumExpense float64
-		for _, m := range evolution[n-last:] {
-			sumIncome  += m.Income
-			sumExpense += m.Expenses
-		}
-		fl := float64(last)
-		proj := models.BalanceProjection{
-			EstimatedIncome:   sumIncome  / fl,
-			EstimatedExpenses: sumExpense / fl,
-			EstimatedBalance:  (sumIncome - sumExpense) / fl,
-		}
-		overview.Projection = proj
 	}
 
 	return overview, nil
