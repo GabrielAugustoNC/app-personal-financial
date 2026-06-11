@@ -324,12 +324,16 @@ export function TransactionForm({ onSubmit, onClose, onRefetch, editData }: Tran
         {/* ---- Aba Manual ---- */}
         {tab === 'manual' && (
           <form onSubmit={handleSubmit} className={styles.form} noValidate>
-            <div className={styles.typeToggle}>
+            <div className={styles.typeButtons}>
               {(['expense', 'income'] as TransactionType[]).map(t => (
-                <label key={t} className={`${styles.typeOption} ${styles[t]} ${form.type === t ? styles.typeActive : ''}`}>
-                  <input type="radio" name="type" value={t} checked={form.type === t} onChange={handleChange} />
+                <button
+                  key={t}
+                  type="button"
+                  className={`${styles.typeBtn} ${t === 'expense' ? styles.typeBtnExpense : styles.typeBtnIncome} ${form.type === t ? styles.active : ''}`}
+                  onClick={() => setForm(prev => ({ ...prev, type: t as TransactionType, category: '' }))}
+                >
                   {t === 'income' ? '↑ Receita' : '↓ Despesa'}
-                </label>
+                </button>
               ))}
             </div>
             <div className={styles.field}>

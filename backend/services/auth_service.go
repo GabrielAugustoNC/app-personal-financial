@@ -155,3 +155,11 @@ func buildAuthResponse(token string, user *models.User) *models.AuthResponse {
 		},
 	}
 }
+
+// GetUserByID busca o usuário completo pelo ID string.
+// Usado pelo middleware para popular o contexto com *models.User.
+func (s *AuthService) GetUserByID(ctx context.Context, userID string) (*models.User, error) {
+	objID, err := primitive.ObjectIDFromHex(userID)
+	if err != nil { return nil, err }
+	return s.userRepository.FindByID(ctx, objID)
+}

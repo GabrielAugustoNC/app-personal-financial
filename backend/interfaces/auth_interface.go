@@ -24,4 +24,5 @@ type AuthService interface {
 
 	// ValidateToken valida um JWT e retorna o user_id do payload.
 	ValidateToken(tokenString string) (string, error)
+	GetUserByID(ctx context.Context, userID string) (*models.User, error)
 }

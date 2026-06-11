@@ -57,8 +57,21 @@ func Auth(authService interfaces.AuthService) gin.HandlerFunc {
 			return
 		}
 
-		// Injeta o user_id no contexto para uso nos handlers downstream
+		// Busca o usuário completo para injetar no contexto.
+		// Isso permite que GetUser() e requireAdmin() funcionem nos handlers.
+		user, err := authService.GetUserByID(c.Request.Context(), userID)
+		if err != nil || user == nil {
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"success": false,
+				"error":   "Usuário não encontrado",
+			})
+			c.Abort()
+			return
+		}
+
+		// Guarda o user_id (string) e o user completo (*models.User) no contexto
 		c.Set(ContextKeyUserID, userID)
+		c.Set(ContextKeyUser, user)
 		c.Next()
 	}
 }
