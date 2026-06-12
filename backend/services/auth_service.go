@@ -8,6 +8,7 @@ import (
 
 	"github.com/user/financas-api/interfaces"
 	"github.com/user/financas-api/models"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 )
@@ -161,5 +162,5 @@ func buildAuthResponse(token string, user *models.User) *models.AuthResponse {
 func (s *AuthService) GetUserByID(ctx context.Context, userID string) (*models.User, error) {
 	objID, err := primitive.ObjectIDFromHex(userID)
 	if err != nil { return nil, err }
-	return s.userRepository.FindByID(ctx, objID)
+	return s.repo.FindByID(ctx, objID)
 }
