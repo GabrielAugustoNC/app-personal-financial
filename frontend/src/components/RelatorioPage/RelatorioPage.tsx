@@ -82,7 +82,7 @@ async function exportPDF(report: AnnualReport): Promise<void> {
       { header: 'Despesas', dataKey: 'expenses' },
       { header: 'Saldo',    dataKey: 'balance' },
     ],
-    body: report.monthly_breakdown.map(m => ({
+    body: (report.monthly_breakdown ?? []).map(m => ({
       month   : m.month,
       income  : formatCurrency(m.income),
       expenses: formatCurrency(m.expenses),
@@ -114,7 +114,7 @@ async function exportPDF(report: AnnualReport): Promise<void> {
       { header: '% do Total', dataKey: 'pct' },
       { header: 'Qtd',        dataKey: 'count' },
     ],
-    body: report.top_categories.map(c => ({
+    body: (report.top_categories ?? []).map(c => ({
       category: c.category,
       amount  : formatCurrency(c.amount),
       pct     : `${c.percentage}%`,
@@ -190,7 +190,7 @@ export function RelatorioPage() {
             <div key={i} className={`skeleton ${styles.skeletonKpi}`} />
           ))}
         </div>
-      ) : !report || report.monthly_breakdown.length === 0 ? (
+      ) : !report || (report.monthly_breakdown ?? []).length === 0 ? (
         <div className={styles.empty}>
           <Calendar size={36} className={styles.emptyIcon} />
           <p>Nenhuma transação registrada em {year}.</p>
@@ -256,7 +256,7 @@ export function RelatorioPage() {
           <div className={styles.card}>
             <h2 className={styles.cardTitle}>Evolução Mensal — {year}</h2>
             <ResponsiveContainer width="100%" height={260}>
-              <BarChart data={report.monthly_breakdown} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
+              <BarChart data={report.monthly_breakdown ?? []} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" />
                 <XAxis dataKey="month" tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={(v: number) => formatCurrency(v)} tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
@@ -276,7 +276,7 @@ export function RelatorioPage() {
           <div className={styles.card}>
             <h2 className={styles.cardTitle}>Top 5 Categorias de Despesa</h2>
             <div className={styles.catList}>
-              {report.top_categories.map((cat, i) => {
+              {(report.top_categories ?? []).map((cat, i) => {
                 const colors = ['#7C6AF7','#FF5B7F','#F59E0B','#60A5FA','#10B981'];
                 return (
                   <div key={cat.category} className={styles.catRow}>
@@ -312,7 +312,7 @@ export function RelatorioPage() {
                 <span>Despesas</span>
                 <span>Saldo</span>
               </div>
-              {report.monthly_breakdown.map(m => (
+              {(report.monthly_breakdown ?? []).map(m => (
                 <div key={m.month} className={styles.monthRow}>
                   <span className={styles.monthLabel}>{m.month}/{year}</span>
                   <span className={`${styles.monthIncome} mono`}>{formatCurrency(m.income)}</span>

@@ -57,5 +57,5 @@ type CreateCommitmentInput struct {
 	InstallmentAmount float64   `json:"installment_amount" binding:"required,gt=0"`
 	TotalInstallments int       `json:"total_installments" binding:"required,gt=0"`
 	PaidInstallments  int       `json:"paid_installments"`
-	StartDate         time.Time `json:"start_date"`
+	StartDate         string    `json:"start_date"` // aceita "YYYY-MM-DD" ou RFC3339
 }

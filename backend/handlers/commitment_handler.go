@@ -3,6 +3,8 @@ package handlers
 import (
 	"net/http"
 
+	"time"
+
 	"github.com/user/financas-api/middleware"
 	"github.com/user/financas-api/models"
 	"github.com/user/financas-api/repositories"
@@ -38,6 +40,18 @@ func (h *CommitmentHandler) Create(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()}); return
 	}
 
+	// Parse da data — aceita YYYY-MM-DD ou RFC3339
+	var startDate time.Time
+	if input.StartDate != "" {
+		for _, fmt := range []string{"2006-01-02", time.RFC3339} {
+			if t, err := time.Parse(fmt, input.StartDate); err == nil {
+				startDate = t
+				break
+			}
+		}
+	}
+	if startDate.IsZero() { startDate = time.Now() }
+
 	item := &models.Commitment{
 		UserID:            userID,
 		Name:              input.Name,
@@ -47,7 +61,7 @@ func (h *CommitmentHandler) Create(c *gin.Context) {
 		InstallmentAmount: input.InstallmentAmount,
 		TotalInstallments: input.TotalInstallments,
 		PaidInstallments:  input.PaidInstallments,
-		StartDate:         input.StartDate,
+		StartDate:         startDate,
 		Status:            models.CommitmentActive,
 	}
 	created, err := h.repo.Create(c.Request.Context(), item)
