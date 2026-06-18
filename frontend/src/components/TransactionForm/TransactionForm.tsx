@@ -323,7 +323,7 @@ export function TransactionForm({ onSubmit, onClose, onRefetch, editData }: Tran
 
         {/* ---- Aba Manual ---- */}
         {tab === 'manual' && (
-          <form onSubmit={handleSubmit} className={styles.form} noValidate>
+          <form onSubmit={handleSubmit} className={styles.formBody} noValidate>
             <div className={styles.typeButtons}>
               {(['expense', 'income'] as TransactionType[]).map(t => (
                 <button
