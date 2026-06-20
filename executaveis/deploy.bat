@@ -61,3 +61,4 @@ echo   Deploy concluido! Acesse: http://financas.local
 echo  ====================================================
 echo.
 pause
+exit /b 0
