@@ -187,3 +187,20 @@
 .emptyIcon     { font-size: 2.5rem; opacity: 0.5; }
 .emptyTitle    { font-size: 0.9rem; font-weight: 600; color: $color-text-secondary; }
 .emptySubtitle { font-size: 0.78rem; color: $color-text-muted; }
+
+// ============================================================
+// Badge de transação recorrente
+// ============================================================
+.recurringBadge {
+  display      : inline-flex;
+  align-items  : center;
+  gap          : 3px;
+  padding      : 1px 8px;
+  border-radius: $radius-full;
+  background   : $color-accent-dim;
+  border       : 1px solid rgba(130,10,209,0.2);
+  color        : $color-accent-light;
+  font-size    : 0.62rem;
+  font-weight  : 600;
+  white-space  : nowrap;
+}

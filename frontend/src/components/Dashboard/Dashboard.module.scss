@@ -224,3 +224,18 @@
   border-radius: $radius-full;
   border     : 1px solid $color-border;
 }
+
+// ============================================================
+// Estados extras de quick filter e ações de filtro
+// ============================================================
+.quickActive {
+  background: $color-accent;
+  color     : #fff;
+  box-shadow: $shadow-accent;
+}
+
+.filterActionsRight {
+  display: flex;
+  gap    : $space-2;
+  justify-content: flex-end;
+}

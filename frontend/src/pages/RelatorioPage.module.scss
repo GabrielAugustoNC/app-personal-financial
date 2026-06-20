@@ -97,7 +97,8 @@
 
   &.kpiIncome  { &::before { background: $color-income;  } .kpiIcon { color: $color-income;  background: $color-income-bg;  } }
   &.kpiExpense { &::before { background: $color-expense; } .kpiIcon { color: $color-expense; background: $color-expense-bg; } }
-  &.kpiBalance { &::before { background: $color-accent;  } .kpiIcon { color: $color-accent-light; background: $color-accent-dim; } }
+  &.kpiBalance  { &::before { background: $color-accent;  } .kpiIcon { color: $color-accent-light; background: $color-accent-dim; } }
+  &.kpiNegative { &::before { background: $color-expense; } .kpiIcon { color: $color-expense; background: $color-expense-bg; } }
 }
 
 .kpiHeader { @include flex-between; align-items: flex-start; }

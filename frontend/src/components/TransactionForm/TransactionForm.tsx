@@ -340,7 +340,7 @@ export function TransactionForm({ onSubmit, onClose, onRefetch, editData }: Tran
               <label className={styles.label} htmlFor="title">Título</label>
               <input id="title" name="title" type="text" className={styles.input} value={form.title} onChange={handleChange} placeholder="Ex: Salário, Mercado..." required minLength={3} />
             </div>
-            <div className={styles.row}>
+            <div className={styles.fieldGrid}>
               <div className={styles.field}>
                 <label className={styles.label} htmlFor="amount">Valor (R$)</label>
                 <input id="amount" name="amount" type="number" className={`${styles.input} mono`} value={form.amount} onChange={handleChange} placeholder="0,00" min="0.01" step="0.01" required />
@@ -359,7 +359,7 @@ export function TransactionForm({ onSubmit, onClose, onRefetch, editData }: Tran
             </div>
             <div className={styles.field}>
               <label className={styles.label} htmlFor="description">
-                Descrição <span className={styles.optional}>(opcional)</span>
+                Descrição <span style={{ color: "var(--color-text-muted)", fontWeight: 400, textTransform: "none" as const }}>(opcional)</span>
               </label>
               <textarea id="description" name="description" className={styles.textarea} value={form.description} onChange={handleChange} placeholder="Detalhes adicionais..." rows={2} />
             </div>
