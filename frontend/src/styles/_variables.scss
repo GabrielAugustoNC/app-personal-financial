@@ -62,14 +62,17 @@ $font-mono    : 'JetBrains Mono', 'Fira Code', monospace;
 
 // ---- Tema Light ----
 [data-theme="light"] {
-  --color-bg-deep        : #F4F3FF;
-  --color-bg-base        : #FAF9FF;
-  --color-bg-card        : #FFFFFF;
-  --color-bg-card-hover  : #F8F7FF;
-  --color-bg-sidebar     : #EFEEFC;
-  --color-bg-modal       : #FFFFFF;
-  --color-bg-input       : #F4F3FF;
-  --color-bg-elevated    : #EDEAFF;
+  // Off-white com leve tom lavanda -- substitui o branco puro anterior,
+  // que ficava agressivo visualmente. Cards e modais agora tem uma
+  // base levemente roxa (~98% branco) em vez de #FFFFFF puro.
+  --color-bg-deep        : #ECEBF5;
+  --color-bg-base        : #F1F0F9;
+  --color-bg-card        : #FAF9FF;
+  --color-bg-card-hover  : #F4F3FB;
+  --color-bg-sidebar     : #E7E6F1;
+  --color-bg-modal       : #FBFAFF;
+  --color-bg-input       : #EEEDF6;
+  --color-bg-elevated    : #F0EFF8;
 
   --color-border         : rgba(0,0,0,0.06);
   --color-border-medium  : rgba(0,0,0,0.10);

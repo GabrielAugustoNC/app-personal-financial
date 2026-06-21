@@ -60,23 +60,35 @@ class TransactionService {
     return response.data.data;
   }
 
-  // Busca as transações do mês anterior para uso como sugestões no formulário.
-  // Calcula automaticamente as datas de início e fim do mês anterior.
+  // Busca transações para uso como sugestões no formulário.
+  // Em vez de exigir literalmente o mês calendário anterior (que fica vazio
+  // nos primeiros meses de uso do app), busca o MES MAIS RECENTE com dados
+  // anteriores ao mês atual -- funciona desde o segundo mês de uso, mesmo
+  // que o histórico tenha lacunas.
   async getLastMonth(): Promise<Transaction[]> {
-    const now                = new Date();
-    const firstDayLastMonth  = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const lastDayLastMonth   = new Date(now.getFullYear(), now.getMonth(), 0);
-
-    // Formata datas no padrão YYYY-MM-DD esperado pelo backend
+    const now              = new Date();
+    const firstDayThisMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const fmt = (d: Date) => d.toISOString().substring(0, 10);
 
+    // Busca tudo ANTES do mês atual, já vem ordenado por data decrescente.
+    // end_date exclui o mês corrente; sem start_date para nao limitar o
+    // historico, garantindo achar o mes mais recente disponivel.
     const response = await apiClient.get<ApiResponse<Transaction[]>>(this.endpoint, {
-      params: {
-        start_date: fmt(firstDayLastMonth),
-        end_date  : fmt(lastDayLastMonth),
-      },
+      params: { end_date: fmt(new Date(firstDayThisMonth.getTime() - 86400000)) },
     });
-    return response.data.data ?? [];
+    const all = response.data.data ?? [];
+    if (all.length === 0) return [];
+
+    // Identifica o mes/ano da transacao mais recente (a primeira, pois
+    // a lista vem ordenada por data desc) e filtra somente esse grupo.
+    const mostRecent = new Date(all[0].date);
+    const targetYear  = mostRecent.getFullYear();
+    const targetMonth = mostRecent.getMonth();
+
+    return all.filter(t => {
+      const d = new Date(t.date);
+      return d.getFullYear() === targetYear && d.getMonth() === targetMonth;
+    });
   }
 
   // Cria uma nova transação enviando o DTO de entrada no corpo da requisição.

@@ -36,10 +36,13 @@ func (s *analyticsService) GetOverview(ctx context.Context, userID primitive.Obj
 		AttentionPoints:   attention,
 	}
 
-	if len(evolution) >= 2 {
+	// Projecao calculada com base na media disponivel -- usa ate os
+	// ultimos 3 meses, mas funciona normalmente com apenas 1 mes de dados,
+	// para o app ser util desde o primeiro mes de uso (nao exige historico
+	// minimo de 2-3 meses para mostrar a projecao).
+	if len(evolution) >= 1 {
 		n    := len(evolution)
-		last := 3
-		if last > n { last = n }
+		last := 3; if last > n { last = n }
 		var sumIncome, sumExpense float64
 		for _, m := range evolution[n-last:] {
 			sumIncome  += m.Income
