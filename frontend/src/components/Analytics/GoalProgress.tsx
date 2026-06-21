@@ -3,30 +3,65 @@ import { useGoals }      from '@/hooks/useGoals';
 import { useCategories } from '@/hooks/useCategories';
 import { formatCurrency } from '@/utils/format';
 import styles from './GoalProgress.module.scss';
-import { Target, Plus, Trash2, Check, X } from 'lucide-react';
+import { Plus, Check, X, AlertTriangle } from 'lucide-react';
 
-// GoalProgress exibe as metas financeiras com barras de progresso coloridas
-// e um formulário inline para criar ou editar metas por categoria.
+const STATUS_COLOR: Record<string, string> = {
+  ok      : '#00D9A3',
+  warning : '#F59E0B',
+  exceeded: '#FF5B7F',
+};
+
+// CircularProgress -- anel de progresso em SVG puro, leve o suficiente
+// para renderizar varias instancias por card sem custo de bibliotecas
+// de grafico. Mesma linguagem visual do RadialBarChart usado em
+// "Taxa de poupanca", criando coesao entre os cards do dashboard.
+function CircularProgress({ percentage, color, size = 72 }: { percentage: number; color: string; size?: number }) {
+  const strokeWidth   = 7;
+  const radius        = (size - strokeWidth) / 2;
+  const circumference  = 2 * Math.PI * radius;
+  const clamped        = Math.min(100, Math.max(0, percentage));
+  const offset         = circumference - (clamped / 100) * circumference;
+
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className={styles.ring}>
+      <circle
+        cx={size / 2} cy={size / 2} r={radius}
+        fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth={strokeWidth}
+      />
+      <circle
+        cx={size / 2} cy={size / 2} r={radius}
+        fill="none" stroke={color} strokeWidth={strokeWidth} strokeLinecap="round"
+        strokeDasharray={circumference}
+        strokeDashoffset={offset}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        className={styles.ringFill}
+      />
+      <text
+        x="50%" y="50%" textAnchor="middle" dominantBaseline="central"
+        fontSize="14" fontWeight="800" fill={color}
+      >
+        {Math.round(percentage)}%
+      </text>
+    </svg>
+  );
+}
+
+// GoalProgressPanel -- grade de mini-cards com progresso circular por
+// categoria, mais um card especial para adicionar nova meta. Pensado
+// para se integrar visualmente ao restante do dashboard de Analytics.
 export function GoalProgressPanel() {
   const { goals, isLoading, upsert, remove } = useGoals();
   const { expenseCategories }                = useCategories();
 
-  const [formOpen, setFormOpen]     = useState<boolean>(false);
-  const [category, setCategory]     = useState<string>('');
-  const [limitVal, setLimitVal]     = useState<string>('');
-  const [saving, setSaving]         = useState<boolean>(false);
-  const [formError, setFormError]   = useState<string | null>(null);
-
-  // Cores mapeadas por status de progresso
-  const statusColor: Record<string, string> = {
-    ok      : '#00D9A3',
-    warning : '#F59E0B',
-    exceeded: '#FF5B7F',
-  };
+  const [formOpen, setFormOpen]   = useState<boolean>(false);
+  const [category, setCategory]   = useState<string>('');
+  const [limitVal, setLimitVal]   = useState<string>('');
+  const [saving, setSaving]       = useState<boolean>(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   async function handleSave(): Promise<void> {
     const parsed = parseFloat(limitVal.replace(',', '.'));
-    if (!category)           { setFormError('Selecione uma categoria.'); return; }
+    if (!category)                    { setFormError('Selecione uma categoria.'); return; }
     if (isNaN(parsed) || parsed <= 0) { setFormError('Informe um valor maior que zero.'); return; }
 
     setSaving(true);
@@ -43,16 +78,15 @@ export function GoalProgressPanel() {
     }
   }
 
-  // Categorias ainda sem meta — evita duplicatas
   const categoriesWithoutGoal = expenseCategories.filter(
     c => !goals.some(g => g.category === c)
   );
 
   if (isLoading) {
     return (
-      <div className={styles.container}>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className={`skeleton ${styles.skeleton}`}
+      <div className={styles.grid}>
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className={`skeleton ${styles.skeletonCard}`}
             style={{ animationDelay: `${i * 0.07}s` }} />
         ))}
       </div>
@@ -60,76 +94,59 @@ export function GoalProgressPanel() {
   }
 
   return (
-    <div className={styles.container}>
-      {/* Lista de metas com barra de progresso */}
-      {goals.length === 0 && !formOpen && (
-        <p className={styles.empty}>
-          Nenhuma meta definida. Clique em "+ Nova meta" para começar.
-        </p>
-      )}
-
+    <div className={styles.grid}>
       {goals.map(goal => {
-        const color    = statusColor[goal.status];
-        const barWidth = Math.min(100, goal.percentage);
+        const color = STATUS_COLOR[goal.status];
 
         return (
-          <div key={goal.id} className={`${styles.row} ${styles[goal.status]}`}>
-            {/* Cabeçalho: categoria + valores */}
-            <div className={styles.rowHeader}>
-              <div className={styles.rowLeft}>
-                <Target size={13} className={styles.targetIcon} style={{ color }} />
-                <span className={styles.categoryName}>{goal.category}</span>
-                {goal.status === 'exceeded' && (
-                  <span className={styles.badge}>Limite excedido</span>
-                )}
-                {goal.status === 'warning' && (
-                  <span className={`${styles.badge} ${styles.badgeWarning}`}>Atenção</span>
-                )}
-              </div>
-              <div className={styles.rowRight}>
-                <span className={`${styles.spent} mono`}>{formatCurrency(goal.spent_amount)}</span>
-                <span className={styles.separator}>/</span>
-                <span className={`${styles.limit} mono`}>{formatCurrency(goal.limit_amount)}</span>
-                <button
-                  className={styles.removeBtn}
-                  onClick={() => remove(goal.id)}
-                  title="Remover meta"
-                >
-                  <Trash2 size={12} />
-                </button>
-              </div>
-            </div>
+          <div key={goal.id} className={`${styles.goalCard} ${styles[goal.status]}`}>
+            <button
+              className={styles.removeBtn}
+              onClick={() => remove(goal.id)}
+              title="Remover meta"
+            >
+              <X size={12} />
+            </button>
 
-            {/* Barra de progresso */}
-            <div className={styles.barTrack}>
-              <div
-                className={styles.barFill}
-                style={{ width: `${barWidth}%`, background: color }}
-              />
-            </div>
+            <CircularProgress percentage={goal.percentage} color={color} />
 
-            {/* Legenda */}
-            <div className={styles.rowFooter}>
-              <span className={styles.pct} style={{ color }}>{goal.percentage}%</span>
-              <span className={styles.remaining}>
-                {goal.remaining >= 0
-                  ? `${formatCurrency(goal.remaining)} restante`
-                  : `${formatCurrency(Math.abs(goal.remaining))} acima do limite`}
+            <span className={styles.goalCategory}>{goal.category}</span>
+
+            <span className={`${styles.goalValues} mono`}>
+              {formatCurrency(goal.spent_amount)}
+              <span className={styles.goalValuesSep}> / </span>
+              {formatCurrency(goal.limit_amount)}
+            </span>
+
+            {goal.status === 'exceeded' && (
+              <span className={styles.goalBadge}>
+                <AlertTriangle size={10} /> Excedido
               </span>
-            </div>
+            )}
+            {goal.status === 'warning' && (
+              <span className={`${styles.goalBadge} ${styles.goalBadgeWarning}`}>
+                Atencao
+              </span>
+            )}
+            {goal.status === 'ok' && (
+              <span className={styles.goalRemaining}>
+                {formatCurrency(goal.remaining)} restante
+              </span>
+            )}
           </div>
         );
       })}
 
-      {/* Formulário inline para nova meta */}
+      {/* Card especial -- adicionar nova meta */}
       {formOpen ? (
-        <div className={styles.form}>
+        <div className={styles.formCard}>
           <select
             className={styles.formSelect}
             value={category}
             onChange={e => setCategory(e.target.value)}
+            autoFocus
           >
-            <option value="">Selecione a categoria...</option>
+            <option value="">Categoria...</option>
             {categoriesWithoutGoal.map(c => (
               <option key={c} value={c}>{c}</option>
             ))}
@@ -151,17 +168,24 @@ export function GoalProgressPanel() {
 
           <div className={styles.formActions}>
             <button className={styles.cancelBtn} onClick={() => { setFormOpen(false); setFormError(null); }}>
-              <X size={13} /> Cancelar
+              <X size={12} />
             </button>
             <button className={styles.saveBtn} onClick={handleSave} disabled={saving}>
-              <Check size={13} /> {saving ? 'Salvando...' : 'Salvar'}
+              <Check size={12} /> {saving ? '...' : 'Salvar'}
             </button>
           </div>
         </div>
       ) : (
-        <button className={styles.addBtn} onClick={() => setFormOpen(true)}>
-          <Plus size={14} /> Nova meta
+        <button className={styles.addCard} onClick={() => setFormOpen(true)}>
+          <span className={styles.addIcon}><Plus size={18} /></span>
+          <span className={styles.addLabel}>Nova meta</span>
         </button>
+      )}
+
+      {goals.length === 0 && !formOpen && (
+        <p className={styles.emptyHint}>
+          Defina limites mensais por categoria para acompanhar seus gastos aqui.
+        </p>
       )}
     </div>
   );

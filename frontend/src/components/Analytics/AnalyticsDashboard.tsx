@@ -331,6 +331,16 @@ export function AnalyticsDashboard() {
           <ProjectionCard proj={data.projection} />
         </div>
 
+        {/* Metas financeiras — destaque logo apos a projecao, com
+            progresso circular por categoria (mini-cards) */}
+        <div className={`${styles.card} ${styles.spanFull}`}>
+          <div className={styles.sectionHeaderRow}>
+            <span className={styles.sectionLabel}>Metas do mês</span>
+            <span className={styles.sectionHint}>Defina limites mensais e acompanhe o progresso</span>
+          </div>
+          <GoalProgressPanel />
+        </div>
+
         {/* Gráfico de barras — evolução mensal */}
         <div className={`${styles.card} ${styles.span2}`}>
           <span className={styles.sectionLabel}>Evolução mensal</span>
@@ -401,14 +411,6 @@ export function AnalyticsDashboard() {
           />
         </div>
 
-        {/* Metas financeiras — progresso mensal por categoria */}
-        <div className={`${styles.card} ${styles.spanFull}`}>
-          <div className={styles.sectionHeaderRow}>
-            <span className={styles.sectionLabel}>Metas do mês</span>
-            <span className={styles.sectionHint}>Clique no limite para editar</span>
-          </div>
-          <GoalProgressPanel />
-        </div>
 
         {/* Linha — saldo mensal */}
         <div className={`${styles.card} ${styles.span2}`}>
@@ -459,11 +461,6 @@ export function AnalyticsDashboard() {
           </ResponsiveContainer>
         </div>
 
-        {/* Metas financeiras — barras de progresso com alerta de limite */}
-        <div className={`${styles.card} ${styles.spanFull}`}>
-          <span className={styles.sectionLabel}>Metas mensais por categoria</span>
-          <GoalProgressPanel />
-        </div>
 
         {/* Pontos de atenção e Comparativo — lado a lado */}
         <div className={styles.span1}>
