@@ -11,10 +11,10 @@ import { Sidebar }           from '@/components/Sidebar/Sidebar';
 import { Dashboard }         from '@/components/Dashboard/Dashboard';
 import { AnalyticsDashboard } from '@/components/Analytics/AnalyticsDashboard';
 import { LoginPage }         from '@/pages/LoginPage';
+import { SettingsPage }      from '@/pages/SettingsPage';
 import { TransacoesPage }    from '@/pages/TransacoesPage';
 import { RelatorioPage }     from '@/pages/RelatorioPage';
 import { CompromissosPage }  from '@/pages/CompromissosPage';
-import { SettingsPage }      from '@/pages/SettingsPage';
 import styles from './App.module.scss';
 
 // AppContent é o conteúdo real — separado do App para poder usar o hook useAuth
@@ -27,7 +27,7 @@ function AppContent() {
   if (isLoading) {
     return (
       <div className={styles.loadingScreen}>
-        <span className={styles.loadingIcon}>₿</span>
+        <span className={styles.loadingIcon}>$</span>
       </div>
     );
   }

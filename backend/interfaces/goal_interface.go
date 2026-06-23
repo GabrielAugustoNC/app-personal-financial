@@ -15,7 +15,9 @@ type GoalRepository interface {
 	Delete(ctx context.Context, id primitive.ObjectID) error
 }
 
-// GoalService — camada de negócio para metas com isolamento por usuário.
+// GoalService — camada de negocio para metas com isolamento por usuario.
+// O progresso de cada meta e calculado dinamicamente com base nas
+// despesas reais da categoria no mes atual.
 type GoalService interface {
 	GetAll(ctx context.Context, userID primitive.ObjectID) ([]models.GoalProgress, error)
 	Upsert(ctx context.Context, userID primitive.ObjectID, input *models.UpsertGoalInput) (*models.Goal, error)

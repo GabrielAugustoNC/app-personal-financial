@@ -26,7 +26,7 @@ function CircularProgress({ percentage, color, size = 72 }: { percentage: number
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className={styles.ring}>
       <circle
         cx={size / 2} cy={size / 2} r={radius}
-        fill="none" stroke="rgba(255,255,255,0.07)" strokeWidth={strokeWidth}
+        fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth={strokeWidth}
       />
       <circle
         cx={size / 2} cy={size / 2} r={radius}

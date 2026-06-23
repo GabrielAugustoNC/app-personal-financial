@@ -21,20 +21,20 @@
   gap          : $space-2;
   padding      : $space-5 $space-3 $space-4;
   border-radius: $radius-xl;
-  border       : 1px solid $color-border;
-  background   : rgba(255,255,255,0.015);
+  border       : 1px solid $color-border-medium;
+  background   : rgba(255,255,255,0.04);
   transition   : all $transition-base;
   text-align   : center;
 
   &:hover {
-    border-color: $color-border-medium;
-    background  : rgba(255,255,255,0.03);
+    border-color: $color-border-strong;
+    background  : rgba(255,255,255,0.06);
 
     .removeBtn { opacity: 1; }
   }
 
-  &.ok       { /* estado padrao -- sem estilizacao adicional, dentro do limite */ }
-  &.warning  { border-color: rgba(245,158,11,0.25); background: rgba(245,158,11,0.04); }
+  &.ok       { border-color: rgba(0,194,170,0.25); background: rgba(0,194,170,0.05); }
+  &.warning  { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.06); }
   &.exceeded { border-color: $color-expense-border;  background: $color-expense-bg;   }
 }
 
@@ -75,7 +75,7 @@
 
 .goalValues {
   font-size: 0.68rem;
-  color    : $color-text-muted;
+  color    : $color-text-secondary;
 }
 
 .goalValuesSep { color: $color-text-muted; opacity: 0.5; }

@@ -1,3 +1,5 @@
+// Pacote routes configura todas as rotas HTTP e faz o wiring manual de dependências.
+// Analogia .NET: Program.cs combinando builder.Services (DI) com app.MapControllers()
 package routes
 
 import (
@@ -13,8 +15,10 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
+// Setup registra middlewares, constrói o grafo de dependências e mapeia as rotas.
 func Setup(router *gin.Engine, db *mongo.Database) {
 
+	// ---- CORS ----
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"http://localhost:5173", "http://localhost:5174", "http://financas.local"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"},
@@ -22,53 +26,59 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 		AllowCredentials: true,
 	}))
 
-	// ---- Repositories ----
-	userRepo        := repositories.NewMongoUserRepositoryConcrete(db)
-	transactionRepo := repositories.NewMongoTransactionRepository(db)
-	analyticsRepo   := repositories.NewMongoAnalyticsRepository(db)
-	walletRepo      := repositories.NewMongoWalletRepository(db)
-	categoryRepo    := repositories.NewMongoCategoryRepository(db)
-	cardDetailRepo  := repositories.NewMongoCardDetailRepository(db)
-	goalRepo        := repositories.NewMongoGoalRepository(db)
-	annualRepo      := repositories.NewMongoAnnualReportRepository(db)
-	commitmentRepo  := repositories.NewMongoCommitmentRepository(db)
+	// ---- Composition Root ----
+	userRepo    := repositories.NewMongoUserRepository(db)
+	authService := services.NewAuthService(userRepo)
+	authHandler := handlers.NewAuthHandler(authService)
 
-	// ---- Services ----
-	authService        := services.NewAuthService(userRepo)
+	transactionRepo    := repositories.NewMongoTransactionRepository(db)
 	transactionService := services.NewTransactionService(transactionRepo)
-	analyticsService   := services.NewAnalyticsService(analyticsRepo)
-	walletService      := services.NewWalletService(walletRepo)
-	categoryService    := services.NewCategoryService(categoryRepo)
-	goalService        := services.NewGoalService(goalRepo)
-	recurringService   := services.NewRecurringService(transactionRepo)
-	userMgmtService    := services.NewUserManagementService(
-		userRepo, transactionRepo, categoryRepo, goalRepo,
-		walletRepo, cardDetailRepo, categoryService,
-	)
+	transactionHandler := handlers.NewTransactionHandler(transactionService)
 
-	// Categorias padrão para admin no startup
-	if admin, err := userRepo.FindFirstAdmin(context.Background()); err == nil && admin != nil {
+	analyticsRepo       := repositories.NewMongoAnalyticsRepository(db)
+	analyticsService    := services.NewAnalyticsService(analyticsRepo)
+	analyticsHandler    := handlers.NewAnalyticsHandler(analyticsService)
+	annualReportRepo    := repositories.NewMongoAnnualReportRepository(db)
+	annualReportHandler := handlers.NewAnnualReportHandler(annualReportRepo)
+
+	walletRepo    := repositories.NewMongoWalletRepository(db)
+	walletService := services.NewWalletService(walletRepo)
+	walletHandler := handlers.NewWalletHandler(walletService)
+
+	categoryRepo    := repositories.NewMongoCategoryRepository(db)
+	categoryService := services.NewCategoryService(categoryRepo)
+	categoryHandler := handlers.NewCategoryHandler(categoryService, transactionService)
+
+	// Garante categorias padrao para o usuario admin no startup.
+	// EnsureDefaults exige um userID -- usamos um repo concreto separado
+	// apenas para localizar o admin (FindFirstAdmin nao faz parte da
+	// interface UserRepository, que e usada pelo restante da aplicacao).
+	userRepoConcrete := repositories.NewMongoUserRepositoryConcrete(db)
+	if admin, err := userRepoConcrete.FindFirstAdmin(context.Background()); err == nil && admin != nil {
 		_ = categoryService.EnsureDefaults(context.Background(), admin.ID)
 	}
 
-	// ---- Handlers ----
-	authHandler        := handlers.NewAuthHandler(authService)
-	transactionHandler := handlers.NewTransactionHandler(transactionService)
-	analyticsHandler   := handlers.NewAnalyticsHandler(analyticsService)
-	walletHandler      := handlers.NewWalletHandler(walletService)
-	categoryHandler    := handlers.NewCategoryHandler(categoryService, transactionService)
-	cardDetailHandler  := handlers.NewCardDetailHandler(cardDetailRepo, transactionService)
-	goalHandler        := handlers.NewGoalHandler(goalService)
-	annualHandler      := handlers.NewAnnualReportHandler(annualRepo)
-	recurringHandler   := handlers.NewRecurringHandler(recurringService)
-	userHandler        := handlers.NewUserHandler(userMgmtService)
-	commitmentHandler  := handlers.NewCommitmentHandler(commitmentRepo)
+	// Detalhes de fatura de cartao de credito -- o handler usa o
+	// repositorio diretamente, sem camada de service intermediaria.
+	cardDetailRepo    := repositories.NewMongoCardDetailRepository(db)
+	cardDetailHandler := handlers.NewCardDetailHandler(cardDetailRepo, transactionService)
+
+	goalRepo    := repositories.NewMongoGoalRepository(db)
+	goalService := services.NewGoalService(goalRepo, transactionRepo)
+	goalHandler := handlers.NewGoalHandler(goalService)
+
+	recurringSvc     := services.NewRecurringService(transactionRepo)
+	recurringHandler := handlers.NewRecurringHandler(recurringSvc)
+
+	// Compromissos financeiros (emprestimos, financiamentos)
+	commitmentRepo    := repositories.NewMongoCommitmentRepository(db)
+	commitmentHandler := handlers.NewCommitmentHandler(commitmentRepo)
 
 	// ---- Rotas públicas ----
-	auth := router.Group("/api/auth")
+	authPublic := router.Group("/api/auth")
 	{
-		auth.POST("/register", authHandler.Register)
-		auth.POST("/login",    authHandler.Login)
+		authPublic.POST("/register", authHandler.Register)
+		authPublic.POST("/login",    authHandler.Login)
 	}
 
 	// ---- Rotas protegidas ----
@@ -91,7 +101,7 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 		}
 
 		api.GET("/analytics/overview", analyticsHandler.GetOverview)
-		api.GET("/analytics/annual",   annualHandler.GetAnnualReport)
+		api.GET("/analytics/annual",   annualReportHandler.GetAnnualReport)
 
 		w := api.Group("/wallet")
 		{
@@ -116,6 +126,7 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 
 		api.POST("/recurring/process", recurringHandler.ProcessDue)
 
+		// Compromissos financeiros (empréstimos, financiamentos)
 		comm := api.Group("/commitments")
 		{
 			comm.GET("",            commitmentHandler.GetAll)
@@ -124,13 +135,6 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 			comm.DELETE("/:id",     commitmentHandler.Delete)
 			comm.PATCH("/:id/pay",  commitmentHandler.Pay)
 			comm.PATCH("/:id/undo", commitmentHandler.Undo)
-		}
-
-		users := api.Group("/users")
-		{
-			users.GET("",         userHandler.ListUsers)
-			users.POST("",        userHandler.CreateUser)
-			users.POST("/import", userHandler.ImportData)
 		}
 	}
 }

@@ -12,29 +12,72 @@ import (
 
 type goalService struct {
 	repository interfaces.GoalRepository
+	txRepo     interfaces.TransactionRepository
 }
 
-func NewGoalService(repo interfaces.GoalRepository) interfaces.GoalService {
-	return &goalService{repository: repo}
+// NewGoalService recebe tambem o TransactionRepository para calcular
+// o gasto real do mes atual por categoria -- sem isso, o progresso
+// das metas sempre ficava zerado (bug corrigido aqui).
+func NewGoalService(repo interfaces.GoalRepository, txRepo interfaces.TransactionRepository) interfaces.GoalService {
+	return &goalService{repository: repo, txRepo: txRepo}
 }
 
+// GetAll retorna as metas do usuario enriquecidas com o progresso real,
+// calculado a partir das despesas da categoria no mes atual.
 func (s *goalService) GetAll(ctx context.Context, userID primitive.ObjectID) ([]models.GoalProgress, error) {
 	goals, err := s.repository.FindAll(ctx, bson.M{"user_id": userID})
 	if err != nil { return nil, err }
 
+	// Busca todas as despesas do mes atual de uma vez (mais eficiente
+	// que uma query por meta) e agrupa o total gasto por categoria.
+	now := time.Now()
+	monthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+
+	expenses, err := s.txRepo.FindAll(ctx, bson.M{
+		"user_id": userID,
+		"type":    "expense",
+		"date":    bson.M{"$gte": monthStart},
+	})
+	if err != nil { return nil, err }
+
+	spentByCategory := make(map[string]float64)
+	for _, tx := range expenses {
+		spentByCategory[tx.Category] += tx.Amount
+	}
+
 	result := make([]models.GoalProgress, 0, len(goals))
 	for _, g := range goals {
-		result = append(result, models.GoalProgress{Goal: g})
+		spent := spentByCategory[g.Category]
+
+		pct := 0.0
+		if g.LimitAmount > 0 {
+			pct = (spent / g.LimitAmount) * 100
+		}
+
+		status := "ok"
+		if pct >= 100 {
+			status = "exceeded"
+		} else if pct >= 80 {
+			status = "warning"
+		}
+
+		result = append(result, models.GoalProgress{
+			Goal:        g,
+			SpentAmount: spent,
+			Percentage:  pct,
+			Remaining:   g.LimitAmount - spent,
+			Status:      status,
+		})
 	}
 	return result, nil
 }
 
 func (s *goalService) Upsert(ctx context.Context, userID primitive.ObjectID, input *models.UpsertGoalInput) (*models.Goal, error) {
 	goal := &models.Goal{
-		UserID:    userID,
-		Category:  input.Category,
+		UserID:      userID,
+		Category:    input.Category,
 		LimitAmount: input.LimitAmount,
-		UpdatedAt: time.Now(),
+		UpdatedAt:   time.Now(),
 	}
 	return s.repository.Upsert(ctx, goal)
 }

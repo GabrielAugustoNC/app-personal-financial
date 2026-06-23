@@ -58,7 +58,7 @@ export function LoginPage() {
 
         {/* Logo */}
         <div className={styles.logo}>
-          <span className={styles.logoIcon}>₿</span>
+          <span className={styles.logoIcon}>$</span>
           <span className={styles.logoText}>Finanças</span>
         </div>
 

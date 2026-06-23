@@ -101,8 +101,10 @@ func (r *MongoUserRepository) FindFirstAdmin(ctx context.Context) (*models.User,
 	return &user, nil
 }
 
-// NewMongoUserRepositoryConcrete retorna o tipo concreto (não interface).
-// Necessário para UserManagementService e main.go.
+// NewMongoUserRepositoryConcrete retorna o tipo concreto (nao a interface).
+// Necessario quando o caller precisa de metodos que nao fazem parte do
+// contrato UserRepository, como FindFirstAdmin (usado na inicializacao).
 func NewMongoUserRepositoryConcrete(db *mongo.Database) *MongoUserRepository {
-	return &MongoUserRepository{collection: db.Collection("users")}
+	repo := &MongoUserRepository{collection: db.Collection("users")}
+	return repo
 }

@@ -62,7 +62,7 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
     <aside className={styles.sidebar}>
       {/* Logo */}
       <div className={styles.logo}>
-        <span className={styles.logoIcon}>₿</span>
+        <span className={styles.logoIcon}>$</span>
         <span className={styles.logoText}>Finanças</span>
       </div>
 
