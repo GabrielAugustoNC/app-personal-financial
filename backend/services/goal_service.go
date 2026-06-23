@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"math"
 	"time"
 
 	"github.com/user/financas-api/interfaces"
@@ -51,7 +52,7 @@ func (s *goalService) GetAll(ctx context.Context, userID primitive.ObjectID) ([]
 
 		pct := 0.0
 		if g.LimitAmount > 0 {
-			pct = (spent / g.LimitAmount) * 100
+			pct = math.Round((spent/g.LimitAmount)*1000) / 10
 		}
 
 		status := "ok"

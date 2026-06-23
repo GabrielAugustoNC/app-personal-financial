@@ -30,7 +30,7 @@
     border-color: $color-border-strong;
     background  : rgba(255,255,255,0.06);
 
-    .removeBtn { opacity: 1; }
+    .cardActions { opacity: 1; }
   }
 
   &.ok       { border-color: rgba(0,194,170,0.25); background: rgba(0,194,170,0.05); }
@@ -38,24 +38,33 @@
   &.exceeded { border-color: $color-expense-border;  background: $color-expense-bg;   }
 }
 
-.removeBtn {
-  position     : absolute;
+// ---- Acoes do card (editar + remover) ----
+.cardActions {
+  position  : absolute;
   top: 8px; right: 8px;
-  display      : flex;
-  align-items  : center;
-  justify-content: center;
-  width        : 20px;
-  height       : 20px;
-  border-radius: $radius-full;
-  border       : none;
-  background   : rgba(255,255,255,0.06);
-  color        : $color-text-muted;
-  cursor       : pointer;
-  opacity      : 0;
-  transition   : all $transition-fast;
-
-  &:hover { background: $color-expense-bg; color: $color-expense; }
+  display   : flex;
+  gap       : 4px;
+  opacity   : 0;
+  transition: opacity $transition-fast;
 }
+
+.editBtn,
+.removeBtn {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  width          : 20px;
+  height         : 20px;
+  border-radius  : $radius-full;
+  border         : none;
+  background     : rgba(255,255,255,0.06);
+  color          : $color-text-muted;
+  cursor         : pointer;
+  transition     : all $transition-fast;
+}
+
+.editBtn:hover   { background: $color-accent-dim; color: $color-accent-light; }
+.removeBtn:hover { background: $color-expense-bg; color: $color-expense; }
 
 // ---- Anel de progresso ----
 .ring { flex-shrink: 0; }
@@ -160,6 +169,32 @@
   background    : $color-accent-dim;
   min-height    : 168px;
   justify-content: center;
+}
+
+.formTitle {
+  font-size     : 0.65rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : $color-accent-light;
+  text-align    : center;
+}
+
+// Categoria travada durante edicao -- exibida como texto fixo no lugar
+// do select, ja que mudar a categoria criaria uma meta separada.
+.formCategoryLocked {
+  display      : flex;
+  align-items  : center;
+  justify-content: center;
+  padding      : $space-2 $space-3;
+  border-radius: $radius-md;
+  background   : rgba(255,255,255,0.04);
+  border       : 1px solid $color-border;
+  color        : $color-text-primary;
+  font-size    : 0.78rem;
+  font-weight  : 600;
+  text-align   : center;
+  @include truncate;
 }
 
 .formSelect {

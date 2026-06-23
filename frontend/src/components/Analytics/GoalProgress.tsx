@@ -3,7 +3,7 @@ import { useGoals }      from '@/hooks/useGoals';
 import { useCategories } from '@/hooks/useCategories';
 import { formatCurrency } from '@/utils/format';
 import styles from './GoalProgress.module.scss';
-import { Plus, Check, X, AlertTriangle } from 'lucide-react';
+import { Plus, Check, X, AlertTriangle, Pencil } from 'lucide-react';
 
 const STATUS_COLOR: Record<string, string> = {
   ok      : '#00D9A3',
@@ -54,10 +54,31 @@ export function GoalProgressPanel() {
   const { expenseCategories }                = useCategories();
 
   const [formOpen, setFormOpen]   = useState<boolean>(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [category, setCategory]   = useState<string>('');
   const [limitVal, setLimitVal]   = useState<string>('');
   const [saving, setSaving]       = useState<boolean>(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // Abre o formulario pre-preenchido para editar uma meta existente.
+  // A categoria fica travada -- alterar a categoria criaria uma meta
+  // separada (upsert no backend e por user+categoria), entao a edicao
+  // aqui se limita ao valor do limite mensal.
+  function openEdit(goalId: string, goalCategory: string, currentLimit: number): void {
+    setEditingId(goalId);
+    setCategory(goalCategory);
+    setLimitVal(String(currentLimit));
+    setFormError(null);
+    setFormOpen(true);
+  }
+
+  function closeForm(): void {
+    setFormOpen(false);
+    setEditingId(null);
+    setCategory('');
+    setLimitVal('');
+    setFormError(null);
+  }
 
   async function handleSave(): Promise<void> {
     const parsed = parseFloat(limitVal.replace(',', '.'));
@@ -68,9 +89,7 @@ export function GoalProgressPanel() {
     setFormError(null);
     try {
       await upsert({ category, limit_amount: parsed });
-      setFormOpen(false);
-      setCategory('');
-      setLimitVal('');
+      closeForm();
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Erro ao salvar');
     } finally {
@@ -100,13 +119,22 @@ export function GoalProgressPanel() {
 
         return (
           <div key={goal.id} className={`${styles.goalCard} ${styles[goal.status]}`}>
-            <button
-              className={styles.removeBtn}
-              onClick={() => remove(goal.id)}
-              title="Remover meta"
-            >
-              <X size={12} />
-            </button>
+            <div className={styles.cardActions}>
+              <button
+                className={styles.editBtn}
+                onClick={() => openEdit(goal.id, goal.category, goal.limit_amount)}
+                title="Editar meta"
+              >
+                <Pencil size={11} />
+              </button>
+              <button
+                className={styles.removeBtn}
+                onClick={() => remove(goal.id)}
+                title="Remover meta"
+              >
+                <X size={12} />
+              </button>
+            </div>
 
             <CircularProgress percentage={goal.percentage} color={color} />
 
@@ -137,20 +165,30 @@ export function GoalProgressPanel() {
         );
       })}
 
-      {/* Card especial -- adicionar nova meta */}
+      {/* Card especial -- adicionar ou editar meta */}
       {formOpen ? (
         <div className={styles.formCard}>
-          <select
-            className={styles.formSelect}
-            value={category}
-            onChange={e => setCategory(e.target.value)}
-            autoFocus
-          >
-            <option value="">Categoria...</option>
-            {categoriesWithoutGoal.map(c => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+          <span className={styles.formTitle}>
+            {editingId ? 'Editar meta' : 'Nova meta'}
+          </span>
+
+          {editingId ? (
+            // Na edicao a categoria fica travada -- mudar a categoria
+            // criaria uma meta separada (upsert e por user+categoria).
+            <span className={styles.formCategoryLocked}>{category}</span>
+          ) : (
+            <select
+              className={styles.formSelect}
+              value={category}
+              onChange={e => setCategory(e.target.value)}
+              autoFocus
+            >
+              <option value="">Categoria...</option>
+              {categoriesWithoutGoal.map(c => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          )}
 
           <div className={styles.formAmountRow}>
             <span className={styles.formPrefix}>R$</span>
@@ -161,13 +199,14 @@ export function GoalProgressPanel() {
               value={limitVal}
               onChange={e => setLimitVal(e.target.value)}
               min="0.01" step="0.01"
+              autoFocus={!!editingId}
             />
           </div>
 
           {formError && <p className={styles.formError}>{formError}</p>}
 
           <div className={styles.formActions}>
-            <button className={styles.cancelBtn} onClick={() => { setFormOpen(false); setFormError(null); }}>
+            <button className={styles.cancelBtn} onClick={closeForm}>
               <X size={12} />
             </button>
             <button className={styles.saveBtn} onClick={handleSave} disabled={saving}>
@@ -176,7 +215,7 @@ export function GoalProgressPanel() {
           </div>
         </div>
       ) : (
-        <button className={styles.addCard} onClick={() => setFormOpen(true)}>
+        <button className={styles.addCard} onClick={() => { setEditingId(null); setFormOpen(true); }}>
           <span className={styles.addIcon}><Plus size={18} /></span>
           <span className={styles.addLabel}>Nova meta</span>
         </button>
