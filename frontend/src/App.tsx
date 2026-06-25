@@ -15,6 +15,7 @@ import { SettingsPage }      from '@/pages/SettingsPage';
 import { TransacoesPage }    from '@/pages/TransacoesPage';
 import { RelatorioPage }     from '@/pages/RelatorioPage';
 import { CompromissosPage }  from '@/pages/CompromissosPage';
+import { ClaudinhoMascot }   from '@/components/Mascot/ClaudinhoMascot';
 import styles from './App.module.scss';
 
 // AppContent é o conteúdo real — separado do App para poder usar o hook useAuth
@@ -54,6 +55,8 @@ function AppContent() {
         {activeView === 'relatorio'    && <RelatorioPage />}
         {activeView === 'compromissos' && <CompromissosPage />}
       </main>
+
+      <ClaudinhoMascot activeView={activeView} />
     </div>
   );
 }
