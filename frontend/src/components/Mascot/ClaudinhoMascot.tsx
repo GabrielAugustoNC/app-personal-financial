@@ -8,14 +8,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { transactionService } from '@/services/transactionService';
 import { analyticsService }   from '@/services/analyticsService';
+import { commitmentService }  from '@/services/commitmentService';
+import { annualReportService } from '@/services/annualReportService';
 import { RobotAvatar }        from './RobotAvatar';
 import {
   getDashboardMessage,
   getAnalyticsMessage,
+  getCommitmentsMessage,
+  getAnnualReportMessage,
   getGenericMessage,
   type MascotMessage,
 } from './messages';
-import { X } from 'lucide-react';
+import { parseAndExecute } from './commandParser';
+import { X, MessageCircle, Send } from 'lucide-react';
 import styles from './ClaudinhoMascot.module.scss';
 
 interface ClaudinhoMascotProps {
@@ -29,6 +34,11 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
   const [bubbleOpen, setBubbleOpen] = useState<boolean>(false);
   const [bounce, setBounce]     = useState<boolean>(false);
   const collapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // ---- Comando por texto (estilo Jarvis) ----
+  const [commandOpen, setCommandOpen] = useState<boolean>(false);
+  const [commandText, setCommandText] = useState<string>('');
+  const [processing, setProcessing]   = useState<boolean>(false);
 
   // Carrega dados leves conforme a tela ativa e gera a mensagem certa.
   // Usa chamadas diretas ao service (nao os hooks pesados das paginas)
@@ -47,6 +57,39 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
           if (cancelled) return;
           const critical = overview.attention_points.find(p => p.level === 'critical');
           setMessage(getAnalyticsMessage(!!critical, critical?.title, overview.projection?.trend));
+        } else if (activeView === 'compromissos') {
+          const commitments = await commitmentService.getAll();
+          if (cancelled) return;
+
+          // So celebra quitacao se foi atualizada nas ultimas 24h --
+          // evita repetir a mesma festa toda vez que a tela e visitada.
+          const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+          const recentlyCompleted = commitments.find(c =>
+            c.status === 'completed' &&
+            Date.now() - new Date(c.updated_at).getTime() < ONE_DAY_MS
+          );
+          const almostThere = commitments.find(c =>
+            c.status === 'active' &&
+            c.total_installments > 0 &&
+            c.paid_installments / c.total_installments >= 0.9
+          );
+          const activeCount = commitments.filter(c => c.status === 'active').length;
+
+          setMessage(getCommitmentsMessage(
+            recentlyCompleted?.name,
+            almostThere?.name,
+            activeCount >= 3,
+            commitments.length > 0,
+          ));
+        } else if (activeView === 'relatorio') {
+          const report = await annualReportService.getAnnualReport();
+          if (cancelled) return;
+          setMessage(getAnnualReportMessage(
+            report.monthly_breakdown.length,
+            report.positive_months,
+            report.negative_months,
+            report.savings_rate,
+          ));
         } else {
           const generic = getGenericMessage(activeView);
           if (generic) setMessage(generic);
@@ -80,6 +123,7 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
   }, [message]);
 
   function handleAvatarClick(): void {
+    if (commandOpen) return; // evita reabrir bolha antiga enquanto digita comando
     if (!message) return;
     setBubbleOpen(prev => !prev);
     if (collapseTimer.current) clearTimeout(collapseTimer.current);
@@ -91,25 +135,86 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
     if (collapseTimer.current) clearTimeout(collapseTimer.current);
   }
 
+  function toggleCommand(): void {
+    setCommandOpen(prev => !prev);
+    setBubbleOpen(false);
+    if (collapseTimer.current) clearTimeout(collapseTimer.current);
+  }
+
+  async function submitCommand(): Promise<void> {
+    const text = commandText.trim();
+    if (!text || processing) return;
+
+    setProcessing(true);
+    try {
+      const result = await parseAndExecute(text);
+      setMessage(result);
+      setCommandText('');
+      setCommandOpen(false);
+    } finally {
+      setProcessing(false);
+    }
+  }
+
+  function handleCommandKeyDown(e: React.KeyboardEvent<HTMLInputElement>): void {
+    if (e.key === 'Enter') submitCommand();
+    if (e.key === 'Escape') setCommandOpen(false);
+  }
+
   return (
     <div className={styles.wrapper}>
-      {bubbleOpen && message && (
-        <div className={`${styles.bubble} ${styles[`mood-${message.mood}`]}`}>
-          <button className={styles.closeBtn} onClick={handleDismiss} aria-label="Fechar">
-            <X size={12} />
+      {commandOpen ? (
+        <div className={styles.commandBox}>
+          <input
+            type="text"
+            className={styles.commandInput}
+            placeholder='Ex: "gastei 30 em mercado hoje"'
+            value={commandText}
+            onChange={e => setCommandText(e.target.value)}
+            onKeyDown={handleCommandKeyDown}
+            disabled={processing}
+            autoFocus
+          />
+          <button
+            className={styles.commandSend}
+            onClick={submitCommand}
+            disabled={processing || !commandText.trim()}
+            aria-label="Enviar comando"
+          >
+            <Send size={14} />
           </button>
-          <p className={styles.bubbleText}>{message.text}</p>
           <span className={styles.bubbleTail} />
         </div>
+      ) : (
+        bubbleOpen && message && (
+          <div className={`${styles.bubble} ${styles[`mood-${message.mood}`]}`}>
+            <button className={styles.closeBtn} onClick={handleDismiss} aria-label="Fechar">
+              <X size={12} />
+            </button>
+            <p className={styles.bubbleText}>{message.text}</p>
+            <span className={styles.bubbleTail} />
+          </div>
+        )
       )}
 
-      <button
-        className={`${styles.avatarBtn} ${bounce ? styles.bounce : ''}`}
-        onClick={handleAvatarClick}
-        aria-label="Claudinho, o assistente"
-      >
-        <RobotAvatar size={48} />
-      </button>
+      <div className={styles.avatarStack}>
+        <button
+          className={styles.commandToggle}
+          onClick={toggleCommand}
+          aria-label="Pedir algo ao Claudinho"
+          title="Peça algo ao Claudinho"
+        >
+          <MessageCircle size={13} />
+        </button>
+
+        <button
+          className={`${styles.avatarBtn} ${bounce ? styles.bounce : ''} ${processing ? styles.thinking : ''}`}
+          onClick={handleAvatarClick}
+          aria-label="Claudinho, o assistente"
+        >
+          <RobotAvatar size={48} />
+        </button>
+      </div>
       <span className={styles.label}>Claudinho</span>
     </div>
   );

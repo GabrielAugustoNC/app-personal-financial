@@ -75,19 +75,91 @@ export function getAnalyticsMessage(
   return pick(analyticsNeutral, 'neutral');
 }
 
+// ---- Compromissos ----
+const commitmentCompleted = (name: string) => [
+  `Parabéns! Você quitou "${name}"! Uma dívida menos pra carregar. 🎉`,
+  `Dívida zerada: "${name}" foi totalmente paga. Muito bem!`,
+];
+
+const commitmentAlmostThere = (name: string) => [
+  `Você está quase lá! "${name}" já está quase 100% pago.`,
+  `Reta final: faltam poucas parcelas pra quitar "${name}".`,
+];
+
+const commitmentHeavyBurden = [
+  'O custo mensal dos seus compromissos está pesado. Vale revisar prioridades.',
+  'Bastante coisa em aberto por aqui -- foco em quitar uma de cada vez.',
+];
+
+const commitmentNeutral = [
+  'Cada parcela paga é um passo mais perto da quitação. 💪',
+  'Seus compromissos estão sob controle por aqui.',
+];
+
+const commitmentEmpty = [
+  'Nenhum compromisso de longo prazo cadastrado. Tudo livre por aqui!',
+];
+
+export function getCommitmentsMessage(
+  completedName: string | undefined,
+  almostThereName: string | undefined,
+  monthlyBurdenHigh: boolean,
+  hasAny: boolean,
+): MascotMessage {
+  if (completedName)   return pick(commitmentCompleted(completedName), 'happy');
+  if (almostThereName) return pick(commitmentAlmostThere(almostThereName), 'happy');
+  if (!hasAny)          return pick(commitmentEmpty, 'neutral');
+  if (monthlyBurdenHigh) return pick(commitmentHeavyBurden, 'warning');
+  return pick(commitmentNeutral, 'neutral');
+}
+
+// ---- Relatório Anual ----
+const annualGreatYear = [
+  'Que ano! A maioria dos meses fechou no positivo. 🎉',
+  'Ano sólido nas finanças -- mais meses no azul do que no vermelho.',
+];
+
+const annualToughYear = [
+  'O ano teve mais meses no vermelho que no azul. Vamos virar esse jogo?',
+  'Notei vários meses negativos nesse ano -- bom momento pra revisar hábitos.',
+];
+
+const annualGoodSavings = [
+  'Sua taxa de poupança do ano está ótima. Continue assim!',
+  'Você guardou uma boa parte do que ganhou esse ano. 👏',
+];
+
+const annualLowSavings = [
+  'A taxa de poupança do ano ficou baixa. Pequenos ajustes mensais já ajudam.',
+];
+
+const annualNotEnoughData = [
+  'Ainda não tenho dados suficientes desse ano pra uma análise completa.',
+];
+
+const annualNeutral = [
+  'O ano teve seus altos e baixos, como todo ano tem. 📊',
+];
+
+export function getAnnualReportMessage(
+  monthsWithData: number,
+  positiveMonths: number,
+  negativeMonths: number,
+  savingsRate: number,
+): MascotMessage {
+  if (monthsWithData === 0) return pick(annualNotEnoughData, 'neutral');
+  if (positiveMonths > negativeMonths * 2) return pick(annualGreatYear, 'happy');
+  if (negativeMonths > positiveMonths)     return pick(annualToughYear, 'alert');
+  if (savingsRate >= 15) return pick(annualGoodSavings, 'happy');
+  if (savingsRate < 0)   return pick(annualLowSavings, 'warning');
+  return pick(annualNeutral, 'neutral');
+}
+
 // ---- Mensagens genéricas para as demais telas ----
 const genericByView: Record<string, string[]> = {
   transacoes: [
     'Aqui você acompanha tudo o que entrou e saiu. 📋',
     'Dica: use as tags pra organizar melhor seus lançamentos.',
-  ],
-  relatorio: [
-    'O relatório anual conta a história completa do seu ano. 📊',
-    'Dá pra exportar esse relatório em PDF, se precisar.',
-  ],
-  compromissos: [
-    'Aqui ficam seus compromissos de longo prazo. Boa gestão! 💪',
-    'Cada parcela paga é um passo mais perto da quitação.',
   ],
   settings: [
     'Por aqui você ajusta categorias e usuários do sistema.',
