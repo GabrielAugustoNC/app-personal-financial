@@ -1,5 +1,3 @@
-// Pacote routes configura todas as rotas HTTP e faz o wiring manual de dependências.
-// Analogia .NET: Program.cs combinando builder.Services (DI) com app.MapControllers()
 package routes
 
 import (
@@ -15,10 +13,8 @@ import (
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
-// Setup registra middlewares, constrói o grafo de dependências e mapeia as rotas.
 func Setup(router *gin.Engine, db *mongo.Database) {
 
-	// ---- CORS ----
 	router.Use(cors.New(cors.Config{
 		AllowOrigins:     []string{"http://localhost:5173", "http://localhost:5174", "http://financas.local"},
 		AllowMethods:     []string{"GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"},
@@ -49,20 +45,17 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 	categoryService := services.NewCategoryService(categoryRepo)
 	categoryHandler := handlers.NewCategoryHandler(categoryService, transactionService)
 
-	// Garante categorias padrao para o usuario admin no startup.
-	// EnsureDefaults exige um userID -- usamos um repo concreto separado
-	// apenas para localizar o admin (FindFirstAdmin nao faz parte da
-	// interface UserRepository, que e usada pelo restante da aplicacao).
+	// EnsureDefaults exige userID — busca o admin para inicializar as categorias padrão.
 	userRepoConcrete := repositories.NewMongoUserRepositoryConcrete(db)
 	if admin, err := userRepoConcrete.FindFirstAdmin(context.Background()); err == nil && admin != nil {
 		_ = categoryService.EnsureDefaults(context.Background(), admin.ID)
 	}
 
-	// Detalhes de fatura de cartao de credito -- o handler usa o
-	// repositorio diretamente, sem camada de service intermediaria.
+	// CardDetail: handler usa o repositório direto, sem service intermediário.
 	cardDetailRepo    := repositories.NewMongoCardDetailRepository(db)
-	cardDetailHandler := handlers.NewCardDetailHandler(cardDetailRepo, transactionService)
+	cardDetailHandler := handlers.NewCardDetailHandler(cardDetailRepo)
 
+	// GoalService agora recebe transactionRepo para calcular gasto real por categoria.
 	goalRepo    := repositories.NewMongoGoalRepository(db)
 	goalService := services.NewGoalService(goalRepo, transactionRepo)
 	goalHandler := handlers.NewGoalHandler(goalService)
@@ -70,7 +63,7 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 	recurringSvc     := services.NewRecurringService(transactionRepo)
 	recurringHandler := handlers.NewRecurringHandler(recurringSvc)
 
-	// Compromissos financeiros (emprestimos, financiamentos)
+	// Compromissos financeiros (empréstimos, financiamentos).
 	commitmentRepo    := repositories.NewMongoCommitmentRepository(db)
 	commitmentHandler := handlers.NewCommitmentHandler(commitmentRepo)
 
@@ -126,7 +119,6 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 
 		api.POST("/recurring/process", recurringHandler.ProcessDue)
 
-		// Compromissos financeiros (empréstimos, financiamentos)
 		comm := api.Group("/commitments")
 		{
 			comm.GET("",            commitmentHandler.GetAll)

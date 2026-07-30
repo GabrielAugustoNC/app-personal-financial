@@ -33,5 +33,6 @@ type CardDetail struct {
 // ImportCardDetailInput é o DTO de entrada para importação dos detalhes do cartão.
 // O frontend envia a lista de itens (CSV ou JSON); o backend calcula o restante.
 type ImportCardDetailInput struct {
-	Items []CardDetailItem `json:"items" binding:"required"`
+	Items        []CardDetailItem `json:"items"          binding:"required"`
+	InvoiceTotal float64         `json:"invoice_total"` // valor total da fatura
 }

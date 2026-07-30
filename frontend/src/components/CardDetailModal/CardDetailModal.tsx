@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CardDetail, CardDetailItem, ImportCardDetailInput } from '@/types/category';
+import type { CardDetail, CardDetailItem, ImportCardDetailInput } from '@/types/cardDetail';
 import type { Transaction } from '@/types';
-import { cardDetailService } from '@/services/categoryService';
+import { cardDetailService } from '@/services/cardDetailService';
 import { formatCurrency } from '@/utils/format';
 import styles from './CardDetailModal.module.scss';
 import { X, Upload, Plus, Trash2, AlertCircle, CheckCircle } from 'lucide-react';
@@ -131,6 +131,7 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
         amount: parseFloat(String(amount)),
         category,
       })),
+      invoice_total: invoiceTotal,
     };
 
     setSaving(true);
