@@ -27,3 +27,10 @@
     box-shadow  : $shadow-accent;
   }
 }
+
+@include mobile {
+  .btn {
+    padding  : $space-1 $space-2;
+    font-size: 0.68rem;
+  }
+}

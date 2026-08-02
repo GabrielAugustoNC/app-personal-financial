@@ -198,7 +198,7 @@ function CommitmentModal({
           )}
 
           {/* Grid: pagas + data início */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
             <div>
               <label style={lbl}>Parcelas já pagas</label>
               <input name="paid_installments" type="number" min="0"
@@ -484,7 +484,7 @@ export function CompromissosPage() {
       </div>
 
       {/* KPI cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 14 }}>
         {[
           { label: 'Dívida total',      value: formatCurrency(totalDebt),     color: 'var(--color-expense)',       bg: 'var(--color-expense-bg)',  border: 'var(--color-expense-border)' },
           { label: 'Custo mensal',       value: formatCurrency(monthlyBurden), color: '#F59E0B',                   bg: 'rgba(245,158,11,0.08)',    border: 'rgba(245,158,11,0.2)' },
@@ -511,7 +511,7 @@ export function CompromissosPage() {
 
       {/* Lista */}
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))', gap: 16 }}>
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="skeleton" style={{ height: 260, borderRadius: 20,
               animationDelay: `${i * 0.1}s` }} />
@@ -535,7 +535,7 @@ export function CompromissosPage() {
           )}
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))', gap: 16 }}>
           {displayed.map(item => (
             <CommitmentCard
               key={item.id}

@@ -30,3 +30,13 @@
   color    : $color-accent-light;
   animation: pulse 1.5s ease-in-out infinite;
 }
+
+// Mobile: conteúdo ocupa tela inteira com espaço pro hamburger
+@include mobile {
+  .layout {
+    flex-direction: column;
+  }
+  .main {
+    padding-top: 56px; // espaço pro botão hamburger fixo
+  }
+}

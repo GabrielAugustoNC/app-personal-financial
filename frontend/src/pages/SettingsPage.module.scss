@@ -1,3 +1,7 @@
 // SettingsPage usa inline styles para garantir funcionamento
 // independente do pipeline SCSS. Este arquivo existe como fallback.
 .page { display: flex; flex-direction: column; flex: 1; padding: 32px; gap: 24px; width: 100%; color: var(--color-text-primary); }
+
+@include mobile {
+  .page { padding: 16px; gap: 16px; }
+}

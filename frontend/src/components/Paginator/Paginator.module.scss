@@ -58,25 +58,7 @@
   color    : $color-text-muted;
 }
 
-// ============================================================
-// Resumo, navegação e ellipsis
-// ============================================================
-.summary {
-  font-size  : 0.78rem;
-  color      : $color-text-muted;
-  font-family: $font-mono;
-}
-
-.nav {
-  display    : flex;
-  align-items: center;
-  gap        : 3px;
-}
-
-.ellipsis {
-  @include flex-center;
-  width    : 32px;
-  height   : 32px;
-  font-size: 0.78rem;
-  color    : $color-text-muted;
+@include mobile {
+  .summary { display: none; }
+  .pageBtn { width: 28px; height: 28px; font-size: 0.72rem; }
 }

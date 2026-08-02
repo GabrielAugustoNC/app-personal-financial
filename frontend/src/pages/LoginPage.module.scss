@@ -159,3 +159,25 @@
   &:hover:not(:disabled) { filter: brightness(1.1); }
   &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
+
+// ============================================================
+// Mobile: remove card flutuante, vira tela cheia
+// ============================================================
+@include mobile {
+  .container {
+    align-items: stretch;
+    padding    : 0;
+  }
+
+  .card {
+    width        : 100%;
+    max-width    : 100%;
+    min-height   : 100vh;
+    border-radius: 0;
+    padding      : $space-8 $space-5;
+    border       : none;
+  }
+
+  .logo { margin-bottom: $space-6; }
+  .title { font-size: 1.5rem; }
+}

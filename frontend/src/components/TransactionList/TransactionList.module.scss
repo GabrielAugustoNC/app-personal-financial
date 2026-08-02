@@ -189,18 +189,24 @@
 .emptySubtitle { font-size: 0.78rem; color: $color-text-muted; }
 
 // ============================================================
-// Badge de transação recorrente
+// Mobile: simplifica cada linha de transação
 // ============================================================
-.recurringBadge {
-  display      : inline-flex;
-  align-items  : center;
-  gap          : 3px;
-  padding      : 1px 8px;
-  border-radius: $radius-full;
-  background   : $color-accent-dim;
-  border       : 1px solid rgba(130,10,209,0.2);
-  color        : $color-accent-light;
-  font-size    : 0.62rem;
-  font-weight  : 600;
-  white-space  : nowrap;
+@include mobile {
+  .item {
+    padding: $space-3 $space-4;
+    gap    : $space-2;
+  }
+
+  .amount {
+    font-size: 0.875rem;
+  }
+
+  .description { display: none; }
+
+  .sep + .description { display: none; }
+
+  .actionButtons {
+    flex-direction: column;
+    gap           : 2px;
+  }
 }

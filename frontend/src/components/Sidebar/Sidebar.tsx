@@ -4,10 +4,11 @@
 // Inclui o WalletWidget, toggle de tema e rodapé com logout.
 // ============================================================
 
+import { useState } from 'react';
 import { WalletWidget } from '@/components/WalletWidget/WalletWidget';
 import { useTheme }     from '@/hooks/useTheme';
 import styles from './Sidebar.module.scss';
-import { LayoutDashboard, BarChart2, Settings, LogOut, Moon, Sun, Receipt, FileText, Landmark } from 'lucide-react';
+import { LayoutDashboard, BarChart2, Settings, LogOut, Moon, Sun, Receipt, FileText, Landmark, Menu } from 'lucide-react';
 
 // AppView define as telas disponíveis na aplicação.
 // Exportado daqui pois é o ponto central de navegação.
@@ -58,11 +59,25 @@ interface SidebarProps {
 // Sidebar é um componente controlado — o App.tsx gerencia qual tela está ativa.
 // Analogia Angular: componente de navegação com [routerLink] e [routerLinkActive].
 export function Sidebar({ activeView, onViewChange, userName, onLogout }: SidebarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  function handleNav(view: AppView) {
+    onViewChange(view);
+    setMobileOpen(false);
+  }
+
   return (
-    <aside className={styles.sidebar}>
+    <>
+      <button className={styles.hamburger} onClick={() => setMobileOpen(o => !o)} aria-label="Menu">
+        <Menu size={20} />
+      </button>
+
+      {mobileOpen && <div className={styles.overlay} onClick={() => setMobileOpen(false)} />}
+
+      <aside className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ''}`}>
       {/* Logo */}
       <div className={styles.logo}>
-        <span className={styles.logoIcon}>$</span>
+        <span className={styles.logoIcon}>₿</span>
         <span className={styles.logoText}>Finanças</span>
       </div>
 
@@ -73,7 +88,7 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
           <button
             key={item.view}
             className={`${styles.navItem} ${activeView === item.view ? styles.active : ''}`}
-            onClick={() => onViewChange(item.view)}
+            onClick={() => handleNav(item.view)}
           >
             <span className={styles.navIcon}>{item.icon}</span>
             {item.label}
@@ -100,5 +115,6 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
         </button>
       </div>
     </aside>
+  </>
   );
 }
