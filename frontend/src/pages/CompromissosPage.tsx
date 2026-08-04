@@ -533,7 +533,7 @@ export function CompromissosPage() {
           )}
         </div>
       ) : (
-        <div className={styles.cardGrid}>
+        <div className={styles.cardsGrid}>
           {displayed.map(item => (
             <CommitmentCard
               key={item.id}

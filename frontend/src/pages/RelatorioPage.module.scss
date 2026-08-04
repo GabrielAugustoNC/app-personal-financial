@@ -163,7 +163,7 @@
   display              : grid;
   grid-template-columns: 1fr 1fr 1fr 1fr 1fr; // Mês + Rec + Desp + Saldo + Variação
   gap                  : 8px;
-  padding              : 10px 0;
+  padding              : 8px 12px;
   font-size            : 0.65rem;
   font-weight          : 700;
   text-transform       : uppercase;
@@ -176,7 +176,7 @@
   grid-template-columns: 1fr 1fr 1fr 1fr 1fr; // Mês + Rec + Desp + Saldo + Variação
   gap                  : 8px;
   align-items          : center;
-  padding              : 10px 0;
+  padding              : 10px 12px;
   border-radius        : $radius-lg;
   border               : 1px solid $color-border;
   background           : rgba(255,255,255,0.01);

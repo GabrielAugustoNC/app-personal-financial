@@ -1,96 +1,98 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ============================================================
+// TopItemsList — lista de top 5 despesas/receitas com variação.
+// ============================================================
+
 .card {
-  @include flex-col;
-  gap: $space-4;
+  background    : var(--color-bg-card);
+  border        : 1px solid var(--color-border);
+  border-radius : $radius-xl;
+  padding       : 20px;
+  display       : flex;
+  flex-direction: column;
+  gap           : 14px;
+  box-shadow    : var(--shadow-card);
+  height        : 100%;
 }
 
 .cardTitle {
-  font-size  : 0.78rem;
-  font-weight: 700;
+  font-size     : 0.68rem;
+  font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color      : $color-text-muted;
+  letter-spacing: 0.1em;
+  color         : var(--color-text-muted);
 }
 
-.list { @include flex-col; gap: $space-3; }
+.list {
+  display       : flex;
+  flex-direction: column;
+  gap           : 12px;
+  max-height    : 280px;
+  overflow-y    : auto;
+  @include scrollbar;
+}
 
-.item { @include flex-col; gap: $space-1; }
+.item {
+  display       : flex;
+  flex-direction: column;
+  gap           : 6px;
+  padding-bottom: 12px;
+  border-bottom : 1px solid var(--color-border);
+
+  &:last-child {
+    border-bottom : none;
+    padding-bottom: 0;
+  }
+}
 
 .itemHeader {
   display        : flex;
-  align-items    : center;
+  align-items    : flex-start;
   justify-content: space-between;
-  gap            : $space-2;
+  gap            : 8px;
 }
 
 .itemMeta {
-  @include flex-col;
-  gap    : 2px;
-  min-width: 0;
-  flex   : 1;
+  display       : flex;
+  flex-direction: column;
+  gap           : 2px;
+  flex          : 1;
+  min-width     : 0;
 }
 
 .itemTitle {
-  font-size  : 0.875rem;
+  font-size  : 0.85rem;
   font-weight: 600;
-  color      : $color-text-primary;
+  color      : var(--color-text-primary);
   @include truncate;
 }
 
 .itemCategory {
-  font-size: 0.72rem;
-  color    : $color-text-muted;
-  @include truncate;
+  font-size: 0.7rem;
+  color    : var(--color-text-muted);
 }
 
 .itemRight {
-  display    : flex;
-  align-items: center;
-  gap        : $space-2;
-  flex-shrink: 0;
+  display       : flex;
+  flex-direction: column;
+  align-items   : flex-end;
+  gap           : 3px;
+  flex-shrink   : 0;
 }
 
 .itemAmount {
-  font-size  : 0.875rem;
-  font-weight: 600;
-  color      : $color-text-primary;
-  white-space: nowrap;
+  font-size  : 0.9rem;
+  font-weight: 700;
+  color      : var(--color-text-primary);
 }
 
-// Trend badges
-%trendBase {
-  display    : inline-flex;
-  align-items: center;
-  gap        : 3px;
-  font-size  : 0.7rem;
-  font-weight: 600;
-  padding    : 2px 6px;
-  border-radius: $radius-full;
-  white-space: nowrap;
-}
-
-.trendGood {
-  @extend %trendBase;
-  color           : #00D9A3;
-  background      : rgba(0, 217, 163, 0.12);
-}
-
-.trendBad {
-  @extend %trendBase;
-  color           : #FF5B7F;
-  background      : rgba(255, 91, 127, 0.12);
-}
-
-.trendStable {
-  @extend %trendBase;
-  color           : $color-text-muted;
-  background      : rgba(255, 255, 255, 0.06);
-}
-
-// Progress bar
+// Barra de progresso proporcional
 .barTrack {
   height       : 4px;
   border-radius: $radius-full;
-  background   : rgba(255, 255, 255, 0.06);
+  background   : var(--color-bg-elevated);
   overflow     : hidden;
 }
 
@@ -98,12 +100,40 @@
   height       : 100%;
   border-radius: $radius-full;
   transition   : width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  opacity      : 0.85;
+}
+
+// Badges de tendência — usando CSS vars para adaptar ao tema
+.trendGood {
+  display    : inline-flex;
+  align-items: center;
+  gap        : 3px;
+  font-size  : 0.7rem;
+  font-weight: 700;
+  color      : var(--color-income);
+}
+
+.trendBad {
+  display    : inline-flex;
+  align-items: center;
+  gap        : 3px;
+  font-size  : 0.7rem;
+  font-weight: 700;
+  color      : var(--color-expense);
+}
+
+.trendStable {
+  display    : inline-flex;
+  align-items: center;
+  gap        : 3px;
+  font-size  : 0.7rem;
+  font-weight: 500;
+  color      : var(--color-text-muted);
 }
 
 .empty {
   font-size : 0.82rem;
-  color     : $color-text-muted;
+  color     : var(--color-text-muted);
+  margin    : 0;
   text-align: center;
-  padding   : $space-8;
+  padding   : 24px 0;
 }

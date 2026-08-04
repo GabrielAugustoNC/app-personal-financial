@@ -94,7 +94,7 @@ export function FinancialHeatmap({ transactions }: FinancialHeatmapProps) {
               title={`${d.dateStr}: ${amount > 0 ? `R$ ${amount.toFixed(2)}` : 'Sem gastos'}`}
               style={{
                 background: level === 0
-                  ? 'rgba(255,255,255,0.04)'
+                  ? 'var(--color-bg-elevated)'
                   : `rgba(232, 77, 61, ${OPACITIES[level]})`,
               }}
             />
@@ -108,7 +108,7 @@ export function FinancialHeatmap({ transactions }: FinancialHeatmapProps) {
           <div
             key={i}
             className={styles.legendCell}
-            style={{ background: i === 0 ? 'rgba(255,255,255,0.04)' : `rgba(232,77,61,${op})` }}
+            style={{ background: i === 0 ? 'var(--color-bg-elevated)' : `rgba(232,77,61,${op})` }}
           />
         ))}
         <span className={styles.legendLabel}>Mais</span>

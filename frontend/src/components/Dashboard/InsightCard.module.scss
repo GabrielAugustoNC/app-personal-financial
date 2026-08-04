@@ -39,14 +39,16 @@
 }
 
 .aiBadge {
-  font-size    : 0.65rem;
-  font-weight  : 800;
-  letter-spacing: 0.06em;
-  color        : var(--color-accent);
-  background   : rgba(var(--color-accent-rgb, 99 102 241) / 0.12);
-  border       : 1px solid rgba(var(--color-accent-rgb, 99 102 241) / 0.25);
-  border-radius: $radius-full;
-  padding      : 2px 7px;
+  font-size    : 0.6rem;
+  font-weight  : 700;
+  padding      : 2px 6px;
+  border        : 1px solid var(--color-accent);
+  border-radius : $radius-full;
+  color         : var(--color-accent-light);
+  background    : var(--color-accent-dim);
+  opacity       : 0.4;
+  cursor        : default;
+  letter-spacing: 0.05em;
 }
 
 // ---- Grid 2×2 ----

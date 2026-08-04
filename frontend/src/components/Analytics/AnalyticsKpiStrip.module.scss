@@ -1,52 +1,61 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
 // ============================================================
-// AnalyticsKpiStrip — estilos da faixa de KPIs compactos.
+// AnalyticsKpiStrip — faixa de 6 KPIs compactos no topo do Analytics.
 // ============================================================
 
+// Faixa horizontal rolável de mini-KPIs
 .strip {
-  display              : grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap                  : var(--space-3);
+  display   : flex;
+  gap       : 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
 
-  @media (max-width: 1024px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  @media (max-width: 600px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  // Scrollbar fina
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
+  &::-webkit-scrollbar       { height: 3px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
 }
 
+// Mini-card individual
 .miniCard {
-  display        : flex;
-  flex-direction : column;
-  gap            : var(--space-1);
-  padding        : var(--space-3) var(--space-4);
-  background     : var(--color-surface);
-  border         : 1px solid var(--color-border);
-  border-radius  : var(--radius-md);
-  transition     : border-color var(--transition-fast);
+  flex          : 0 0 auto;
+  min-width     : 140px;
+  background    : var(--color-bg-card);
+  border        : 1px solid var(--color-border);
+  border-radius : $radius-lg;
+  padding       : 10px 14px;
+  display       : flex;
+  flex-direction: column;
+  gap           : 4px;
+  box-shadow    : var(--shadow-card);
+  transition    : all $transition-fast;
 
   &:hover {
-    border-color: var(--color-border-hover, var(--color-primary));
+    border-color: var(--color-border-medium);
+    transform   : translateY(-1px);
   }
 }
 
+// Rótulo do KPI
 .miniLabel {
-  font-size  : 0.7rem;
-  font-weight: 500;
-  color      : var(--color-text-muted);
+  font-size     : 0.65rem;
+  font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow   : hidden;
-  text-overflow: ellipsis;
+  letter-spacing: 0.08em;
+  color         : var(--color-text-muted);
+  white-space   : nowrap;
 }
 
+// Valor do KPI
 .miniValue {
-  font-size  : 1rem;
-  font-weight: 600;
-  color      : var(--color-text);
-  white-space: nowrap;
-  overflow   : hidden;
+  font-size    : 1.05rem;
+  font-weight  : 700;
+  color        : var(--color-text-primary);
+  white-space  : nowrap;
+  overflow     : hidden;
   text-overflow: ellipsis;
 }

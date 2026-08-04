@@ -1,79 +1,152 @@
-.container { @include flex-col; gap: $space-4; }
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
 
-.empty { font-size: 0.82rem; color: $color-text-muted; text-align: center; padding: $space-6 0; }
+// ============================================================
+// GoalProgress — grade de mini-cards com progresso circular.
+// Sincronizado com GoalProgress.tsx (versão redesign premium).
+// ============================================================
 
-.row {
-  @include flex-col;
-  gap          : $space-2;
-  padding      : $space-4 $space-5;
-  border-radius: $radius-xl;
-  border       : 1px solid $color-border-medium;
-  background   : rgba(255,255,255,0.04);
-  transition   : border-color $transition-fast;
-
-  &:hover { border-color: $color-border-strong; background: rgba(255,255,255,0.06); }
-  &.warning  { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.06); }
-  &.exceeded { border-color: $color-expense-border; background: $color-expense-bg; }
+// ---- Grade principal ----
+.grid {
+  display              : grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap                  : 12px;
 }
 
-.rowHeader  { @include flex-between; gap: $space-3; flex-wrap: wrap; }
-.rowLeft    { display: flex; align-items: center; gap: $space-2; }
-.targetIcon { flex-shrink: 0; }
+// ---- Card de meta ----
+.goalCard {
+  position      : relative;
+  background    : var(--color-bg-elevated);
+  border        : 1px solid var(--color-border);
+  border-radius : $radius-xl;
+  padding       : 16px 12px 12px;
+  display       : flex;
+  flex-direction: column;
+  align-items   : center;
+  gap           : 8px;
+  transition    : all $transition-base;
 
-.categoryName {
-  font-size  : 0.875rem;
-  font-weight: 600;
-  color      : $color-text-primary;
+  &:hover { border-color: var(--color-border-medium); box-shadow: var(--shadow-card); }
+
+  &.ok       { border-color: rgba(0, 194, 170, 0.2); }
+  &.warning  { border-color: rgba(245, 158, 11, 0.3); background: rgba(245,158,11,0.05); }
+  &.exceeded { border-color: var(--color-expense-border); background: var(--color-expense-bg); }
 }
 
-.badge {
-  font-size    : 0.62rem;
-  font-weight  : 700;
-  padding      : 2px $space-2;
-  border-radius: $radius-full;
-  background   : $color-expense-bg;
-  color        : $color-expense;
-  border       : 1px solid $color-expense-border;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+// ---- Botões de ação no card ----
+.cardActions {
+  position   : absolute;
+  top        : 8px;
+  right      : 8px;
+  display    : flex;
+  gap        : 2px;
+  opacity    : 0;
+  transition : opacity $transition-fast;
 
-  &.badgeWarning { background: rgba(245,158,11,0.1); color: #F59E0B; border-color: rgba(245,158,11,0.3); }
+  .goalCard:hover & { opacity: 1; }
 }
 
-.rowRight  { display: flex; align-items: center; gap: $space-2; }
-.spent     { font-size: 0.875rem; font-weight: 700; font-family: $font-mono; color: $color-text-primary; }
-.separator { color: $color-text-muted; font-size: 0.75rem; }
-.limit     { font-size: 0.8rem; font-family: $font-mono; color: $color-text-secondary; }
-
+.editBtn,
 .removeBtn {
-  @include flex-center;
-  width        : 22px;
-  height       : 22px;
-  border-radius: $radius-md;
-  color        : $color-text-muted;
-  margin-left  : $space-1;
-  transition   : all $transition-fast;
-  background   : transparent;
-  border       : none;
-  cursor       : pointer;
-  &:hover { background: $color-expense-bg; color: $color-expense; }
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  width          : 22px;
+  height         : 22px;
+  border-radius  : $radius-sm;
+  border         : none;
+  background     : transparent;
+  color          : var(--color-text-muted);
+  cursor         : pointer;
+  transition     : all $transition-fast;
+
+  &:hover { background: rgba(255,255,255,0.1); color: var(--color-text-primary); }
 }
 
-.barTrack { height: 8px; border-radius: $radius-full; background: rgba(255,255,255,0.06); overflow: hidden; }
-.barFill  { height: 100%; border-radius: $radius-full; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); opacity: 0.9; }
+.removeBtn:hover {
+  background: var(--color-expense-bg) !important;
+  color     : var(--color-expense) !important;
+}
 
-.rowFooter { @include flex-between; }
-.pct       { font-size: 0.72rem; font-family: $font-mono; font-weight: 700; }
-.remaining { font-size: 0.72rem; color: $color-text-muted; }
+// ---- Anel SVG ----
+.ring { flex-shrink: 0; }
 
-// Form
-.form {
-  @include flex-col;
-  gap          : $space-3;
-  padding      : $space-4 $space-5;
-  border-radius: $radius-xl;
-  border       : 2px dashed $color-border-medium;
-  background   : rgba(255,255,255,0.02);
+.ringFill {
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// ---- Textos do card ----
+.goalCategory {
+  font-size  : 0.75rem;
+  font-weight: 600;
+  color      : var(--color-text-primary);
+  text-align : center;
+  line-height: 1.3;
+}
+
+.goalValues {
+  font-size  : 0.68rem;
+  color      : var(--color-text-secondary);
+  text-align : center;
+  white-space: nowrap;
+}
+
+.goalValuesSep {
+  color: var(--color-text-muted);
+}
+
+.goalBadge {
+  display    : inline-flex;
+  align-items: center;
+  gap        : 3px;
+  font-size  : 0.62rem;
+  font-weight: 700;
+  padding    : 2px 7px;
+  border-radius: $radius-full;
+  background : var(--color-expense-bg);
+  color      : var(--color-expense);
+  border     : 1px solid var(--color-expense-border);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  &.goalBadgeWarning {
+    background  : rgba(245,158,11,0.1);
+    color       : #F59E0B;
+    border-color: rgba(245,158,11,0.3);
+  }
+}
+
+.goalRemaining {
+  font-size: 0.65rem;
+  color    : var(--color-text-muted);
+}
+
+// ---- Card de formulário ----
+.formCard {
+  background    : var(--color-bg-elevated);
+  border        : 2px dashed var(--color-border-medium);
+  border-radius : $radius-xl;
+  padding       : 16px;
+  display       : flex;
+  flex-direction: column;
+  gap           : 10px;
+}
+
+.formTitle {
+  font-size  : 0.78rem;
+  font-weight: 700;
+  color      : var(--color-text-primary);
+}
+
+.formCategoryLocked {
+  font-size  : 0.82rem;
+  font-weight: 600;
+  color      : var(--color-accent-light);
+  background : var(--color-accent-dim);
+  border     : 1px solid rgba(130,10,209,0.2);
+  border-radius: $radius-md;
+  padding    : 6px 10px;
+  text-align : center;
 }
 
 .formSelect {
@@ -82,56 +155,120 @@
   font-size : 0.82rem;
   appearance: none;
   cursor    : pointer;
-  option    { background: $color-bg-card; color: $color-text-primary; }
 }
 
-.formAmountRow { display: flex; align-items: center; gap: $space-2; }
-.formPrefix    { font-size: 0.75rem; color: $color-text-muted; flex-shrink: 0; }
-.formInput     { @include input-base; padding: $space-2 $space-3; font-size: 0.82rem; flex: 1; }
+.formAmountRow {
+  display    : flex;
+  align-items: center;
+  gap        : $space-2;
+}
+
+.formPrefix {
+  font-size  : 0.75rem;
+  color      : var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.formInput {
+  @include input-base;
+  padding  : $space-2 $space-3;
+  font-size: 0.82rem;
+  flex     : 1;
+}
 
 .formError {
-  font-size    : 0.75rem;
-  color        : $color-expense;
-  background   : $color-expense-bg;
-  border       : 1px solid $color-expense-border;
+  font-size    : 0.72rem;
+  color        : var(--color-expense);
+  background   : var(--color-expense-bg);
+  border       : 1px solid var(--color-expense-border);
   border-radius: $radius-md;
   padding      : $space-2 $space-3;
+  margin       : 0;
 }
 
-.formActions { display: flex; gap: $space-2; justify-content: flex-end; }
+.formActions {
+  display        : flex;
+  gap            : $space-2;
+  justify-content: flex-end;
+}
 
 .cancelBtn {
   @include btn-base;
   font-size    : 0.78rem;
-  color        : $color-text-muted;
+  color        : var(--color-text-muted);
   background   : rgba(255,255,255,0.04);
-  border       : 1px solid $color-border;
+  border       : 1px solid var(--color-border);
   border-radius: $radius-full;
-  &:hover { color: $color-text-secondary; }
+  &:hover { color: var(--color-text-secondary); }
 }
 
 .saveBtn {
   @include btn-base;
   font-size    : 0.78rem;
-  background   : $color-accent;
+  background   : var(--color-accent);
   color        : #fff;
   border-radius: $radius-full;
   &:hover:not(:disabled) { filter: brightness(1.1); }
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 
-.addBtn {
-  @include btn-base;
-  @include flex-center;
+// ---- Card "Adicionar nova meta" ----
+.addCard {
+  @include flex-col;
+  align-items    : center;
   justify-content: center;
-  width          : 100%;
-  font-size      : 0.82rem;
-  background     : rgba(255,255,255,0.03);
-  border         : 2px dashed $color-border-medium;
-  color          : $color-text-muted;
-  padding        : $space-3;
+  gap            : 8px;
+  background     : rgba(255,255,255,0.02);
+  border         : 2px dashed var(--color-border-medium);
   border-radius  : $radius-xl;
-  &:hover { border-color: var(--color-accent); color: $color-accent-light; background: $color-accent-dim; }
+  padding        : 20px 12px;
+  cursor         : pointer;
+  transition     : all $transition-base;
+  min-height     : 130px;
+
+  &:hover {
+    border-color: var(--color-accent);
+    background  : var(--color-accent-dim);
+  }
 }
 
-.skeleton { height: 88px; border-radius: $radius-xl; }
+.addIcon {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  width          : 36px;
+  height         : 36px;
+  border-radius  : 50%;
+  background     : rgba(255,255,255,0.06);
+  color          : var(--color-text-muted);
+  transition     : all $transition-fast;
+
+  .addCard:hover & {
+    background: var(--color-accent);
+    color     : #fff;
+  }
+}
+
+.addLabel {
+  font-size  : 0.75rem;
+  font-weight: 600;
+  color      : var(--color-text-muted);
+  transition : color $transition-fast;
+
+  .addCard:hover & { color: var(--color-accent-light); }
+}
+
+// ---- Skeleton e estado vazio ----
+.skeletonCard {
+  height       : 160px;
+  border-radius: $radius-xl;
+}
+
+.emptyHint {
+  grid-column: 1 / -1;
+  font-size  : 0.82rem;
+  color      : var(--color-text-muted);
+  text-align : center;
+  padding    : $space-6 0;
+  margin     : 0;
+}

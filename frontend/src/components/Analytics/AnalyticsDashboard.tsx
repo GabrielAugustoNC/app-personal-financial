@@ -386,10 +386,10 @@ export function AnalyticsDashboard() {
           {activeEvolution.length > 0 && <ResponsiveContainer width="100%" height={220}>
             <BarChart data={activeEvolution} barGap={4} barCategoryGap="28%">
               <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" vertical={false} />
-              <XAxis dataKey="month" tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`} tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
+              <XAxis dataKey="month" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
               <Tooltip content={customTooltip as React.FC} />
-              <Legend wrapperStyle={{ fontSize: 11, color: '#8888AA', paddingTop: 8 }} />
+              <Legend wrapperStyle={{ fontSize: 11, color: 'var(--color-text-muted)', paddingTop: 8 }} />
               <Bar dataKey="income"   name="Receitas" fill="#00D9A3" radius={[4, 4, 0, 0]} />
               <Bar dataKey="expenses" name="Despesas" fill="#FF5B7F" radius={[4, 4, 0, 0]} />
             </BarChart>
@@ -419,9 +419,9 @@ export function AnalyticsDashboard() {
                   </Pie>
                   <PieTooltip
                     formatter={(value: number, name: string) => [formatCurrency(value), name]}
-                    contentStyle={{ background: '#111120', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, fontSize: 12, color: '#EEEEFF' }}
-                    itemStyle={{ color: '#EEEEFF' }}
-                    labelStyle={{ color: '#EEEEFF' }}
+                    contentStyle={{ background: 'var(--color-bg-modal)', border: '1px solid var(--color-border-medium)', borderRadius: 10, fontSize: 12, color: 'var(--color-text-primary)' }}
+                    itemStyle={{ color: 'var(--color-text-secondary)' }}
+                    labelStyle={{ color: 'var(--color-text-primary)' }}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -457,8 +457,8 @@ export function AnalyticsDashboard() {
           {activeEvolution.length > 0 && <ResponsiveContainer width="100%" height={180}>
             <LineChart data={activeEvolution}>
               <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" vertical={false} />
-              <XAxis dataKey="month" tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`} tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
+              <XAxis dataKey="month" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
               <Tooltip content={customTooltip as React.FC} />
               <Line
                 type="monotone" dataKey="balance" name="Saldo"
@@ -484,7 +484,7 @@ export function AnalyticsDashboard() {
                 dataKey="rate"
                 cornerRadius={6}
                 background={{ fill: 'rgba(255,255,255,0.04)' }}
-                label={{ position: 'insideStart', fill: '#8888AA', fontSize: 10 }}
+                label={{ position: 'insideStart', fill: 'var(--color-text-muted)', fontSize: 10 }}
               >
                 {radialData.map((_, i) => (
                   <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
@@ -493,7 +493,7 @@ export function AnalyticsDashboard() {
               <PieTooltip content={radialTooltip as React.FC} />
               <Legend
                 iconSize={8}
-                wrapperStyle={{ fontSize: 11, color: '#8888AA' }}
+                wrapperStyle={{ fontSize: 11, color: 'var(--color-text-muted)' }}
               />
             </RadialBarChart>
           </ResponsiveContainer>
@@ -502,7 +502,14 @@ export function AnalyticsDashboard() {
 
         {/* Pontos de atenção e Comparativo — lado a lado */}
         <div className={styles.span1}>
-          <AttentionList points={data.attention_points} />
+          {data.attention_points.length > 0
+            ? <AttentionList points={data.attention_points} />
+            : <div className={`${styles.card}`} style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', textAlign: 'center' }}>
+                  Nenhum ponto de atenção no período.
+                </p>
+              </div>
+          }
         </div>
 
         <div className={styles.span2}>

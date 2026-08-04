@@ -313,14 +313,14 @@ export function RelatorioPage() {
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={report.monthly_breakdown ?? []} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
                 <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" />
-                <XAxis dataKey="month" tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tickFormatter={(v: number) => formatCurrency(v)} tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
+                <XAxis dataKey="month" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis tickFormatter={(v: number) => formatCurrency(v)} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
                 <Tooltip
-                  contentStyle={{ background: '#111120', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, fontSize: 12, color: '#EEEEFF' }}
-                  itemStyle={{ color: '#EEEEFF' }}
+                  contentStyle={{ background: 'var(--color-bg-modal)', border: '1px solid var(--color-border-medium)', borderRadius: 10, fontSize: 12, color: 'var(--color-text-primary)' }}
+                  itemStyle={{ color: 'var(--color-text-secondary)' }}
                   formatter={(v: number) => formatCurrency(v)}
                 />
-                <Legend wrapperStyle={{ fontSize: 12, color: '#8888AA' }} />
+                <Legend wrapperStyle={{ fontSize: 12, color: 'var(--color-text-muted)' }} />
                 <Bar dataKey="income"   name="Receitas" fill="#00D9A3" radius={[4,4,0,0]} />
                 <Bar dataKey="expenses" name="Despesas" fill="#FF5B7F" radius={[4,4,0,0]} />
               </BarChart>
@@ -340,14 +340,14 @@ export function RelatorioPage() {
                 <XAxis
                   type="number"
                   tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`}
-                  tick={{ fill: '#8888AA', fontSize: 10 }}
+                  tick={{ fill: 'var(--color-text-muted)', fontSize: 10 }}
                   axisLine={false}
                   tickLine={false}
                 />
                 <YAxis
                   type="category"
                   dataKey="month"
-                  tick={{ fill: '#8888AA', fontSize: 11 }}
+                  tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
                   axisLine={false}
                   tickLine={false}
                   width={32}
