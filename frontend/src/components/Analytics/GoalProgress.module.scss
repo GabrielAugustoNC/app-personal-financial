@@ -7,11 +7,12 @@
   gap          : $space-2;
   padding      : $space-4 $space-5;
   border-radius: $radius-xl;
-  border       : 1px solid $color-border;
-  background   : rgba(255,255,255,0.01);
+  border       : 1px solid $color-border-medium;
+  background   : rgba(255,255,255,0.04);
   transition   : border-color $transition-fast;
 
-  &.warning  { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.04); }
+  &:hover { border-color: $color-border-strong; background: rgba(255,255,255,0.06); }
+  &.warning  { border-color: rgba(245,158,11,0.3); background: rgba(245,158,11,0.06); }
   &.exceeded { border-color: $color-expense-border; background: $color-expense-bg; }
 }
 
