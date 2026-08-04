@@ -1,0 +1,52 @@
+// ============================================================
+// AnalyticsKpiStrip — estilos da faixa de KPIs compactos.
+// ============================================================
+
+.strip {
+  display              : grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap                  : var(--space-3);
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.miniCard {
+  display        : flex;
+  flex-direction : column;
+  gap            : var(--space-1);
+  padding        : var(--space-3) var(--space-4);
+  background     : var(--color-surface);
+  border         : 1px solid var(--color-border);
+  border-radius  : var(--radius-md);
+  transition     : border-color var(--transition-fast);
+
+  &:hover {
+    border-color: var(--color-border-hover, var(--color-primary));
+  }
+}
+
+.miniLabel {
+  font-size  : 0.7rem;
+  font-weight: 500;
+  color      : var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow   : hidden;
+  text-overflow: ellipsis;
+}
+
+.miniValue {
+  font-size  : 1rem;
+  font-weight: 600;
+  color      : var(--color-text);
+  white-space: nowrap;
+  overflow   : hidden;
+  text-overflow: ellipsis;
+}

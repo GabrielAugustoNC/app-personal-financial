@@ -7,8 +7,9 @@ import { commitmentService } from '@/services/commitmentService';
 import { formatCurrency }    from '@/utils/format';
 import {
   Plus, CheckCircle2, RotateCcw, Pencil, Trash2,
-  X, Check, AlertCircle,
+  X, Check, AlertCircle, AlertTriangle, Clock,
 } from 'lucide-react';
+import styles from './CompromissosPage.module.scss';
 
 // ---- Helpers ----
 const pct = (c: Commitment) =>
@@ -31,6 +32,20 @@ const progressColor = (p: number) => {
   if (p >= 30)  return '#F59E0B';
   return 'var(--color-expense)';
 };
+
+// ---- Utilitários de vencimento ----
+function calcNextDue(c: Commitment): Date {
+  const start     = new Date(c.start_date);
+  const daysAdded = c.paid_installments * 30;
+  return new Date(start.getTime() + daysAdded * 86400000);
+}
+
+function daysUntilDue(c: Commitment): number {
+  const due   = calcNextDue(c);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.ceil((due.getTime() - today.getTime()) / 86400000);
+}
 
 // ---- Modal de cadastro/edição ----
 const EMPTY: CreateCommitmentInput = {
@@ -263,54 +278,41 @@ function CommitmentCard({
   const isComplete = item.status === 'completed';
   const color      = progressColor(progress);
   const rem        = item.total_installments - item.paid_installments;
+  const days       = daysUntilDue(item);
 
   return (
-    <div style={{
-      background: 'var(--color-bg-card)',
-      border: `1px solid ${isComplete ? 'var(--color-income-border)' : 'var(--color-border)'}`,
-      borderRadius: 20,
-      padding: 20,
-      display: 'flex', flexDirection: 'column', gap: 14,
-      transition: 'all 0.2s ease',
-      opacity: isComplete ? 0.85 : 1,
-    }}>
+    <div className={`${styles.card} ${isComplete ? styles.cardComplete : ''}`}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
+      <div className={styles.cardHeader}>
+        <div className={styles.cardName}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700,
               color: 'var(--color-text-primary)', overflow: 'hidden',
               textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</h3>
-            <span style={{ fontSize: '0.65rem', fontWeight: 700, padding: '2px 8px',
-              borderRadius: 50, background: isComplete ? 'var(--color-income-bg)' : 'var(--color-accent-dim)',
+            <span className={styles.cardBadge} style={{
+              background: isComplete ? 'var(--color-income-bg)' : 'var(--color-accent-dim)',
               border: `1px solid ${isComplete ? 'var(--color-income-border)' : 'rgba(130,10,209,0.2)'}`,
-              color: statusColor[item.status] }}>
+              color: statusColor[item.status],
+            }}>
               {isComplete ? '✓ Quitado' : item.category}
             </span>
           </div>
           {item.description && (
-            <p style={{ margin: '3px 0 0', fontSize: '0.72rem',
-              color: 'var(--color-text-muted)', overflow: 'hidden',
-              textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.description}</p>
+            <p className={styles.cardDesc}>{item.description}</p>
           )}
         </div>
+
         {/* Ações */}
-        <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
-          <button onClick={onEdit} title="Editar" style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: 30, height: 30, borderRadius: 8, border: 'none',
-            background: 'transparent', color: 'var(--color-text-muted)',
-            cursor: 'pointer', transition: 'all 0.15s' }}
+        <div className={styles.cardActions}>
+          <button onClick={onEdit} title="Editar"
+            className={styles.actionBtn}
             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'rgba(255,255,255,0.07)'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'transparent'; }}>
             <Pencil size={13} />
           </button>
-          <button onClick={onDelete} title="Excluir" style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: 30, height: 30, borderRadius: 8, border: 'none',
-            background: 'transparent', color: 'var(--color-text-muted)',
-            cursor: 'pointer', transition: 'all 0.15s' }}
+          <button onClick={onDelete} title="Excluir"
+            className={styles.actionBtn}
             onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.background = 'var(--color-expense-bg)'; el.style.color = 'var(--color-expense)'; }}
             onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.background = 'transparent'; el.style.color = 'var(--color-text-muted)'; }}>
             <Trash2 size={13} />
@@ -319,64 +321,71 @@ function CommitmentCard({
       </div>
 
       {/* Valores */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+      <div className={styles.cardMetrics}>
         {[
-          { label: 'Parcela',   value: formatCurrency(item.installment_amount), color: 'var(--color-text-primary)' },
-          { label: 'Restante',  value: formatCurrency(remaining(item)),          color: rem > 0 ? 'var(--color-expense)' : 'var(--color-income)' },
-          { label: 'Total',     value: formatCurrency(item.total_amount),        color: 'var(--color-text-secondary)' },
+          { label: 'Parcela',  value: formatCurrency(item.installment_amount), color: 'var(--color-text-primary)' },
+          { label: 'Restante', value: formatCurrency(remaining(item)),          color: rem > 0 ? 'var(--color-expense)' : 'var(--color-income)' },
+          { label: 'Total',    value: formatCurrency(item.total_amount),        color: 'var(--color-text-secondary)' },
         ].map(kpi => (
-          <div key={kpi.label} style={{ background: 'rgba(255,255,255,0.03)',
-            border: '1px solid var(--color-border)', borderRadius: 10, padding: '8px 10px' }}>
-            <p style={{ margin: 0, fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase',
-              letterSpacing: '0.07em', color: 'var(--color-text-muted)' }}>{kpi.label}</p>
-            <p style={{ margin: '3px 0 0', fontSize: '0.85rem', fontWeight: 700,
-              color: kpi.color, fontFamily: 'var(--font-mono, monospace)' }}>{kpi.value}</p>
+          <div key={kpi.label} className={styles.metricBox}>
+            <p className={styles.metricLabel}>{kpi.label}</p>
+            <p className={styles.metricValue} style={{ color: kpi.color }}>{kpi.value}</p>
           </div>
         ))}
       </div>
 
       {/* Barra de progresso */}
-      <div>
-        <div style={{ display: 'flex', justifyContent: 'space-between',
-          fontSize: '0.72rem', color: 'var(--color-text-muted)', marginBottom: 6 }}>
+      <div className={styles.cardProgress}>
+        <div className={styles.progressHeader}>
           <span style={{ fontWeight: 600, color }}>
             {item.paid_installments} de {item.total_installments} parcelas pagas
           </span>
           <span style={{ fontWeight: 700, color }}>{progress}%</span>
         </div>
-        <div style={{ height: 10, borderRadius: 50, background: 'rgba(255,255,255,0.06)',
-          overflow: 'hidden' }}>
-          <div style={{ height: '100%', width: `${progress}%`, borderRadius: 50,
-            background: color, transition: 'width 0.4s cubic-bezier(0.4,0,0.2,1)',
-            boxShadow: progress > 0 ? `0 0 8px ${color}60` : 'none' }} />
+        <div className={styles.progressTrack}>
+          <div className={styles.progressFill} style={{
+            width: `${progress}%`,
+            background: color,
+            boxShadow: progress > 0 ? `0 0 8px ${color}60` : 'none',
+          }} />
         </div>
         {!isComplete && (
-          <p style={{ margin: '5px 0 0', fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
+          <p className={styles.progressSub}>
             {rem} parcela{rem !== 1 ? 's' : ''} restante{rem !== 1 ? 's' : ''}
             {' · '}restam {formatCurrency(remaining(item))}
           </p>
         )}
       </div>
 
-      {/* Botões de ação */}
+      {/* Próximo vencimento */}
       {!isComplete && (
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={onPay} style={{
-            flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
-            gap: 6, padding: '10px', background: 'var(--color-accent)',
-            border: 'none', borderRadius: 12, color: '#fff', fontWeight: 700,
-            fontSize: '0.85rem', cursor: 'pointer', boxShadow: 'var(--shadow-accent)',
-            transition: 'all 0.15s' }}
+        <div className={`${styles.nextDue} ${days <= 7 ? styles.urgent : ''}`}>
+          {days <= 7
+            ? <AlertTriangle size={13} />
+            : <Clock size={13} />
+          }
+          <span>
+            {days === 0
+              ? 'Vence hoje'
+              : days < 0
+                ? `Vencido há ${Math.abs(days)} dia${Math.abs(days) !== 1 ? 's' : ''}`
+                : `Vence em ${days} dia${days !== 1 ? 's' : ''}`
+            }
+          </span>
+        </div>
+      )}
+
+      {/* Footer — botões de ação */}
+      {!isComplete && (
+        <div className={styles.cardFooter}>
+          <button onClick={onPay} className={styles.payBtn}
             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.filter = 'brightness(1.1)'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.filter = 'none'; }}>
             <CheckCircle2 size={16} /> Pagar parcela
           </button>
           {item.paid_installments > 0 && (
-            <button onClick={onUndo} title="Desfazer último pagamento" style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: 42, height: 42, background: 'var(--color-bg-elevated)',
-              border: '1px solid var(--color-border-medium)', borderRadius: 12,
-              color: 'var(--color-text-muted)', cursor: 'pointer', transition: 'all 0.15s' }}
+            <button onClick={onUndo} title="Desfazer último pagamento"
+              className={styles.undoBtn}
               onMouseEnter={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = '#F59E0B'; el.style.color = '#F59E0B'; }}
               onMouseLeave={e => { const el = e.currentTarget as HTMLElement; el.style.borderColor = 'var(--color-border-medium)'; el.style.color = 'var(--color-text-muted)'; }}>
               <RotateCcw size={15} />
@@ -386,13 +395,9 @@ function CommitmentCard({
       )}
 
       {isComplete && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center',
-          gap: 8, padding: '10px', background: 'var(--color-income-bg)',
-          border: '1px solid var(--color-income-border)', borderRadius: 12 }}>
+        <div className={styles.completeBanner}>
           <CheckCircle2 size={16} style={{ color: 'var(--color-income)' }} />
-          <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--color-income)' }}>
-            Dívida quitada!
-          </span>
+          <span>Dívida quitada!</span>
         </div>
       )}
     </div>
@@ -449,93 +454,86 @@ export function CompromissosPage() {
   const activeCount   = items.filter(i => i.status === 'active').length;
   const doneCount     = items.filter(i => i.status === 'completed').length;
 
-  const tabBtn = (key: typeof filter, label: string) => (
-    <button key={key} onClick={() => setFilter(key)} style={{
-      flex: 1, padding: '7px', borderRadius: 50, fontSize: '0.78rem', fontWeight: 600,
-      cursor: 'pointer', border: '1px solid transparent', textAlign: 'center' as const,
-      background: filter === key ? 'var(--color-accent)' : 'transparent',
-      color    : filter === key ? '#fff' : 'var(--color-text-muted)',
-      boxShadow: filter === key ? 'var(--shadow-accent)' : 'none',
-      transition: 'all 0.15s',
-    }}>{label}</button>
-  );
+  // Alerta contextual — compromissos ativos com vencimento em ≤ 7 dias
+  const urgentCount = items.filter(i => i.status === 'active' && daysUntilDue(i) <= 7).length;
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', flex: 1,
-      gap: 24, padding: 32, width: '100%', color: 'var(--color-text-primary)' }}>
+    <div className={styles.page}>
 
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start',
-        justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
+      <header className={styles.header}>
         <div>
-          <h1 style={{ fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.03em',
-            color: 'var(--color-text-primary)', margin: 0 }}>Compromissos</h1>
-          <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: 4 }}>
-            Dívidas, financiamentos e parcelamentos de longo prazo
-          </p>
+          <h1 className={styles.title}>Compromissos</h1>
+          <p className={styles.subtitle}>Dívidas, financiamentos e parcelamentos de longo prazo</p>
+          {urgentCount > 0 && (
+            <div className={styles.alertBanner}>
+              <AlertTriangle size={15} />
+              {urgentCount} compromisso{urgentCount > 1 ? 's' : ''} vencendo nos próximos 7 dias
+            </div>
+          )}
         </div>
-        <button onClick={() => { setEditing(null); setModal('create'); }} style={{
-          display: 'flex', alignItems: 'center', gap: 6, padding: '10px 20px',
-          background: 'var(--color-accent)', border: 'none', borderRadius: 50,
-          color: '#fff', fontWeight: 700, fontSize: '0.85rem', cursor: 'pointer',
-          boxShadow: 'var(--shadow-accent)' }}>
+        <button className={styles.newBtn} onClick={() => { setEditing(null); setModal('create'); }}>
           <Plus size={16} /> Novo compromisso
         </button>
-      </div>
+      </header>
 
       {/* KPI cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 14 }}>
+      <div className={styles.kpiGrid}>
         {[
-          { label: 'Dívida total',      value: formatCurrency(totalDebt),     color: 'var(--color-expense)',       bg: 'var(--color-expense-bg)',  border: 'var(--color-expense-border)' },
-          { label: 'Custo mensal',       value: formatCurrency(monthlyBurden), color: '#F59E0B',                   bg: 'rgba(245,158,11,0.08)',    border: 'rgba(245,158,11,0.2)' },
-          { label: 'Em andamento',       value: String(activeCount),           color: 'var(--color-accent-light)',  bg: 'var(--color-accent-dim)',  border: 'rgba(130,10,209,0.2)' },
-          { label: 'Quitados',           value: String(doneCount),             color: 'var(--color-income)',        bg: 'var(--color-income-bg)',   border: 'var(--color-income-border)' },
+          { label: 'Dívida total',  value: formatCurrency(totalDebt),     color: 'var(--color-expense)',      bg: 'var(--color-expense-bg)',  border: 'var(--color-expense-border)' },
+          { label: 'Custo mensal',  value: formatCurrency(monthlyBurden), color: '#F59E0B',                   bg: 'rgba(245,158,11,0.08)',    border: 'rgba(245,158,11,0.2)' },
+          { label: 'Em andamento',  value: String(activeCount),           color: 'var(--color-accent-light)', bg: 'var(--color-accent-dim)',  border: 'rgba(130,10,209,0.2)' },
+          { label: 'Quitados',      value: String(doneCount),             color: 'var(--color-income)',       bg: 'var(--color-income-bg)',   border: 'var(--color-income-border)' },
         ].map(kpi => (
-          <div key={kpi.label} style={{ background: kpi.bg, border: `1px solid ${kpi.border}`,
-            borderRadius: 16, padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <p style={{ margin: 0, fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase',
-              letterSpacing: '0.08em', color: 'var(--color-text-muted)' }}>{kpi.label}</p>
-            <p style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800, color: kpi.color,
-              fontFamily: 'var(--font-mono, monospace)', letterSpacing: '-0.02em' }}>{kpi.value}</p>
+          <div key={kpi.label} className={styles.kpiCard} style={{ background: kpi.bg, border: `1px solid ${kpi.border}` }}>
+            <p className={styles.kpiLabel}>{kpi.label}</p>
+            <p className={styles.kpiValue} style={{ color: kpi.color }}>{kpi.value}</p>
           </div>
         ))}
       </div>
 
       {/* Filtros */}
-      <div style={{ display: 'flex', gap: 3, background: 'var(--color-bg-elevated)',
-        border: '1px solid var(--color-border)', borderRadius: 50, padding: 3, maxWidth: 340 }}>
-        {tabBtn('all',       `Todos (${items.length})`)}
-        {tabBtn('active',    `Em aberto (${activeCount})`)}
-        {tabBtn('completed', `Quitados (${doneCount})`)}
+      <div className={styles.tabs}>
+        {(['all', 'active', 'completed'] as const).map((key) => {
+          const label =
+            key === 'all'       ? `Todos (${items.length})` :
+            key === 'active'    ? `Em aberto (${activeCount})` :
+                                  `Quitados (${doneCount})`;
+          return (
+            <button
+              key={key}
+              onClick={() => setFilter(key)}
+              className={`${styles.tabBtn} ${filter === key ? styles.tabActive : ''}`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Lista */}
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))', gap: 16 }}>
+        <div className={styles.skeletonGrid}>
           {Array.from({ length: 3 }).map((_, i) => (
-            <div key={i} className="skeleton" style={{ height: 260, borderRadius: 20,
+            <div key={i} className="skeleton" style={{ height: 280, borderRadius: 20,
               animationDelay: `${i * 0.1}s` }} />
           ))}
         </div>
       ) : displayed.length === 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center',
-          justifyContent: 'center', gap: 12, padding: '64px 0', color: 'var(--color-text-muted)' }}>
+        <div className={styles.emptyState}>
           <AlertCircle size={36} style={{ opacity: 0.4 }} />
-          <p style={{ margin: 0, fontSize: '0.9rem' }}>
+          <p className={styles.emptyText}>
             {filter === 'all' ? 'Nenhum compromisso cadastrado.' : 'Nenhum compromisso nesta categoria.'}
           </p>
           {filter === 'all' && (
-            <button onClick={() => { setEditing(null); setModal('create'); }}
-              style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 18px',
-                background: 'var(--color-accent-dim)', border: '1px solid rgba(130,10,209,0.3)',
-                borderRadius: 50, color: 'var(--color-accent-light)', fontSize: '0.82rem',
-                fontWeight: 600, cursor: 'pointer' }}>
+            <button className={styles.emptyBtn}
+              onClick={() => { setEditing(null); setModal('create'); }}>
               <Plus size={14} /> Criar primeiro compromisso
             </button>
           )}
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))', gap: 16 }}>
+        <div className={styles.cardGrid}>
           {displayed.map(item => (
             <CommitmentCard
               key={item.id}

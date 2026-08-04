@@ -12,6 +12,10 @@ import { GoalProgressPanel } from './GoalProgress';
 import { PeriodSelector }       from '@/components/PeriodSelector/PeriodSelector';
 import { generatePDFReport }    from '@/utils/reportGenerator';
 import { PERIOD_OPTIONS } from '@/types/wallet';
+import { AnalyticsKpiStrip } from './AnalyticsKpiStrip';
+import { TopItemsList }      from './TopItemsList';
+import type { TopItem }      from './TopItemsList';
+import { WaterfallChart }    from '@/components/Dashboard/WaterfallChart';
 import {
   BarChart, Bar, Cell,
   PieChart, Pie, Tooltip as PieTooltip,
@@ -233,6 +237,38 @@ export function AnalyticsDashboard() {
     m => m.income > 0 || m.expenses > 0
   );
 
+  // Top 5 despesas e receitas derivadas do month_comparison
+  const topExpenses: TopItem[] = data.month_comparison
+    .filter(c => c.type === 'expense' && c.current_month > 0)
+    .sort((a, b) => b.current_month - a.current_month)
+    .slice(0, 5)
+    .map(c => ({
+      title   : c.title,
+      category: c.category,
+      amount  : c.current_month,
+      change  : c.diff_pct,
+      trend   : c.trend,
+      type    : 'expense' as const,
+    }));
+
+  const topIncomes: TopItem[] = data.month_comparison
+    .filter(c => c.type === 'income' && c.current_month > 0)
+    .sort((a, b) => b.current_month - a.current_month)
+    .slice(0, 5)
+    .map(c => ({
+      title   : c.title,
+      category: c.category,
+      amount  : c.current_month,
+      change  : c.diff_pct,
+      trend   : c.trend,
+      type    : 'income' as const,
+    }));
+
+  // Totais do mês atual para WaterfallChart
+  const currentMonthIncome   = activeEvolution.length > 0 ? activeEvolution[activeEvolution.length - 1].income   : 0;
+  const currentMonthExpenses = activeEvolution.length > 0 ? activeEvolution[activeEvolution.length - 1].expenses : 0;
+  const currentMonthBalance  = currentMonthIncome - currentMonthExpenses;
+
   // Rótulo legível do período atual para exibir no subtítulo
   const periodLabel = PERIOD_OPTIONS.find(o => o.value === period)?.label ?? period;
 
@@ -297,6 +333,8 @@ export function AnalyticsDashboard() {
 
   return (
     <div className={styles.dashboard}>
+      {/* KPI Strip — faixa de indicadores rápidos */}
+      <AnalyticsKpiStrip overview={data} isLoading={false} />
       <header className={styles.header}>
         <div>
           <h1 className={styles.pageTitle}>Analytics</h1>
@@ -469,6 +507,34 @@ export function AnalyticsDashboard() {
 
         <div className={styles.span2}>
           <ComparisonTable items={data.month_comparison} />
+        </div>
+
+        {/* WaterfallChart — composição do saldo do mês atual */}
+        <div className={`${styles.card} ${styles.span1}`}>
+          <span className={styles.sectionLabel}>Fluxo do mês atual</span>
+          <WaterfallChart
+            income={currentMonthIncome}
+            expenses={currentMonthExpenses}
+            balance={currentMonthBalance}
+          />
+        </div>
+
+        {/* Top 5 Despesas */}
+        <div className={styles.span1}>
+          <TopItemsList
+            items={topExpenses}
+            title="Top 5 Despesas"
+            isLoading={false}
+          />
+        </div>
+
+        {/* Top 5 Receitas */}
+        <div className={styles.span1}>
+          <TopItemsList
+            items={topIncomes}
+            title="Top 5 Receitas"
+            isLoading={false}
+          />
         </div>
 
       </div>

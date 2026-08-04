@@ -1,0 +1,175 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ---- Container ----
+
+.container {
+  display       : flex;
+  flex-direction: column;
+  gap           : 0;
+}
+
+// ---- Estado vazio ----
+
+.empty {
+  display        : flex;
+  justify-content: center;
+  padding        : 32px 0;
+}
+
+.emptyText {
+  font-size: 0.85rem;
+  color    : var(--color-text-muted);
+  margin   : 0;
+}
+
+// ---- Grupo temporal ----
+
+.group {
+  &:not(:last-child) {
+    margin-bottom: 8px;
+  }
+}
+
+.groupHeader {
+  display        : flex;
+  align-items    : center;
+  justify-content: space-between;
+  padding        : 6px 0 4px;
+  border-bottom  : 1px solid var(--color-border);
+  margin-bottom  : 2px;
+}
+
+.groupLabel {
+  font-size     : 0.7rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : var(--color-text-muted);
+}
+
+.groupTotals {
+  display    : flex;
+  align-items: center;
+  gap        : 8px;
+}
+
+.groupIncome,
+.groupExpense {
+  font-size  : 0.72rem;
+  font-weight: 700;
+  font-family: $font-mono;
+}
+
+.groupIncome  { color: var(--color-income); }
+.groupExpense { color: var(--color-expense); }
+
+// ---- Itens ----
+
+.groupItems {
+  display       : flex;
+  flex-direction: column;
+}
+
+.item {
+  display    : flex;
+  align-items: center;
+  gap        : 10px;
+  padding    : 8px 4px;
+  border-radius: $radius-md;
+  cursor     : pointer;
+  transition : background $transition-base;
+
+  &:hover {
+    background: var(--color-bg-elevated);
+  }
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--color-border);
+  }
+}
+
+// ---- Ícone da categoria ----
+
+.categoryIcon {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  width          : 28px;
+  height         : 28px;
+  border-radius  : $radius-md;
+  background     : var(--color-bg-elevated);
+  color          : var(--color-text-muted);
+  flex-shrink    : 0;
+}
+
+// ---- Metadados ----
+
+.itemMeta {
+  display       : flex;
+  flex-direction: column;
+  gap           : 1px;
+  flex          : 1;
+  min-width     : 0;
+}
+
+.itemTitle {
+  font-size  : 0.85rem;
+  font-weight: 600;
+  color      : var(--color-text-primary);
+  white-space: nowrap;
+  overflow   : hidden;
+  text-overflow: ellipsis;
+}
+
+.itemSub {
+  font-size: 0.72rem;
+  color    : var(--color-text-muted);
+}
+
+// ---- Lado direito ----
+
+.itemRight {
+  display       : flex;
+  flex-direction: column;
+  align-items   : flex-end;
+  gap           : 1px;
+  flex-shrink   : 0;
+}
+
+.itemAmount {
+  font-size  : 0.88rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.itemDate {
+  font-size: 0.7rem;
+  color    : var(--color-text-muted);
+}
+
+// ---- Ver todas ----
+
+.viewAll {
+  display    : flex;
+  align-items: center;
+  justify-content: center;
+  gap        : 4px;
+  width      : 100%;
+  margin-top : 12px;
+  padding    : 8px;
+  font-size  : 0.78rem;
+  font-weight: 600;
+  color      : var(--color-text-muted);
+  background : none;
+  border     : 1px solid var(--color-border);
+  border-radius: $radius-md;
+  cursor     : pointer;
+  transition : all $transition-base;
+
+  &:hover {
+    color       : var(--color-text-primary);
+    border-color: var(--color-border-medium);
+    background  : var(--color-bg-elevated);
+  }
+}

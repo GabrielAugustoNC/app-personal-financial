@@ -18,9 +18,7 @@ import { PERIOD_DAYS }            from '@/types/wallet';
 import { useTransactions, PAGE_SIZE } from '@/hooks/useTransactions';
 import { useCategories }          from '@/hooks/useCategories';
 import { useAnalytics }           from '@/hooks/useAnalytics';
-import { categoryService }        from '@/services/categoryService';
-import { transactionService }     from '@/services/transactionService';
-import { TransactionList }        from '@/components/TransactionList/TransactionList';
+import { TransactionGroup }       from '@/components/Dashboard/TransactionGroup';
 import { TransactionForm }        from '@/components/TransactionForm/TransactionForm';
 import { CardDetailModal }        from '@/components/CardDetailModal/CardDetailModal';
 import { Paginator }              from '@/components/Paginator/Paginator';
@@ -76,7 +74,7 @@ export function TransacoesPage() {
   // ---- Transações ----
   const {
     allTransactions, status,
-    createTransaction, updateTransaction, deleteTransaction,
+    createTransaction, updateTransaction,
     setFilter, refetch,
   } = useTransactions();
 
@@ -88,9 +86,9 @@ export function TransacoesPage() {
   const [period, setPeriod]                   = useState<Period>('1m');
   const [currentPage, setCurrentPage]         = useState(1);
   const [cardDetailTarget, setCardDetailTarget] = useState<Transaction | null>(null);
+  const [activeChipCategory, setActiveChipCategory] = useState<string>('');
 
   const { categories, expenseCategories, incomeCategories } = useCategories();
-  const allCategoryNames = categories.map(c => c.name);
   const categoryOptions =
     draft.type === 'income'  ? incomeCategories  :
     draft.type === 'expense' ? expenseCategories :
@@ -107,9 +105,18 @@ export function TransacoesPage() {
   const totalItems  = periodFiltered.length;
   const totalPages  = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const paginatedItems = useMemo(() => {
+    let filtered = periodFiltered;
+    if (activeChipCategory) {
+      filtered = filtered.filter(t => t.category === activeChipCategory);
+    }
     const start = (currentPage - 1) * PAGE_SIZE;
-    return periodFiltered.slice(start, start + PAGE_SIZE);
-  }, [periodFiltered, currentPage]);
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [periodFiltered, currentPage, activeChipCategory]);
+
+  // Mini-indicadores do período
+  const periodIncome   = periodFiltered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const periodExpenses = periodFiltered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  const periodBalance  = periodIncome - periodExpenses;
 
   function handleQuickFilter(filter: TransactionFilter): void {
     setQuickFilter(filter); setDraft(EMPTY_DRAFT);
@@ -147,12 +154,6 @@ export function TransacoesPage() {
       await createTransaction(input as CreateTransactionInput);
   }
 
-  async function handleCategoryChange(transaction: Transaction, newCategory: string): Promise<void> {
-    await transactionService.update(transaction.id, { category: newCategory });
-    await categoryService.bulkUpdate({ reference_title: transaction.title, new_category: newCategory });
-    await refetch();
-  }
-
   // ---- Comparativo ----
   const { overview } = useAnalytics();
   const comparison: TransactionComparison[] = overview.data?.month_comparison ?? [];
@@ -169,6 +170,34 @@ export function TransacoesPage() {
           <p className={styles.subtitle}>
             {isLoading ? 'Carregando...' : `${totalItems} transações no período`}
           </p>
+          {/* Mini-indicadores do período */}
+          <div className={styles.miniIndicators}>
+            <span className={styles.miniInd}>
+              <span className={styles.miniIndLabel}>Receitas</span>
+              <span className={`${styles.miniIndValue} mono`} style={{ color: 'var(--color-income)' }}>
+                +{formatCurrency(periodIncome)}
+              </span>
+            </span>
+            <span className={styles.miniIndSep} />
+            <span className={styles.miniInd}>
+              <span className={styles.miniIndLabel}>Despesas</span>
+              <span className={`${styles.miniIndValue} mono`} style={{ color: 'var(--color-expense)' }}>
+                -{formatCurrency(periodExpenses)}
+              </span>
+            </span>
+            <span className={styles.miniIndSep} />
+            <span className={styles.miniInd}>
+              <span className={styles.miniIndLabel}>Saldo</span>
+              <span className={`${styles.miniIndValue} mono`} style={{ color: periodBalance >= 0 ? 'var(--color-income)' : 'var(--color-expense)' }}>
+                {formatCurrency(periodBalance)}
+              </span>
+            </span>
+            <span className={styles.miniIndSep} />
+            <span className={styles.miniInd}>
+              <span className={styles.miniIndLabel}>Total</span>
+              <span className={`${styles.miniIndValue} mono`}>{totalItems} itens</span>
+            </span>
+          </div>
         </div>
         <div className={styles.actions}>
           {/* Quick filters */}
@@ -255,6 +284,35 @@ export function TransacoesPage() {
         </div>
       )}
 
+      {/* Chips de filtro rápido por categoria */}
+      <div className={styles.chipRow}>
+        <button
+          className={`chip ${!activeChipCategory ? 'active' : ''}`}
+          onClick={() => { setActiveChipCategory(''); setCurrentPage(1); }}
+        >
+          Todas
+        </button>
+        {categories.map(c => (
+          <button
+            key={c.name}
+            className={`chip ${activeChipCategory === c.name ? 'active' : ''}`}
+            onClick={() => { setActiveChipCategory(c.name); setCurrentPage(1); }}
+          >
+            {c.name}
+          </button>
+        ))}
+      </div>
+
+      {activeChipCategory && paginatedItems.length === 0 && (
+        <div style={{ textAlign: 'center', padding: '24px', color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
+          Nenhuma transação em "{activeChipCategory}" no período.{' '}
+          <button style={{ color: 'var(--color-accent-light)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}
+            onClick={() => setActiveChipCategory('')}>
+            Limpar filtro
+          </button>
+        </div>
+      )}
+
       {/* ---- Lista de transações ---- */}
       <div className={styles.card}>
         <div className={styles.cardHeader}>
@@ -267,14 +325,11 @@ export function TransacoesPage() {
           </div>
         </div>
 
-        <TransactionList
+        <TransactionGroup
           transactions={paginatedItems}
-          isLoading={isLoading}
-          categories={allCategoryNames}
+          maxItems={PAGE_SIZE}
           onEdit={openEdit}
-          onDelete={deleteTransaction}
-          onCategoryChange={handleCategoryChange}
-          onOpenCardDetails={t => setCardDetailTarget(t)}
+          onViewAll={undefined}
         />
 
         <Paginator

@@ -1,0 +1,73 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.wrapper {
+  background    : var(--color-bg-card);
+  border        : 1px solid var(--color-border);
+  border-radius : $radius-xl;
+  padding       : 20px;
+  display       : flex;
+  flex-direction: column;
+  gap           : 8px;
+  box-shadow    : var(--shadow-card);
+}
+
+.title {
+  font-size     : 0.68rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color         : var(--color-text-muted);
+  margin-bottom : 4px;
+}
+
+// Rótulos de mês acima do grid
+.monthRow {
+  display              : grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap                  : 3px;
+  margin-bottom        : 2px;
+}
+
+.monthLabel {
+  font-size: 0.62rem;
+  color    : var(--color-text-muted);
+  overflow : hidden;
+  text-overflow: ellipsis;
+  white-space  : nowrap;
+}
+
+// Grade de células — 13 colunas (semanas)
+.grid {
+  display              : grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap                  : 3px;
+}
+
+.cell {
+  aspect-ratio : 1;
+  border-radius: 3px;
+  cursor       : default;
+  transition   : opacity $transition-fast;
+
+  &:hover { opacity: 0.75; }
+}
+
+// Legenda de intensidade
+.legend {
+  display    : flex;
+  align-items: center;
+  gap        : 4px;
+  margin-top : 4px;
+}
+
+.legendLabel {
+  font-size: 0.62rem;
+  color    : var(--color-text-muted);
+}
+
+.legendCell {
+  width        : 10px;
+  height       : 10px;
+  border-radius: 2px;
+}

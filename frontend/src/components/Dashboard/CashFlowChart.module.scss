@@ -1,0 +1,62 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.card {
+  background   : var(--color-bg-card);
+  border       : 1px solid var(--color-border);
+  border-radius: $radius-xl;
+  padding      : 24px;
+  box-shadow   : var(--shadow-card);
+}
+
+.header {
+  display        : flex;
+  align-items    : center;
+  justify-content: space-between;
+  flex-wrap      : wrap;
+  gap            : 12px;
+  margin-bottom  : 16px;
+}
+
+.title {
+  font-size     : 0.72rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color         : var(--color-text-muted);
+  margin        : 0;
+}
+
+.toggleRow {
+  display: flex;
+  gap    : 4px;
+}
+
+.toggleBtn {
+  padding      : 5px 12px;
+  border-radius: $radius-full;
+  border       : 1px solid var(--color-border-medium);
+  background   : transparent;
+  color        : var(--color-text-muted);
+  font-size    : 0.75rem;
+  font-weight  : 600;
+  cursor       : pointer;
+  transition   : all $transition-fast;
+
+  &:hover { border-color: var(--color-border-strong); color: var(--color-text-secondary); }
+
+  &.active {
+    background  : var(--color-accent-dim);
+    border-color: var(--color-accent);
+    color       : var(--color-accent-light);
+  }
+}
+
+.empty {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  height         : 280px;
+  font-size      : 0.85rem;
+  color          : var(--color-text-muted);
+}

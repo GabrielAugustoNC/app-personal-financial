@@ -1,0 +1,111 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.card {
+  background   : var(--color-bg-card);
+  border       : 1px solid var(--color-border);
+  border-radius: $radius-xl;
+  padding      : 20px;
+  display      : flex;
+  flex-direction: column;
+  gap          : 14px;
+  box-shadow   : var(--shadow-card);
+}
+
+// ---- Header ----
+
+.header {
+  display        : flex;
+  align-items    : center;
+  justify-content: space-between;
+}
+
+.titleRow {
+  display    : flex;
+  align-items: center;
+  gap        : 6px;
+}
+
+.sparkIcon {
+  color: var(--color-accent);
+}
+
+.title {
+  font-size     : 0.72rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : var(--color-text-muted);
+}
+
+.aiBadge {
+  font-size    : 0.65rem;
+  font-weight  : 800;
+  letter-spacing: 0.06em;
+  color        : var(--color-accent);
+  background   : rgba(var(--color-accent-rgb, 99 102 241) / 0.12);
+  border       : 1px solid rgba(var(--color-accent-rgb, 99 102 241) / 0.25);
+  border-radius: $radius-full;
+  padding      : 2px 7px;
+}
+
+// ---- Grid 2×2 ----
+
+.grid {
+  display              : grid;
+  grid-template-columns: 1fr 1fr;
+  gap                  : 10px;
+}
+
+// ---- Mini-card ----
+
+.miniCard {
+  background   : var(--color-bg-elevated);
+  border       : 1px solid var(--color-border);
+  border-radius: $radius-lg;
+  padding      : 12px;
+  display      : flex;
+  flex-direction: column;
+  gap          : 4px;
+  transition   : border-color $transition-base;
+
+  &:hover {
+    border-color: var(--color-border-medium);
+  }
+}
+
+.miniHeader {
+  display    : flex;
+  align-items: center;
+  gap        : 5px;
+}
+
+.miniIcon {
+  display    : flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.miniLabel {
+  font-size     : 0.65rem;
+  font-weight   : 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color         : var(--color-text-muted);
+  white-space   : nowrap;
+  overflow      : hidden;
+  text-overflow : ellipsis;
+}
+
+.miniValue {
+  font-size  : 1.1rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.miniText {
+  font-size  : 0.68rem;
+  color      : var(--color-text-muted);
+  margin     : 0;
+  line-height: 1.4;
+}

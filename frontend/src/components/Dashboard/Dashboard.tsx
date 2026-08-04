@@ -10,7 +10,7 @@
 // para que o contador e as páginas reflitam o período selecionado.
 // ============================================================
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type {
   Transaction,
   CreateTransactionInput,
@@ -23,25 +23,37 @@ import type { Period } from '@/types/wallet';
 import { PERIOD_DAYS } from '@/types/wallet';
 import { useTransactions, PAGE_SIZE } from '@/hooks/useTransactions';
 import { useCategories }        from '@/hooks/useCategories';
-import { categoryService }      from '@/services/categoryService';
-import { transactionService }   from '@/services/transactionService';
-import { SummaryCards }         from '@/components/SummaryCard/SummaryCard';
-import { TransactionList }      from '@/components/TransactionList/TransactionList';
+import { useAnalytics }         from '@/hooks/useAnalytics';
+import { commitmentService }    from '@/services/commitmentService';
+import type { Commitment }      from '@/types/commitment';
+import {
+  calcSparkline,
+  calcPeriodVariation,
+  calcSavingsRate,
+} from '@/utils/financialCalculations';
 import { TransactionForm }      from '@/components/TransactionForm/TransactionForm';
-import { PeriodSelector }       from '@/components/PeriodSelector/PeriodSelector';
+import { InsightCard }           from './InsightCard';
+import { TransactionGroup }      from './TransactionGroup';
+import { UpcomingCommitments }   from './UpcomingCommitments';
 import { Paginator }            from '@/components/Paginator/Paginator';
 import { CardDetailModal }      from '@/components/CardDetailModal/CardDetailModal';
 import { NotificationBanner }   from '@/components/NotificationBanner/NotificationBanner';
-import {
-  AreaChart, Area, XAxis, YAxis,
-  CartesianGrid, Tooltip, ResponsiveContainer,
-} from 'recharts';
-import { formatCurrency, formatDate } from '@/utils/format';
+import { formatCurrency } from '@/utils/format';
 import styles from './Dashboard.module.scss';
 import {
   Plus, SlidersHorizontal, X, RotateCcw,
   ArrowDownCircle, ArrowUpCircle, List,
 } from 'lucide-react';
+import { KpiCard }           from './KpiCard';
+import { CashFlowChart }     from './CashFlowChart';
+import { CategoryDonut }     from './CategoryDonut';
+import { WaterfallChart }    from './WaterfallChart';
+import { FinancialHeatmap }  from './FinancialHeatmap';
+import { FinancialCalendar } from './FinancialCalendar';
+import {
+  TrendingUp, TrendingDown, Wallet, PiggyBank,
+} from 'lucide-react';
+import { GoalProgressPanel } from '@/components/Analytics/GoalProgress';
 
 type ModalMode = 'create' | 'edit' | null;
 
@@ -111,7 +123,7 @@ export function Dashboard() {
   const {
     allTransactions,
     status,
-    createTransaction, updateTransaction, deleteTransaction,
+    createTransaction, updateTransaction,
     setFilter, refetch,
   } = useTransactions();
 
@@ -120,16 +132,39 @@ export function Dashboard() {
   const [filterOpen, setFilterOpen]         = useState<boolean>(false);
   const [draft, setDraft]                   = useState<FilterDraft>(EMPTY_DRAFT);
   const [quickFilter, setQuickFilter]       = useState<TransactionFilter>({});
-  const [chartPeriod, setChartPeriod]       = useState<Period>('1m');
+  const [chartPeriod]                       = useState<Period>('1m');
   const [cardDetailTarget, setCardDetailTarget] = useState<Transaction | null>(null);
   // Página atual é gerenciada localmente sobre o slice de periodFiltered
   const [currentPage, setCurrentPage]       = useState<number>(1);
 
-  const { categories, expenseCategories: expCats, incomeCategories: incCats } = useCategories();
+  const { expenseCategories: expCats, incomeCategories: incCats } = useCategories();
   const activeCount    = countActiveFilters(draft);
-  const allCategoryNames = categories.map(c => c.name);
 
-  // Opções de categoria filtradas pelo tipo selecionado no rascunho
+  // ---- Novos hooks para o redesign premium ----
+  const { overview } = useAnalytics();
+  const analyticsData = overview.data;
+
+  // Fetch de compromissos para UpcomingCommitments, InsightCard e FinancialCalendar
+  const [commitments, setCommitments]               = useState<Commitment[]>([]);
+  const [commitmentsLoading, setCommitmentsLoading] = useState(true);
+
+  useEffect(() => {
+    commitmentService.getAll()
+      .then(setCommitments)
+      .catch(() => setCommitments([]))
+      .finally(() => setCommitmentsLoading(false));
+  }, []);
+
+  // Cálculo de sparklines (7 pontos, dos últimos 7 dias)
+  const sparkIncome  = useMemo(() => calcSparkline(allTransactions, 'income'),  [allTransactions]);
+  const sparkExpense = useMemo(() => calcSparkline(allTransactions, 'expense'), [allTransactions]);
+  const sparkBalance = useMemo(() => calcSparkline(allTransactions, 'balance'), [allTransactions]);
+
+  // Variação vs mês anterior
+  const incomeVar  = calcPeriodVariation(analyticsData ?? null, 'income');
+  const expenseVar = calcPeriodVariation(analyticsData ?? null, 'expense');
+
+
   const categoryOptions =
     draft.type === 'income'  ? incCats  :
     draft.type === 'expense' ? expCats  :
@@ -155,22 +190,17 @@ export function Dashboard() {
     [periodFiltered]
   );
 
-  // 4. Dados do gráfico de área — ordenados cronologicamente
-  const chartData = useMemo(() => {
-    return periodFiltered
-      .slice()
-      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
-      .map(t => ({
-        date   : formatDate(t.date),
-        income : t.type === 'income'  ? t.amount : 0,
-        expense: t.type === 'expense' ? t.amount : 0,
-      }));
-  }, [periodFiltered]);
+  // KPI values calculados sobre o período filtrado (usados pelos cards premium)
+  const totalIncome   = periodSummary.total_income;
+  const totalExpenses = periodSummary.total_expenses;
+  const balance       = periodSummary.balance;
+  const savingsRate   = calcSavingsRate(totalIncome, totalExpenses);
 
-  // Ao mudar período, volta para página 1
-  function handlePeriodChange(period: Period): void {
-    setChartPeriod(period);
-    setCurrentPage(1);
+  // Função para pagar parcela de compromisso (usada pelo UpcomingCommitments)
+  async function handlePayInstallment(id: string): Promise<void> {
+    await commitmentService.pay(id);
+    const updated = await commitmentService.getAll();
+    setCommitments(updated);
   }
 
   function handleQuickFilter(filter: TransactionFilter): void {
@@ -212,16 +242,6 @@ export function Dashboard() {
   async function handleSubmit(input: CreateTransactionInput | UpdateTransactionInput): Promise<void> {
     if (modalMode === 'edit' && editTarget) await updateTransaction(editTarget.id, input as UpdateTransactionInput);
     else await createTransaction(input as CreateTransactionInput);
-  }
-
-  async function handleCategoryChange(transaction: Transaction, newCategory: string): Promise<void> {
-    await transactionService.update(transaction.id, { category: newCategory });
-    await categoryService.bulkUpdate({ reference_title: transaction.title, new_category: newCategory });
-    await refetch();
-  }
-
-  function handleOpenCardDetails(transaction: Transaction): void {
-    setCardDetailTarget(transaction);
   }
 
   const isLoading = status === 'loading' || status === 'idle';
@@ -314,70 +334,114 @@ export function Dashboard() {
         </div>
       )}
 
-      {/* Cards de resumo do período */}
-      <SummaryCards
-        summary={isLoading ? null : periodSummary}
-        isLoading={isLoading}
-      />
-
-      {/* Gráfico com seletor de período */}
-      <div className={styles.chartCard}>
-        <div className={styles.chartHeader}>
-          <h2 className={styles.sectionTitle}>Histórico do período</h2>
-          <PeriodSelector value={chartPeriod} onChange={handlePeriodChange} />
-        </div>
-        {chartData.length > 0 ? (
-          <ResponsiveContainer width="100%" height={200}>
-            <AreaChart data={chartData} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="gradIncome" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%"  stopColor="#00D9A3" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#00D9A3" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="gradExpense" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%"  stopColor="#FF5B7F" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#FF5B7F" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" />
-              <XAxis dataKey="date" tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis tickFormatter={(v: number) => formatCurrency(v)} tick={{ fill: '#8888AA', fontSize: 11 }} axisLine={false} tickLine={false} width={80} />
-              <Tooltip contentStyle={{ background: '#111120', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 10, color: '#EEEEFF', fontSize: 12 }} formatter={(v: number) => formatCurrency(v)} />
-              <Area type="monotone" dataKey="income"  name="Receita" stroke="#00D9A3" strokeWidth={2} fill="url(#gradIncome)" />
-              <Area type="monotone" dataKey="expense" name="Despesa" stroke="#FF5B7F" strokeWidth={2} fill="url(#gradExpense)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        ) : (
-          <p className={styles.emptyChart}>Sem transações nos últimos {PERIOD_DAYS[chartPeriod]} dias.</p>
-        )}
+      {/* S1 — KPI Grid (4 cards) */}
+      <div className={styles.kpiGrid}>
+        <KpiCard
+          label="Receita Total"
+          value={formatCurrency(totalIncome)}
+          change={incomeVar.change}
+          changeType="income"
+          sparkline={sparkIncome}
+          insight={incomeVar.direction === 'up' ? 'Acima do mês anterior' : incomeVar.direction === 'down' ? 'Abaixo do mês anterior' : 'Estável vs mês anterior'}
+          icon={<TrendingUp size={14} />}
+          isLoading={isLoading}
+        />
+        <KpiCard
+          label="Despesas Totais"
+          value={formatCurrency(totalExpenses)}
+          change={expenseVar.change}
+          changeType="expense"
+          sparkline={sparkExpense}
+          insight={expenseVar.direction === 'down' ? 'Abaixo do mês anterior' : expenseVar.direction === 'up' ? 'Acima do mês anterior' : 'Estável vs mês anterior'}
+          icon={<TrendingDown size={14} />}
+          isLoading={isLoading}
+        />
+        <KpiCard
+          label="Saldo Atual"
+          value={formatCurrency(balance)}
+          change={0}
+          changeType="neutral"
+          sparkline={sparkBalance}
+          insight={balance >= 0 ? 'Saldo positivo no período' : 'Saldo negativo no período'}
+          icon={<Wallet size={14} />}
+          isLoading={isLoading}
+        />
+        <KpiCard
+          label="Taxa de Economia"
+          value={`${savingsRate}%`}
+          change={0}
+          changeType={savingsRate > 0 ? 'income' : 'expense'}
+          sparkline={sparkBalance}
+          insight={savingsRate > 20 ? 'Excelente taxa de poupança' : savingsRate > 0 ? 'Economizando no período' : 'Sem economia este período'}
+          icon={<PiggyBank size={14} />}
+          isLoading={isLoading}
+        />
       </div>
 
-      {/* Lista paginada */}
-      <div className={styles.listCard}>
-        <div className={styles.listHeader}>
-          <h2 className={styles.sectionTitle}>Transações</h2>
-          <span className={styles.count}>
-            {totalItems} {totalItems === 1 ? 'item' : 'itens'} no período
-          </span>
+      {/* S2 — Fluxo de Caixa (full width) */}
+      <CashFlowChart transactions={allTransactions} />
+
+      {/* S3 — Donut de Categorias + GoalProgress (3fr + 2fr) */}
+      <div className={styles.midGrid}>
+        <CategoryDonut
+          breakdown={analyticsData?.category_breakdown ?? []}
+          isLoading={overview.status === 'loading'}
+        />
+        <div className={styles.premiumCard}>
+          <GoalProgressPanel />
+        </div>
+      </div>
+
+      {/* S4 — Heatmap + Waterfall + Calendar (3 colunas) */}
+      <div className={styles.bottomGrid3}>
+        <FinancialHeatmap transactions={allTransactions} />
+        <div className={styles.premiumCard}>
+          <WaterfallChart
+            income={totalIncome}
+            expenses={totalExpenses}
+            balance={balance}
+          />
+        </div>
+        <FinancialCalendar
+          transactions={allTransactions}
+          commitments={commitments}
+        />
+      </div>
+
+      {/* S5 — Insights Financeiros (full width) */}
+      <InsightCard
+        overview={analyticsData ?? null}
+        transactions={allTransactions}
+        commitments={commitments}
+      />
+
+      {/* S6 + S7 — Transações agrupadas + Próximos Compromissos */}
+      <div className={styles.transactionsRow}>
+        {/* S6 — TransactionGroup */}
+        <div className={styles.premiumCard}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+            <h2 className={styles.sectionTitle}>Últimas Transações</h2>
+            <span className={styles.count}>{totalItems} itens</span>
+          </div>
+          <TransactionGroup
+            transactions={paginatedItems}
+            maxItems={PAGE_SIZE}
+            onEdit={openEdit}
+          />
+          <Paginator
+            page={currentPage}
+            totalPages={totalPages}
+            total={totalItems}
+            limit={PAGE_SIZE}
+            onChange={setCurrentPage}
+          />
         </div>
 
-        <TransactionList
-          transactions={paginatedItems}
-          isLoading={isLoading}
-          categories={allCategoryNames}
-          onEdit={openEdit}
-          onDelete={deleteTransaction}
-          onCategoryChange={handleCategoryChange}
-          onOpenCardDetails={handleOpenCardDetails}
-        />
-
-        {/* Paginator — só aparece quando há mais de uma página */}
-        <Paginator
-          page={currentPage}
-          totalPages={totalPages}
-          total={totalItems}
-          limit={PAGE_SIZE}
-          onChange={setCurrentPage}
+        {/* S7 — UpcomingCommitments */}
+        <UpcomingCommitments
+          commitments={commitments}
+          onPay={handlePayInstallment}
+          isLoading={commitmentsLoading}
         />
       </div>
 

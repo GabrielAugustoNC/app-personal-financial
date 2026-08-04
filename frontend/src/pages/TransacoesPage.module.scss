@@ -120,6 +120,14 @@
   &:hover { filter: brightness(1.1); }
 }
 
+// Chip row — filtro rápido por categoria
+.chipRow {
+  display    : flex;
+  flex-wrap  : wrap;
+  gap        : $space-2;
+  align-items: center;
+}
+
 // Cards
 .card {
   @include card;
@@ -187,3 +195,57 @@
 .compTrend { display: flex; align-items: center; gap: 3px; justify-content: flex-end; }
 .compPct   { font-size: 0.8rem; font-weight: 700; font-family: $font-mono; }
 .empty     { font-size: 0.82rem; color: $color-text-muted; text-align: center; padding: $space-8; }
+
+// ---- Mini indicadores do período ----
+.miniIndicators {
+  display    : flex;
+  align-items: center;
+  gap        : $space-3;
+  flex-wrap  : wrap;
+  margin-top : $space-2;
+}
+
+.miniInd {
+  display      : flex;
+  flex-direction: column;
+  gap          : 2px;
+}
+
+.miniIndLabel {
+  font-size     : 0.62rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : $color-text-muted;
+}
+
+.miniIndValue {
+  font-size  : 0.88rem;
+  font-weight: 700;
+  color      : $color-text-primary;
+}
+
+.miniIndSep {
+  width     : 1px;
+  height    : 28px;
+  background: $color-border;
+  flex-shrink: 0;
+  align-self: center;
+
+  @include mobile { display: none; }
+}
+
+// ---- Chips de filtro rápido ----
+.chipRow {
+  display   : flex;
+  gap       : $space-2;
+  overflow-x: auto;
+  padding-bottom: 2px;
+
+  // Scrollbar fina
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
+  &::-webkit-scrollbar       { height: 3px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+}

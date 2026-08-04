@@ -1,0 +1,109 @@
+.card {
+  @include flex-col;
+  gap: $space-4;
+}
+
+.cardTitle {
+  font-size  : 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color      : $color-text-muted;
+}
+
+.list { @include flex-col; gap: $space-3; }
+
+.item { @include flex-col; gap: $space-1; }
+
+.itemHeader {
+  display        : flex;
+  align-items    : center;
+  justify-content: space-between;
+  gap            : $space-2;
+}
+
+.itemMeta {
+  @include flex-col;
+  gap    : 2px;
+  min-width: 0;
+  flex   : 1;
+}
+
+.itemTitle {
+  font-size  : 0.875rem;
+  font-weight: 600;
+  color      : $color-text-primary;
+  @include truncate;
+}
+
+.itemCategory {
+  font-size: 0.72rem;
+  color    : $color-text-muted;
+  @include truncate;
+}
+
+.itemRight {
+  display    : flex;
+  align-items: center;
+  gap        : $space-2;
+  flex-shrink: 0;
+}
+
+.itemAmount {
+  font-size  : 0.875rem;
+  font-weight: 600;
+  color      : $color-text-primary;
+  white-space: nowrap;
+}
+
+// Trend badges
+%trendBase {
+  display    : inline-flex;
+  align-items: center;
+  gap        : 3px;
+  font-size  : 0.7rem;
+  font-weight: 600;
+  padding    : 2px 6px;
+  border-radius: $radius-full;
+  white-space: nowrap;
+}
+
+.trendGood {
+  @extend %trendBase;
+  color           : #00D9A3;
+  background      : rgba(0, 217, 163, 0.12);
+}
+
+.trendBad {
+  @extend %trendBase;
+  color           : #FF5B7F;
+  background      : rgba(255, 91, 127, 0.12);
+}
+
+.trendStable {
+  @extend %trendBase;
+  color           : $color-text-muted;
+  background      : rgba(255, 255, 255, 0.06);
+}
+
+// Progress bar
+.barTrack {
+  height       : 4px;
+  border-radius: $radius-full;
+  background   : rgba(255, 255, 255, 0.06);
+  overflow     : hidden;
+}
+
+.barFill {
+  height       : 100%;
+  border-radius: $radius-full;
+  transition   : width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity      : 0.85;
+}
+
+.empty {
+  font-size : 0.82rem;
+  color     : $color-text-muted;
+  text-align: center;
+  padding   : $space-8;
+}

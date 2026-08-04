@@ -1,0 +1,383 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+// ---- Página principal ----
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 24px;
+  padding: 32px;
+  width: 100%;
+  color: var(--color-text-primary);
+  background: var(--color-bg-deep);
+
+  @include mobile { padding: 16px; }
+}
+
+// ---- Header ----
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+}
+
+// ---- Botão novo ----
+.newBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  background: var(--color-accent);
+  border: none;
+  border-radius: $radius-full;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-accent);
+  transition: filter $transition-fast;
+
+  &:hover { filter: brightness(1.1); }
+}
+
+// ---- Alerta contextual de vencimentos ----
+.alertBanner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--color-expense-bg);
+  border: 1px solid var(--color-expense-border);
+  border-radius: $radius-md;
+  font-size: 0.82rem;
+  color: var(--color-expense);
+  font-weight: 600;
+}
+
+// ---- KPI grid ----
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+}
+
+.kpiCard {
+  border-radius: $radius-lg;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpiLabel {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+.kpiValue {
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+// ---- Tabs de filtro ----
+.tabs {
+  display: flex;
+  gap: 3px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: $radius-full;
+  padding: 3px;
+  max-width: 340px;
+}
+
+.tabBtn {
+  flex: 1;
+  padding: 7px;
+  border-radius: $radius-full;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-align: center;
+  transition: all $transition-fast;
+  background: transparent;
+  color: var(--color-text-muted);
+
+  &.tabActive {
+    background: var(--color-accent);
+    color: #fff;
+    box-shadow: var(--shadow-accent);
+  }
+}
+
+// ---- Grid de cards ----
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+}
+
+// ---- Card de compromisso ----
+.card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: $radius-xl;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: all $transition-base;
+  box-shadow: var(--shadow-card);
+
+  &:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-1px); }
+  &.cardComplete { opacity: 0.85; border-color: var(--color-income-border); }
+}
+
+// ---- Seções do card ----
+.cardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardName {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardBadge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: $radius-full;
+  white-space: nowrap;
+}
+
+.cardDesc {
+  margin: 3px 0 0;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardActions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.actionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: $radius-sm;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover { background: rgba(255,255,255,0.07); }
+  &.deleteBtn:hover { background: var(--color-expense-bg); color: var(--color-expense); }
+}
+
+// ---- Métricas (3 colunas) ----
+.cardMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.metricBox {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--color-border);
+  border-radius: $radius-md;
+  padding: 8px 10px;
+}
+
+.metricLabel {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--color-text-muted);
+}
+
+.metricValue {
+  margin: 3px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+}
+
+// ---- Progresso ----
+.cardProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.progressHeader {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+
+.progressTrack {
+  height: 10px;
+  border-radius: $radius-full;
+  background: rgba(255,255,255,0.06);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: $radius-full;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.progressSub {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+// ---- Próximo vencimento ----
+.nextDue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+
+  &.urgent { color: var(--color-expense); font-weight: 700; }
+}
+
+// ---- Footer de ações do card ----
+.cardFooter {
+  display: flex;
+  gap: 8px;
+}
+
+.payBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  background: var(--color-accent);
+  border: none;
+  border-radius: $radius-md;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-accent);
+  transition: filter $transition-fast;
+
+  &:hover { filter: brightness(1.1); }
+}
+
+.undoBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-medium);
+  border-radius: $radius-md;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all $transition-fast;
+
+  &:hover { border-color: #F59E0B; color: #F59E0B; }
+}
+
+.completeBanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  background: var(--color-income-bg);
+  border: 1px solid var(--color-income-border);
+  border-radius: $radius-md;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-income);
+}
+
+// ---- Skeleton e estados vazios ----
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 64px 0;
+  color: var(--color-text-muted);
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.emptyBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  background: var(--color-accent-dim);
+  border: 1px solid rgba(130,10,209,0.3);
+  border-radius: $radius-full;
+  color: var(--color-accent-light);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}

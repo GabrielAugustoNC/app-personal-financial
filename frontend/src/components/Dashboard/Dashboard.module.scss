@@ -1,12 +1,65 @@
 .dashboard {
-  @include flex-col;
-  flex   : 1;
-  gap    : $space-6;
-  padding: $space-8;
-  width  : 100%;
+  display       : flex;
+  flex-direction: column;
+  flex          : 1;
+  gap           : 20px;
+  padding       : 32px;
+  width         : 100%;
+  background    : var(--color-bg-deep);
 
-  @include tablet { padding: $space-5; gap: $space-5; }
-  @include mobile { padding: $space-4; gap: $space-4; }
+  @include tablet { padding: 20px; gap: 16px; }
+  @include mobile { padding: 16px; gap: 12px; }
+}
+
+// ---- Novos grids do redesign premium ----
+
+// S1 — KPI Cards (4 colunas)
+.kpiGrid {
+  display              : grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap                  : 16px;
+
+  @media (max-width: 1280px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 640px)  { grid-template-columns: 1fr; }
+}
+
+// S3 — Donut + Metas (3fr + 2fr)
+.midGrid {
+  display              : grid;
+  grid-template-columns: 3fr 2fr;
+  gap                  : 20px;
+
+  @include tablet { grid-template-columns: 1fr; }
+}
+
+// S4 — Heatmap + Waterfall + Calendar (3 colunas iguais)
+.bottomGrid3 {
+  display              : grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap                  : 20px;
+
+  @include tablet { grid-template-columns: 1fr; }
+}
+
+// S6+S7 — Transações + Compromissos (1fr + 320px fixo)
+.transactionsRow {
+  display              : grid;
+  grid-template-columns: 1fr 320px;
+  gap                  : 20px;
+
+  @media (max-width: 1024px) { grid-template-columns: 1fr; }
+}
+
+// Card genérico premium
+.premiumCard {
+  background   : var(--color-bg-card);
+  border       : 1px solid var(--color-border);
+  border-radius: $radius-xl;
+  padding      : 24px;
+  box-shadow   : var(--shadow-card);
+  transition   : box-shadow $transition-base;
+
+  &:hover { box-shadow: var(--shadow-card-hover); }
 }
 
 // ---- Header ----

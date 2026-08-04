@@ -1,0 +1,82 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.card {
+  background   : var(--color-bg-card);
+  border       : 1px solid var(--color-border);
+  border-radius: $radius-xl;
+  padding      : 20px;
+  display      : flex;
+  flex-direction: column;
+  gap          : 10px;
+  box-shadow   : var(--shadow-card);
+  transition   : all $transition-base;
+  cursor       : default;
+
+  &:hover {
+    box-shadow  : var(--shadow-card-hover);
+    transform   : translateY(-1px);
+    border-color: var(--color-border-medium);
+  }
+}
+
+.header {
+  display    : flex;
+  align-items: center;
+  gap        : 8px;
+}
+
+.iconWrap {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  width          : 28px;
+  height         : 28px;
+  border-radius  : $radius-md;
+  background     : var(--color-bg-elevated);
+  color          : var(--color-text-muted);
+  flex-shrink    : 0;
+}
+
+.label {
+  font-size     : 0.72rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : var(--color-text-muted);
+  flex          : 1;
+}
+
+.badge {
+  display    : flex;
+  align-items: center;
+  gap        : 3px;
+  font-size  : 0.72rem;
+  font-weight: 700;
+  font-family: $font-mono;
+  padding    : 2px 6px;
+  border-radius: $radius-full;
+  background : rgba(255,255,255,0.04);
+}
+
+.valueRow {
+  display    : flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap        : 8px;
+}
+
+.value {
+  font-size     : 1.75rem;
+  font-weight   : 800;
+  letter-spacing: -0.03em;
+  color         : var(--color-text-primary);
+  line-height   : 1;
+}
+
+.insight {
+  font-size  : 0.72rem;
+  color      : var(--color-text-muted);
+  margin     : 0;
+  line-height: 1.4;
+}

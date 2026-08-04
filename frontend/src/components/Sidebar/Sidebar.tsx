@@ -81,38 +81,42 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
         <span className={styles.logoText}>Finanças</span>
       </div>
 
-      {/* Navegação principal */}
-      <nav className={styles.nav}>
-        <span className={styles.navLabel}>Menu</span>
-        {NAV_ITEMS.map((item) => (
-          <button
-            key={item.view}
-            className={`${styles.navItem} ${activeView === item.view ? styles.active : ''}`}
-            onClick={() => handleNav(item.view)}
-          >
-            <span className={styles.navIcon}>{item.icon}</span>
-            {item.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* WalletWidget — saldo manual sempre visível */}
-      <div className={styles.walletArea}>
-        <WalletWidget />
+      {/* Zona de Navegação */}
+      <div className={styles.zone}>
+        <nav className={styles.nav}>
+          <span className={styles.navLabel}>Menu</span>
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.view}
+              className={`${styles.navItem} ${activeView === item.view ? styles.active : ''}`}
+              onClick={() => handleNav(item.view)}
+            >
+              <span className={styles.navIcon}>{item.icon}</span>
+              {item.label}
+            </button>
+          ))}
+        </nav>
       </div>
 
-      {/* Toggle de tema */}
-      <ThemeToggle />
-
-      {/* Rodapé com usuário e logout */}
-      <div className={styles.footer}>
-        <div className={styles.userInfo}>
-          <span className={styles.userName}>{userName}</span>
-          <span className={styles.version}>v1.0.0</span>
+      {/* Zona de Carteira — saldo manual sempre visível */}
+      <div className={styles.zone}>
+        <div className={styles.walletArea}>
+          <WalletWidget />
         </div>
-        <button className={styles.logoutBtn} onClick={onLogout} title="Sair">
-          <LogOut size={14} />
-        </button>
+      </div>
+
+      {/* Zona de Usuário — toggle de tema + rodapé */}
+      <div className={styles.zone}>
+        <ThemeToggle />
+        <div className={styles.footer}>
+          <div className={styles.userInfo}>
+            <span className={styles.userName}>{userName}</span>
+            <span className={styles.version}>v1.0.0</span>
+          </div>
+          <button className={styles.logoutBtn} onClick={onLogout} title="Sair">
+            <LogOut size={14} />
+          </button>
+        </div>
       </div>
     </aside>
   </>

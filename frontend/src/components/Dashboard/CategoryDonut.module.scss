@@ -1,0 +1,68 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.card {
+  background    : var(--color-bg-card);
+  border        : 1px solid var(--color-border);
+  border-radius : $radius-xl;
+  padding       : 20px;
+  display       : flex;
+  flex-direction: column;
+  gap           : 16px;
+  box-shadow    : var(--shadow-card);
+  height        : 100%;
+}
+
+.title {
+  font-size     : 0.68rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color         : var(--color-text-muted);
+}
+
+.body {
+  display    : flex;
+  align-items: center;
+  gap        : 16px;
+  flex-wrap  : wrap;
+}
+
+.legend {
+  display       : flex;
+  flex-direction: column;
+  gap           : 6px;
+  flex          : 1;
+  min-width     : 120px;
+}
+
+.legendItem {
+  display    : flex;
+  align-items: center;
+  gap        : 6px;
+}
+
+.legendDot {
+  width        : 8px;
+  height       : 8px;
+  border-radius: 50%;
+  flex-shrink  : 0;
+}
+
+.legendName {
+  font-size : 0.75rem;
+  color     : var(--color-text-secondary);
+  flex      : 1;
+  @include truncate;
+}
+
+.legendPct {
+  font-size: 0.72rem;
+  color    : var(--color-text-muted);
+}
+
+.empty {
+  font-size: 0.82rem;
+  color    : var(--color-text-muted);
+  margin   : 0;
+}

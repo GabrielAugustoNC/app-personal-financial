@@ -9,9 +9,9 @@ import { annualReportService } from '@/services/annualReportService';
 import { formatCurrency }      from '@/utils/format';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
-  Tooltip, ResponsiveContainer, Legend,
+  Tooltip, ResponsiveContainer, Legend, Cell,
 } from 'recharts';
-import { FileDown, TrendingUp, TrendingDown, Calendar, Target } from 'lucide-react';
+import { FileDown, TrendingUp, TrendingDown, Calendar, Target, Award } from 'lucide-react';
 import styles from './RelatorioPage.module.scss';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -236,19 +236,74 @@ export function RelatorioPage() {
                 {report.negative_months} meses negativos
               </span>
             </div>
+
+            {/* Melhor mês */}
+            <div className={`${styles.kpiCard} ${styles.kpiIncome}`}>
+              <div className={styles.kpiHeader}>
+                <span className={styles.kpiLabel}>Melhor Mês</span>
+                <Award size={16} className={styles.kpiIcon} />
+              </div>
+              <span className={`${styles.kpiValue} mono`}>{report.best_month.month}/{year}</span>
+              <span className={styles.kpiSub}>{formatCurrency(report.best_month.balance)}</span>
+            </div>
+
+            {/* Pior mês */}
+            <div className={`${styles.kpiCard} ${styles.kpiExpense}`}>
+              <div className={styles.kpiHeader}>
+                <span className={styles.kpiLabel}>Pior Mês</span>
+                <TrendingDown size={16} className={styles.kpiIcon} />
+              </div>
+              <span className={`${styles.kpiValue} mono`}>{report.worst_month.month}/{year}</span>
+              <span className={styles.kpiSub}>{formatCurrency(report.worst_month.balance)}</span>
+            </div>
+
+            {/* Receita média */}
+            <div className={`${styles.kpiCard} ${styles.kpiIncome}`}>
+              <div className={styles.kpiHeader}>
+                <span className={styles.kpiLabel}>Rec. Média Mensal</span>
+                <TrendingUp size={16} className={styles.kpiIcon} />
+              </div>
+              <span className={`${styles.kpiValue} mono`}>{formatCurrency(report.avg_monthly_income)}</span>
+              <span className={styles.kpiSub}>por mês em {year}</span>
+            </div>
+
+            {/* Despesa média */}
+            <div className={`${styles.kpiCard} ${styles.kpiExpense}`}>
+              <div className={styles.kpiHeader}>
+                <span className={styles.kpiLabel}>Desp. Média Mensal</span>
+                <TrendingDown size={16} className={styles.kpiIcon} />
+              </div>
+              <span className={`${styles.kpiValue} mono`}>{formatCurrency(report.avg_monthly_expense)}</span>
+              <span className={styles.kpiSub}>por mês em {year}</span>
+            </div>
+
+            {/* Taxa de poupança */}
+            <div className={`${styles.kpiCard} ${report.savings_rate >= 0 ? styles.kpiBalance : styles.kpiNegative}`}>
+              <div className={styles.kpiHeader}>
+                <span className={styles.kpiLabel}>Taxa de Poupança</span>
+                <Target size={16} className={styles.kpiIcon} />
+              </div>
+              <span className={`${styles.kpiValue} mono`}>{report.savings_rate}%</span>
+              <span className={styles.kpiSub}>do total de receitas</span>
+            </div>
           </div>
 
-          {/* Melhor e pior mês */}
-          <div className={styles.highlightRow}>
-            <div className={`${styles.highlightCard} ${styles.highlightBest}`}>
-              <span className={styles.highlightLabel}>🏆 Melhor mês</span>
-              <span className={`${styles.highlightMonth}`}>{report.best_month.month}/{year}</span>
-              <span className={`${styles.highlightValue} mono`}>{formatCurrency(report.best_month.balance)}</span>
+          {/* Meses Positivos vs Negativos */}
+          <div className={styles.card}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 className={styles.cardTitle}>Meses Positivos vs Negativos</h2>
+              <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
+                {report.positive_months} positivos · {report.negative_months} negativos
+              </span>
             </div>
-            <div className={`${styles.highlightCard} ${styles.highlightWorst}`}>
-              <span className={styles.highlightLabel}>⚠️ Pior mês</span>
-              <span className={styles.highlightMonth}>{report.worst_month.month}/{year}</span>
-              <span className={`${styles.highlightValue} mono`}>{formatCurrency(report.worst_month.balance)}</span>
+            <div className={styles.posNegIndicator}>
+              <span className={styles.posNegLabel}>{report.positive_months} ✓</span>
+              <div className={styles.posNegBar}>
+                <div className={styles.posNegFill} style={{
+                  width: `${Math.round((report.positive_months / (report.positive_months + report.negative_months || 1)) * 100)}%`
+                }} />
+              </div>
+              <span className={styles.posNegLabel}>{report.negative_months} ✗</span>
             </div>
           </div>
 
@@ -272,29 +327,70 @@ export function RelatorioPage() {
             </ResponsiveContainer>
           </div>
 
-          {/* Top categorias */}
+          {/* Saldo mensal — comparativo horizontal */}
           <div className={styles.card}>
-            <h2 className={styles.cardTitle}>Top 5 Categorias de Despesa</h2>
-            <div className={styles.catList}>
+            <h2 className={styles.cardTitle}>Saldo Mensal — Comparativo</h2>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart
+                data={report.monthly_breakdown ?? []}
+                layout="vertical"
+                margin={{ top: 0, right: 16, left: 0, bottom: 0 }}
+              >
+                <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" horizontal={false} />
+                <XAxis
+                  type="number"
+                  tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`}
+                  tick={{ fill: '#8888AA', fontSize: 10 }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="month"
+                  tick={{ fill: '#8888AA', fontSize: 11 }}
+                  axisLine={false}
+                  tickLine={false}
+                  width={32}
+                />
+                <Tooltip
+                  contentStyle={{ background: 'var(--color-bg-modal)', border: '1px solid var(--color-border-medium)', borderRadius: 10, fontSize: 12 }}
+                  formatter={(v: number) => formatCurrency(v)}
+                />
+                <Bar dataKey="balance" name="Saldo" radius={[0, 4, 4, 0]}>
+                  {(report.monthly_breakdown ?? []).map((m, i) => (
+                    <Cell
+                      key={`cell-${i}`}
+                      fill={m.balance >= 0 ? '#00C2AA' : '#E84D3D'}
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Ranking de categorias */}
+          <div className={styles.card}>
+            <h2 className={styles.cardTitle}>Ranking de Categorias de Despesa</h2>
+            <div className={styles.rankingList}>
               {(report.top_categories ?? []).map((cat, i) => {
-                const colors = ['#7C6AF7','#FF5B7F','#F59E0B','#60A5FA','#10B981'];
+                const COLORS = ['#7C6AF7','#FF5B7F','#F59E0B','#60A5FA','#10B981','#EC4899','#8888AA'];
+                const color = COLORS[i % COLORS.length];
+                const maxAmount = Math.max(...(report.top_categories ?? []).map(c => c.amount));
+                const pctWidth = maxAmount > 0 ? Math.round((cat.amount / maxAmount) * 100) : 0;
                 return (
-                  <div key={cat.category} className={styles.catRow}>
-                    <div className={styles.catMeta}>
-                      <span className={styles.catRank}>#{i + 1}</span>
-                      <span className={styles.catDot} style={{ background: colors[i] }} />
-                      <span className={styles.catName}>{cat.category}</span>
-                      <span className={styles.catCount}>{cat.count}x</span>
+                  <div key={cat.category} className={styles.rankingRow}>
+                    <div className={styles.rankingMeta}>
+                      <span className={styles.rankingRank}>#{i + 1}</span>
+                      <span className={styles.rankingDot} style={{ background: color }} />
+                      <span className={styles.rankingName}>{cat.category}</span>
+                      <span className={styles.rankingCount}>{cat.count}x</span>
                     </div>
-                    <div className={styles.catBarTrack}>
-                      <div
-                        className={styles.catBarFill}
-                        style={{ width: `${cat.percentage}%`, background: colors[i] }}
-                      />
+                    <div className={styles.rankingBarTrack}>
+                      <div className={styles.rankingBarFill} style={{ width: `${pctWidth}%`, background: color }} />
                     </div>
-                    <div className={styles.catValues}>
-                      <span className={`${styles.catAmount} mono`}>{formatCurrency(cat.amount)}</span>
-                      <span className={styles.catPct}>{cat.percentage}%</span>
+                    <div className={styles.rankingValues}>
+                      <span className={`${styles.rankingAmount} mono`}>{formatCurrency(cat.amount)}</span>
+                      <span className={styles.rankingPct}>{cat.percentage}%</span>
                     </div>
                   </div>
                 );
@@ -311,6 +407,7 @@ export function RelatorioPage() {
                 <span>Receitas</span>
                 <span>Despesas</span>
                 <span>Saldo</span>
+                <span>Variação</span>
               </div>
               {(report.monthly_breakdown ?? []).map(m => (
                 <div key={m.month} className={styles.monthRow}>
@@ -323,6 +420,19 @@ export function RelatorioPage() {
                   >
                     {formatCurrency(m.balance)}
                   </span>
+                  {(() => {
+                    const breakdown = report.monthly_breakdown ?? [];
+                    const idx = breakdown.findIndex(x => x.month === m.month);
+                    if (idx <= 0) return <span className={styles.variationCell}>—</span>;
+                    const prev = breakdown[idx - 1].balance;
+                    if (prev === 0) return <span className={styles.variationCell}>—</span>;
+                    const pct = Math.round(((m.balance - prev) / Math.abs(prev)) * 100);
+                    return (
+                      <span className={`${styles.variationCell} ${pct >= 0 ? styles.positive : styles.negative}`}>
+                        {pct >= 0 ? '+' : ''}{pct}%
+                      </span>
+                    );
+                  })()}
                 </div>
               ))}
             </div>
