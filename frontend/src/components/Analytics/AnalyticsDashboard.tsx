@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAnalytics } from '@/hooks/useAnalytics';
 import type {
   AttentionPoint,
@@ -9,7 +9,12 @@ import { formatCurrency } from '@/utils/format';
 import styles from './AnalyticsDashboard.module.scss';
 import { CategoryOverview }  from './CategoryOverview';
 import { GoalProgressPanel } from './GoalProgress';
-import { PeriodSelector }       from '@/components/PeriodSelector/PeriodSelector';
+import { MonthSelector }         from '@/components/MonthSelector/MonthSelector';
+import type { MonthSelection }   from '@/types/wallet';
+import { useTransactions }       from '@/hooks/useTransactions';
+import {
+  getDefaultMonthSelection,
+} from '@/utils/financialCalculations';
 import { generatePDFReport }    from '@/utils/reportGenerator';
 import { PERIOD_OPTIONS } from '@/types/wallet';
 import { AnalyticsKpiStrip } from './AnalyticsKpiStrip';
@@ -198,13 +203,25 @@ function ComparisonTable({ items }: { items: TransactionComparison[] }) {
 // ---- Componente principal ----
 
 export function AnalyticsDashboard() {
-  const { overview, period, setPeriod } = useAnalytics();
+  const { overview, period } = useAnalytics();
   const data = overview.data;
   const isLoading = overview.status === 'loading' || overview.status === 'idle';
 
   // useState DEVE vir antes de qualquer early return — regra dos hooks do React.
   // Mover para cá garante que o número de hooks é sempre o mesmo em todos os renders.
   const [exporting, setExporting] = useState<boolean>(false);
+
+  // ---- Month selection for visual filtering ----
+  const { allTransactions } = useTransactions();
+  const [monthSelection, setMonthSelection] = useState<MonthSelection>(
+    () => getDefaultMonthSelection([])
+  );
+
+  useEffect(() => {
+    if (allTransactions.length > 0 && monthSelection.months.length === 0) {
+      setMonthSelection(getDefaultMonthSelection(allTransactions));
+    }
+  }, [allTransactions]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading) {
     return (
@@ -341,7 +358,11 @@ export function AnalyticsDashboard() {
           <p className={styles.pageSubtitle}>Exibindo dados dos últimos {periodLabel} · meses sem dados são ignorados</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <PeriodSelector value={period} onChange={setPeriod} />
+          <MonthSelector
+              selection={monthSelection}
+              onChange={setMonthSelection}
+              transactions={allTransactions}
+            />
           <button
             onClick={handleExportPDF}
             disabled={exporting || !data}

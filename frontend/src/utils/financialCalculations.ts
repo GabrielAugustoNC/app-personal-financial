@@ -7,6 +7,7 @@
 import type { Transaction } from '@/types/index';
 import type { Commitment }  from '@/types/commitment';
 import type { AnalyticsOverview } from '@/types/analytics';
+import type { MonthSelection } from '@/types/wallet';
 
 // ---- Tipos auxiliares ----
 
@@ -198,4 +199,123 @@ export function daysUntilDue(c: Commitment): number {
 export function calcSavingsRate(income: number, expenses: number): number {
   if (income <= 0) return 0;
   return Math.round(((income - expenses) / income) * 100);
+}
+
+// ---- Month selection helpers ----
+
+/**
+ * Returns distinct years present in transactions, sorted descending (most recent first).
+ */
+export function getAvailableYears(transactions: Transaction[]): number[] {
+  const set = new Set<number>();
+  for (const t of transactions) set.add(new Date(t.date).getFullYear());
+  return [...set].sort((a, b) => b - a);
+}
+
+/**
+ * Returns distinct month indices (0-11) for the given year that have at least one transaction,
+ * sorted ascending (Jan first).
+ */
+export function getAvailableMonths(transactions: Transaction[], year: number): number[] {
+  const set = new Set<number>();
+  for (const t of transactions) {
+    const d = new Date(t.date);
+    if (d.getFullYear() === year) set.add(d.getMonth());
+  }
+  return [...set].sort((a, b) => a - b);
+}
+
+/**
+ * Returns a MonthSelection defaulting to the most recent month that has transaction data.
+ * Falls back to the current month if no transactions exist.
+ */
+export function getDefaultMonthSelection(transactions: Transaction[]): MonthSelection {
+  if (transactions.length === 0) {
+    const now = new Date();
+    return { year: now.getFullYear(), months: [now.getMonth()] };
+  }
+  // Find the transaction with the latest date
+  let latest = new Date(transactions[0].date);
+  for (const t of transactions) {
+    const d = new Date(t.date);
+    if (d > latest) latest = d;
+  }
+  return { year: latest.getFullYear(), months: [latest.getMonth()] };
+}
+
+/**
+ * Filters transactions to only those matching the selected year AND one of the selected months.
+ * Returns an empty array if selection.months is empty.
+ */
+export function filterByMonthSelection(
+  transactions: Transaction[],
+  selection: MonthSelection
+): Transaction[] {
+  if (selection.months.length === 0) return [];
+  return transactions.filter(t => {
+    const d = new Date(t.date);
+    return d.getFullYear() === selection.year && selection.months.includes(d.getMonth());
+  });
+}
+
+/**
+ * Calculates the variation between the most recent month with data (reference)
+ * and its immediate predecessor (comparison), working purely from raw transactions.
+ *
+ * This replaces the backend-dependent calcPeriodVariation for the Dashboard KPI cards,
+ * ensuring that dashboards always show meaningful trends even when the current month
+ * has no data yet.
+ *
+ * Returns PeriodVariation plus a human-readable label for the reference month (e.g., "Jun").
+ */
+export function calcVariationFromTransactions(
+  transactions: Transaction[],
+  type: 'income' | 'expense'
+): PeriodVariation & { referenceMonthLabel: string } {
+  const MONTH_LABELS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+  // Group totals by "YYYY-MM" key
+  const monthTotals = new Map<string, number>();
+  for (const t of transactions) {
+    if (t.type !== type) continue;
+    const d   = new Date(t.date);
+    const key = `${d.getFullYear()}-${String(d.getMonth()).padStart(2, '0')}`;
+    monthTotals.set(key, (monthTotals.get(key) ?? 0) + t.amount);
+  }
+
+  if (monthTotals.size === 0) {
+    return { change: 0, direction: 'stable', referenceMonthLabel: '' };
+  }
+
+  // Sort keys ascending and pick the most recent as the reference
+  const keys   = [...monthTotals.keys()].sort();
+  const refKey = keys[keys.length - 1];
+  const refTotal = monthTotals.get(refKey)!;
+
+  // Parse reference month to compute predecessor key
+  const [yearStr, monthStr] = refKey.split('-');
+  const refYear  = parseInt(yearStr);
+  const refMonth = parseInt(monthStr); // 0-based
+
+  const refLabel = MONTH_LABELS[refMonth];
+
+  // Predecessor: one month before refMonth
+  const prevDate  = new Date(refYear, refMonth - 1, 1);
+  const prevKey   = `${prevDate.getFullYear()}-${String(prevDate.getMonth()).padStart(2, '0')}`;
+
+  if (!monthTotals.has(prevKey)) {
+    return { change: 0, direction: 'stable', referenceMonthLabel: refLabel };
+  }
+
+  const prevTotal = monthTotals.get(prevKey)!;
+  if (prevTotal === 0) {
+    return { change: 0, direction: 'stable', referenceMonthLabel: refLabel };
+  }
+
+  const change = Math.round(((refTotal - prevTotal) / prevTotal) * 100);
+  return {
+    change,
+    direction: change > 5 ? 'up' : change < -5 ? 'down' : 'stable',
+    referenceMonthLabel: refLabel,
+  };
 }

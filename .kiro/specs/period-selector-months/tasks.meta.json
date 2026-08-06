@@ -1,0 +1,124 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Add MonthSelection type to wallet.ts": [
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786014968559
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786014982205
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786016582433
+      }
+    ],
+    "2. Add utility functions to financialCalculations.ts": [
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786014968843
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786016587700
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786016791113
+      }
+    ],
+    "3. Create MonthSelector component and SCSS": [
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786014968912
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786016797169
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786017326507
+      }
+    ],
+    "4. Update CashFlowChart.tsx to use MonthSelection": [
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786014968976
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786017331990
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786017857894
+      }
+    ],
+    "5. Update Dashboard.tsx to use MonthSelector": [
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786014969029
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786017870165
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786018932606
+      }
+    ],
+    "6. Update AnalyticsDashboard.tsx to use MonthSelector": [
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786014969096
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786018940098
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786019422795
+      }
+    ],
+    "7. Update TransacoesPage.tsx to use MonthSelector": [
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786014969142
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786018954151
+      },
+      {
+        "executionId": "969e32e8-5a60-4850-ad9f-019b8ac39d62",
+        "chatSessionId": "sess_3e0e5901-06a7-4d34-a98a-b54b9d38d25f",
+        "timestamp": 1786019423320
+      }
+    ]
+  }
+}

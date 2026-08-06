@@ -17,6 +17,14 @@ export interface UpdateWalletInput {
   balance: number;
 }
 
+// MonthSelection represents a selection of specific months within a year.
+// Used by MonthSelector component and month-based filtering across the app.
+// months is an array of 0-based month indices (0=January, 11=December).
+export interface MonthSelection {
+  year  : number;   // e.g. 2026
+  months: number[]; // e.g. [0, 1, 2] = Jan+Feb+Mar
+}
+
 // Period representa os períodos de visualização disponíveis nos gráficos.
 // Usado pelo PeriodSelector e pelos hooks de analytics e dashboard.
 export type Period = '1w' | '1m' | '1y';

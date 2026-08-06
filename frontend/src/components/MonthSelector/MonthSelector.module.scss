@@ -1,0 +1,134 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+// ---- Wrapper ----
+.wrapper {
+  display    : flex;
+  align-items: center;
+  gap        : 8px;
+  flex-wrap  : wrap;
+}
+
+// ---- Year navigation ----
+.yearNav {
+  display    : flex;
+  align-items: center;
+  gap        : 2px;
+  background : $color-bg-elevated;
+  border     : 1px solid $color-border;
+  border-radius: $radius-full;
+  padding    : 2px 4px;
+}
+
+.yearBtn {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  width          : 22px;
+  height         : 22px;
+  border-radius  : $radius-full;
+  border         : none;
+  background     : transparent;
+  color          : $color-text-muted;
+  cursor         : pointer;
+  transition     : all $transition-fast;
+  padding        : 0;
+
+  &:hover:not(:disabled) {
+    background: rgba(255,255,255,0.08);
+    color     : $color-text-primary;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor : not-allowed;
+  }
+}
+
+.yearLabel {
+  font-size  : 0.78rem;
+  font-weight: 700;
+  color      : $color-text-primary;
+  min-width  : 34px;
+  text-align : center;
+  letter-spacing: 0.01em;
+}
+
+// ---- Chips row ----
+.chipsRow {
+  display    : flex;
+  align-items: center;
+  gap        : 3px;
+  flex-wrap  : wrap;
+}
+
+// ---- Individual chip ----
+.chip {
+  display      : inline-flex;
+  align-items  : center;
+  justify-content: center;
+  padding      : 3px 10px;
+  border-radius: $radius-full;
+  border       : 1px solid $color-border-medium;
+  background   : transparent;
+  color        : $color-text-muted;
+  font-size    : 0.72rem;
+  font-weight  : 600;
+  cursor       : pointer;
+  transition   : all $transition-fast;
+  white-space  : nowrap;
+  letter-spacing: 0.01em;
+
+  &:hover:not(.chipActive) {
+    border-color: $color-border-strong;
+    color       : $color-text-primary;
+    background  : rgba(255,255,255,0.04);
+  }
+}
+
+.chipActive {
+  background  : $color-accent;
+  border-color: $color-accent;
+  color       : #fff;
+  box-shadow  : $shadow-accent;
+}
+
+.chipTodos {
+  border-color: $color-border;
+  color       : $color-text-secondary;
+  font-size   : 0.68rem;
+  padding     : 3px 8px;
+  margin-left : 2px;
+
+  &:hover:not(.chipActive) {
+    border-color: $color-accent;
+    color       : $color-accent-light;
+    background  : $color-accent-dim;
+  }
+
+  &.chipActive {
+    background  : $color-accent-dim;
+    border-color: $color-accent;
+    color       : $color-accent-light;
+    box-shadow  : none;
+  }
+}
+
+// ---- Empty state ----
+.noData {
+  font-size: 0.72rem;
+  color    : $color-text-muted;
+  font-style: italic;
+}
+
+// ---- Responsive ----
+@include mobile {
+  .wrapper {
+    gap: 6px;
+  }
+
+  .chip {
+    padding  : 3px 8px;
+    font-size: 0.68rem;
+  }
+}

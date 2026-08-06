@@ -19,8 +19,6 @@ import type {
   TransactionType,
   TransactionSummary,
 } from '@/types';
-import type { Period } from '@/types/wallet';
-import { PERIOD_DAYS } from '@/types/wallet';
 import { useTransactions, PAGE_SIZE } from '@/hooks/useTransactions';
 import { useCategories }        from '@/hooks/useCategories';
 import { useAnalytics }         from '@/hooks/useAnalytics';
@@ -28,9 +26,13 @@ import { commitmentService }    from '@/services/commitmentService';
 import type { Commitment }      from '@/types/commitment';
 import {
   calcSparkline,
-  calcPeriodVariation,
   calcSavingsRate,
+  getDefaultMonthSelection,
+  filterByMonthSelection,
+  calcVariationFromTransactions,
 } from '@/utils/financialCalculations';
+import { MonthSelector } from '@/components/MonthSelector/MonthSelector';
+import type { MonthSelection } from '@/types/wallet';
 import { TransactionForm }      from '@/components/TransactionForm/TransactionForm';
 import { InsightCard }           from './InsightCard';
 import { TransactionGroup }      from './TransactionGroup';
@@ -90,20 +92,6 @@ function countActiveFilters(d: FilterDraft): number {
   return [d.type, d.category, d.title, d.start_date, d.end_date].filter(Boolean).length;
 }
 
-// Retorna o timestamp de corte para o período selecionado (dias exatos)
-function getPeriodCutoff(period: Period): Date {
-  const cutoff = new Date();
-  cutoff.setHours(0, 0, 0, 0);
-  cutoff.setDate(cutoff.getDate() - PERIOD_DAYS[period]);
-  return cutoff;
-}
-
-// Filtra transações pelo período selecionado
-function filterByPeriod(transactions: Transaction[], period: Period): Transaction[] {
-  const cutoff = getPeriodCutoff(period);
-  return transactions.filter(t => new Date(t.date) >= cutoff);
-}
-
 // Calcula o resumo financeiro a partir de um array de transações
 function computeSummary(transactions: Transaction[]): TransactionSummary {
   let totalIncome = 0, totalExpenses = 0;
@@ -132,7 +120,6 @@ export function Dashboard() {
   const [filterOpen, setFilterOpen]         = useState<boolean>(false);
   const [draft, setDraft]                   = useState<FilterDraft>(EMPTY_DRAFT);
   const [quickFilter, setQuickFilter]       = useState<TransactionFilter>({});
-  const [chartPeriod]                       = useState<Period>('1m');
   const [cardDetailTarget, setCardDetailTarget] = useState<Transaction | null>(null);
   // Página atual é gerenciada localmente sobre o slice de periodFiltered
   const [currentPage, setCurrentPage]       = useState<number>(1);
@@ -155,14 +142,26 @@ export function Dashboard() {
       .finally(() => setCommitmentsLoading(false));
   }, []);
 
+  // ---- Month selection state ----
+  const [monthSelection, setMonthSelection] = useState<MonthSelection>(
+    () => getDefaultMonthSelection([])
+  );
+
+  // Auto-select the last month with data once transactions load
+  useEffect(() => {
+    if (allTransactions.length > 0 && monthSelection.months.length === 0) {
+      setMonthSelection(getDefaultMonthSelection(allTransactions));
+    }
+  }, [allTransactions]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Cálculo de sparklines (7 pontos, dos últimos 7 dias)
   const sparkIncome  = useMemo(() => calcSparkline(allTransactions, 'income'),  [allTransactions]);
   const sparkExpense = useMemo(() => calcSparkline(allTransactions, 'expense'), [allTransactions]);
   const sparkBalance = useMemo(() => calcSparkline(allTransactions, 'balance'), [allTransactions]);
 
   // Variação vs mês anterior
-  const incomeVar  = calcPeriodVariation(analyticsData ?? null, 'income');
-  const expenseVar = calcPeriodVariation(analyticsData ?? null, 'expense');
+  const incomeVar  = calcVariationFromTransactions(allTransactions, 'income');
+  const expenseVar = calcVariationFromTransactions(allTransactions, 'expense');
 
 
   const categoryOptions =
@@ -172,8 +171,8 @@ export function Dashboard() {
 
   // 1. Filtra pelo período selecionado (afeta cards, gráfico e lista)
   const periodFiltered = useMemo(
-    () => filterByPeriod(allTransactions, chartPeriod),
-    [allTransactions, chartPeriod]
+    () => filterByMonthSelection(allTransactions, monthSelection),
+    [allTransactions, monthSelection]
   );
 
   // 2. Paginação client-side sobre periodFiltered
@@ -270,6 +269,11 @@ export function Dashboard() {
               </button>
             ))}
           </div>
+          <MonthSelector
+            selection={monthSelection}
+            onChange={(s) => { setMonthSelection(s); setCurrentPage(1); }}
+            transactions={allTransactions}
+          />
           <div className={styles.divider} />
           <button
             className={`${styles.filterBtn} ${filterOpen ? styles.filterBtnActive : ''}`}
@@ -342,7 +346,7 @@ export function Dashboard() {
           change={incomeVar.change}
           changeType="income"
           sparkline={sparkIncome}
-          insight={incomeVar.direction === 'up' ? 'Acima do mês anterior' : incomeVar.direction === 'down' ? 'Abaixo do mês anterior' : 'Estável vs mês anterior'}
+          insight={incomeVar.referenceMonthLabel ? (incomeVar.direction === 'up' ? `Acima de ${incomeVar.referenceMonthLabel}` : incomeVar.direction === 'down' ? `Abaixo de ${incomeVar.referenceMonthLabel}` : `Estável em ${incomeVar.referenceMonthLabel}`) : 'Sem dados comparativos'}
           icon={<TrendingUp size={14} />}
           isLoading={isLoading}
         />
@@ -352,7 +356,7 @@ export function Dashboard() {
           change={expenseVar.change}
           changeType="expense"
           sparkline={sparkExpense}
-          insight={expenseVar.direction === 'down' ? 'Abaixo do mês anterior' : expenseVar.direction === 'up' ? 'Acima do mês anterior' : 'Estável vs mês anterior'}
+          insight={expenseVar.referenceMonthLabel ? (expenseVar.direction === 'down' ? `Abaixo de ${expenseVar.referenceMonthLabel}` : expenseVar.direction === 'up' ? `Acima de ${expenseVar.referenceMonthLabel}` : `Estável em ${expenseVar.referenceMonthLabel}`) : 'Sem dados comparativos'}
           icon={<TrendingDown size={14} />}
           isLoading={isLoading}
         />
@@ -379,7 +383,7 @@ export function Dashboard() {
       </div>
 
       {/* S2 — Fluxo de Caixa (full width) */}
-      <CashFlowChart transactions={allTransactions} />
+      <CashFlowChart transactions={allTransactions} selection={monthSelection} />
 
       {/* S3 — Donut de Categorias + GoalProgress (3fr + 2fr) */}
       <div className={styles.midGrid}>

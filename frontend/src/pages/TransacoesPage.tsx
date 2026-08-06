@@ -4,7 +4,7 @@
 // Ocupa toda a área disponível, sem divisão de grid com outros cards.
 // ============================================================
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type {
   Transaction,
   CreateTransactionInput,
@@ -12,9 +12,8 @@ import type {
   TransactionFilter,
   TransactionType,
 } from '@/types';
-import type { Period }            from '@/types/wallet';
 import type { TransactionComparison } from '@/types/analytics';
-import { PERIOD_DAYS }            from '@/types/wallet';
+import type { MonthSelection }    from '@/types/wallet';
 import { useTransactions, PAGE_SIZE } from '@/hooks/useTransactions';
 import { useCategories }          from '@/hooks/useCategories';
 import { useAnalytics }           from '@/hooks/useAnalytics';
@@ -22,8 +21,12 @@ import { TransactionGroup }       from '@/components/Dashboard/TransactionGroup'
 import { TransactionForm }        from '@/components/TransactionForm/TransactionForm';
 import { CardDetailModal }        from '@/components/CardDetailModal/CardDetailModal';
 import { Paginator }              from '@/components/Paginator/Paginator';
-import { PeriodSelector }         from '@/components/PeriodSelector/PeriodSelector';
+import { MonthSelector }          from '@/components/MonthSelector/MonthSelector';
 import { formatCurrency }         from '@/utils/format';
+import {
+  getDefaultMonthSelection,
+  filterByMonthSelection,
+} from '@/utils/financialCalculations';
 import styles from './TransacoesPage.module.scss';
 import {
   Plus, SlidersHorizontal, X, RotateCcw,
@@ -56,13 +59,6 @@ function countActiveFilters(d: FilterDraft): number {
   return [d.type, d.category, d.title, d.start_date, d.end_date, d.tag].filter(Boolean).length;
 }
 
-function filterByPeriod(transactions: Transaction[], period: Period): Transaction[] {
-  const cutoff = new Date();
-  cutoff.setHours(0, 0, 0, 0);
-  cutoff.setDate(cutoff.getDate() - PERIOD_DAYS[period]);
-  return transactions.filter(t => new Date(t.date) >= cutoff);
-}
-
 // TrendIcon — seta direcional para o comparativo
 function TrendIcon({ trend }: { trend: string }) {
   if (trend === 'up')   return <ArrowUpRight   size={14} style={{ color: '#FF5B7F' }} />;
@@ -83,10 +79,18 @@ export function TransacoesPage() {
   const [filterOpen, setFilterOpen]           = useState(false);
   const [draft, setDraft]                     = useState<FilterDraft>(EMPTY_DRAFT);
   const [quickFilter, setQuickFilter]         = useState<TransactionFilter>({});
-  const [period, setPeriod]                   = useState<Period>('1m');
+  const [monthSelection, setMonthSelection]   = useState<MonthSelection>(
+    () => getDefaultMonthSelection([])
+  );
   const [currentPage, setCurrentPage]         = useState(1);
   const [cardDetailTarget, setCardDetailTarget] = useState<Transaction | null>(null);
   const [activeChipCategory, setActiveChipCategory] = useState<string>('');
+
+  useEffect(() => {
+    if (allTransactions.length > 0 && monthSelection.months.length === 0) {
+      setMonthSelection(getDefaultMonthSelection(allTransactions));
+    }
+  }, [allTransactions]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { categories, expenseCategories, incomeCategories } = useCategories();
   const categoryOptions =
@@ -98,8 +102,8 @@ export function TransacoesPage() {
   const isLoading    = status === 'loading' || status === 'idle';
 
   const periodFiltered = useMemo(
-    () => filterByPeriod(allTransactions, period),
-    [allTransactions, period]
+    () => filterByMonthSelection(allTransactions, monthSelection),
+    [allTransactions, monthSelection]
   );
 
   const totalItems  = periodFiltered.length;
@@ -321,7 +325,11 @@ export function TransacoesPage() {
             <span className={styles.count}>
               {totalItems} {totalItems === 1 ? 'item' : 'itens'}
             </span>
-            <PeriodSelector value={period} onChange={p => { setPeriod(p); setCurrentPage(1); }} />
+            <MonthSelector
+              selection={monthSelection}
+              onChange={(s) => { setMonthSelection(s); setCurrentPage(1); }}
+              transactions={allTransactions}
+            />
           </div>
         </div>
 

@@ -75,7 +75,7 @@ Refatoração incremental tela a tela, do menor para o maior risco. Cada fase ma
     - Preservar: `exportPDF`, seletor de ano, loading state, estado vazio, `BarChart` de evolução existente
     - _Requisitos: 11.3, 11.6, 11.7, 11.8, 11.9_
 
-- [~] 5. Checkpoint — Fase 2 concluída
+- [x] 5. Checkpoint — Fase 2 concluída
   - Verificar que o app compila e as telas Compromissos e Relatório renderizam sem erros
   - Confirmar cálculo de `calcNextDue` e alerta de vencimentos próximos
   - Confirmar novos KPI cards e coluna variação na tabela do Relatório
@@ -164,7 +164,7 @@ Refatoração incremental tela a tela, do menor para o maior risco. Cada fase ma
     - Preservar: todo código de `ProjectionCard`, `AttentionList`, `ComparisonTable`, `GoalProgressPanel`, seletor de período, botão PDF
     - _Requisitos: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 10.1, 10.5_
 
-- [~] 12. Checkpoint — Fase 3 concluída
+- [x] 12. Checkpoint — Fase 3 concluída
   - Verificar que o app compila e a tela Analytics renderiza com KPI strip + novos cards
   - Confirmar que não há células vazias visíveis no grid do Analytics
   - Garantir que todos os testes existentes passam, perguntar ao usuário se houver dúvidas
@@ -209,7 +209,7 @@ Refatoração incremental tela a tela, do menor para o maior risco. Cada fase ma
     - Adicionar `.chipRow` com `display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px`
     - _Requisitos: 12.4, 18.2_
 
-- [~] 15. Checkpoint — Fase 4 concluída
+- [x] 15. Checkpoint — Fase 4 concluída
   - Verificar que o app compila e a tela Transações renderiza com agrupamento temporal e chips
   - Confirmar que clicar em chip filtra as transações imediatamente
   - Confirmar que mini-indicadores no cabeçalho mostram totais corretos
@@ -361,8 +361,8 @@ Refatoração incremental tela a tela, do menor para o maior risco. Cada fase ma
     - Remover do JSX: `SummaryCards`, `TransactionList`, `Paginator`, `PeriodSelector` (substituídos pelos novos componentes)
     - _Requisitos: 6.1, 7.1, 8.1_
 
-- [ ] 24. Testes unitários das funções utilitárias
-  - [ ]* 24.1 Criar testes para `financialCalculations.ts`
+- [x] 24. Testes unitários das funções utilitárias
+  - [x] 24.1 Criar testes para `financialCalculations.ts`
     - Testar `getTemporalLabel`: 5 ramos (Hoje, Ontem, Esta Semana, Este Mês, mês anterior)
     - Testar `calcNextDue`: `paid_installments = 0`, `= 1`, `= N`
     - Testar `calcSparkline`: tipos income/expense/balance e array vazio
