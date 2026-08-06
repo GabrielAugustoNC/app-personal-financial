@@ -7,6 +7,7 @@ import (
 
 	"github.com/user/financas-api/models"
 	"go.mongodb.org/mongo-driver/bson"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/mongo"
 )
 
@@ -20,23 +21,25 @@ func NewMongoAnnualReportRepository(db *mongo.Database) *MongoAnnualReportReposi
 	return &MongoAnnualReportRepository{transactions: db.Collection("transactions")}
 }
 
-// GetAnnualReport agrega todas as métricas do ano solicitado em uma única query.
-func (r *MongoAnnualReportRepository) GetAnnualReport(ctx context.Context, year int) (*models.AnnualReport, error) {
+// GetAnnualReport agrega todas as métricas do ano solicitado em uma única query,
+// restrita ao usuário autenticado.
+func (r *MongoAnnualReportRepository) GetAnnualReport(ctx context.Context, userID primitive.ObjectID, year int) (*models.AnnualReport, error) {
 	yearStart := time.Date(year, 1, 1, 0, 0, 0, 0, time.UTC)
-	yearEnd   := time.Date(year+1, 1, 1, 0, 0, 0, 0, time.UTC)
+	yearEnd := time.Date(year+1, 1, 1, 0, 0, 0, 0, time.UTC)
 
 	// ---- Pipeline: agrupa receitas e despesas por mês ----
 	monthPipeline := mongo.Pipeline{
 		{{Key: "$match", Value: bson.D{
+			{Key: "user_id", Value: userID},
 			{Key: "date", Value: bson.D{
 				{Key: "$gte", Value: yearStart},
-				{Key: "$lt",  Value: yearEnd},
+				{Key: "$lt", Value: yearEnd},
 			}},
 		}}},
 		{{Key: "$group", Value: bson.D{
 			{Key: "_id", Value: bson.D{
 				{Key: "month", Value: bson.D{{Key: "$month", Value: "$date"}}},
-				{Key: "type",  Value: "$type"},
+				{Key: "type", Value: "$type"},
 			}},
 			{Key: "total", Value: bson.D{{Key: "$sum", Value: "$amount"}}},
 		}}},
@@ -78,16 +81,17 @@ func (r *MongoAnnualReportRepository) GetAnnualReport(ctx context.Context, year 
 	// ---- Pipeline: top 5 categorias do ano ----
 	catPipeline := mongo.Pipeline{
 		{{Key: "$match", Value: bson.D{
+			{Key: "user_id", Value: userID},
 			{Key: "type", Value: "expense"},
 			{Key: "date", Value: bson.D{
 				{Key: "$gte", Value: yearStart},
-				{Key: "$lt",  Value: yearEnd},
+				{Key: "$lt", Value: yearEnd},
 			}},
 		}}},
 		{{Key: "$group", Value: bson.D{
-			{Key: "_id",   Value: "$category"},
+			{Key: "_id", Value: "$category"},
 			{Key: "amount", Value: bson.D{{Key: "$sum", Value: "$amount"}}},
-			{Key: "count",  Value: bson.D{{Key: "$sum", Value: 1}}},
+			{Key: "count", Value: bson.D{{Key: "$sum", Value: 1}}},
 		}}},
 		{{Key: "$sort", Value: bson.D{{Key: "amount", Value: -1}}}},
 		{{Key: "$limit", Value: 5}},
@@ -128,7 +132,7 @@ func (r *MongoAnnualReportRepository) GetAnnualReport(ctx context.Context, year 
 
 		activeMonths++
 		balance := d.Income - d.Expense
-		totalIncome   += d.Income
+		totalIncome += d.Income
 		totalExpenses += d.Expense
 
 		if balance > 0 {
@@ -155,9 +159,9 @@ func (r *MongoAnnualReportRepository) GetAnnualReport(ctx context.Context, year 
 	}
 
 	// Totais e médias
-	report.TotalIncome   = math.Round(totalIncome*100) / 100
+	report.TotalIncome = math.Round(totalIncome*100) / 100
 	report.TotalExpenses = math.Round(totalExpenses*100) / 100
-	report.NetBalance    = math.Round((totalIncome-totalExpenses)*100) / 100
+	report.NetBalance = math.Round((totalIncome-totalExpenses)*100) / 100
 	report.PositiveMonths = positiveMonths
 	report.NegativeMonths = negativeMonths
 
@@ -166,12 +170,16 @@ func (r *MongoAnnualReportRepository) GetAnnualReport(ctx context.Context, year 
 		report.SavingsRate = math.Round(savings*10) / 10
 	}
 	if activeMonths > 0 {
-		report.AvgMonthlyIncome  = math.Round((totalIncome/float64(activeMonths))*100) / 100
+		report.AvgMonthlyIncome = math.Round((totalIncome/float64(activeMonths))*100) / 100
 		report.AvgMonthlyExpense = math.Round((totalExpenses/float64(activeMonths))*100) / 100
 	}
 
-	if bestMonth  != nil { report.BestMonth  = *bestMonth  }
-	if worstMonth != nil { report.WorstMonth = *worstMonth }
+	if bestMonth != nil {
+		report.BestMonth = *bestMonth
+	}
+	if worstMonth != nil {
+		report.WorstMonth = *worstMonth
+	}
 
 	// Top categorias com percentual
 	for _, cat := range rawCats {

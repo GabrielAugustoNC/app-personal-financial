@@ -1,22 +1,59 @@
 // ============================================================
 // CategoryDonut — PieChart donut de distribuição de despesas.
-// Top 6 categorias + "Outros". Label central com total.
-// Legenda customizada à direita.
+// Calcula o breakdown localmente a partir das transações filtradas,
+// respeitando o MonthSelector. Top 6 categorias + "Outros".
 // ============================================================
 
+import { useMemo } from 'react';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
-import type { CategoryBreakdown } from '@/types/analytics';
+import type { Transaction } from '@/types/index';
 import { formatCurrency } from '@/utils/format';
 import styles from './CategoryDonut.module.scss';
 
 const COLORS = ['#7C6AF7','#00D9A3','#FF5B7F','#60A5FA','#F59E0B','#EC4899','#8888AA'];
 
 interface CategoryDonutProps {
-  breakdown : CategoryBreakdown[];
-  isLoading?: boolean;
+  transactions: Transaction[];   // filtered transactions (respects MonthSelector)
+  isLoading?  : boolean;
 }
 
-export function CategoryDonut({ breakdown, isLoading }: CategoryDonutProps) {
+interface LocalBreakdown {
+  category  : string;
+  amount    : number;
+  percentage: number;
+  count     : number;
+}
+
+function computeBreakdown(transactions: Transaction[]): LocalBreakdown[] {
+  const expenses = transactions.filter(t => t.type === 'expense');
+  if (expenses.length === 0) return [];
+
+  // Group by category
+  const map = new Map<string, { amount: number; count: number }>();
+  for (const t of expenses) {
+    const cat = t.category || 'Sem categoria';
+    const cur = map.get(cat) ?? { amount: 0, count: 0 };
+    map.set(cat, { amount: cur.amount + t.amount, count: cur.count + 1 });
+  }
+
+  const total = [...map.values()].reduce((s, v) => s + v.amount, 0);
+
+  // Convert to array and sort by amount descending
+  const sorted: LocalBreakdown[] = [...map.entries()]
+    .map(([category, v]) => ({
+      category,
+      amount    : Math.round(v.amount * 100) / 100,
+      percentage: total > 0 ? Math.round((v.amount / total) * 1000) / 10 : 0,
+      count     : v.count,
+    }))
+    .sort((a, b) => b.amount - a.amount);
+
+  return sorted;
+}
+
+export function CategoryDonut({ transactions, isLoading }: CategoryDonutProps) {
+  const breakdown = useMemo(() => computeBreakdown(transactions), [transactions]);
+
   if (isLoading) {
     return (
       <div className={styles.card}>
@@ -43,14 +80,14 @@ export function CategoryDonut({ breakdown, isLoading }: CategoryDonutProps) {
         ...top,
         {
           category  : 'Outros',
-          amount    : rest.reduce((s, c) => s + c.amount, 0),
-          percentage: 0,
+          amount    : Math.round(rest.reduce((s, c) => s + c.amount, 0) * 100) / 100,
+          percentage: Math.round(rest.reduce((s, c) => s + c.percentage, 0) * 10) / 10,
           count     : rest.reduce((s, c) => s + c.count, 0),
         },
       ]
     : top;
 
-  const total = data.reduce((s, c) => s + c.amount, 0);
+  const total = breakdown.reduce((s, c) => s + c.amount, 0);
 
   return (
     <div className={styles.card}>
@@ -74,7 +111,7 @@ export function CategoryDonut({ breakdown, isLoading }: CategoryDonutProps) {
               ))}
             </Pie>
 
-            {/* Label central — textos SVG direto no PieChart, fora do <Pie> */}
+            {/* Label central */}
             <text
               x="50%"
               y="50%"
@@ -97,6 +134,7 @@ export function CategoryDonut({ breakdown, isLoading }: CategoryDonutProps) {
               total
             </text>
 
+            {/* Tooltip — explicit dark mode compatible styles */}
             <Tooltip
               formatter={(v: number, name: string) => [formatCurrency(v), name]}
               contentStyle={{
@@ -106,6 +144,9 @@ export function CategoryDonut({ breakdown, isLoading }: CategoryDonutProps) {
                 fontSize    : 12,
                 color       : 'var(--color-text-primary)',
               }}
+              itemStyle={{ color: 'var(--color-text-secondary)' }}
+              labelStyle={{ color: 'var(--color-text-primary)' }}
+              wrapperStyle={{ zIndex: 1000 }}
             />
           </PieChart>
         </ResponsiveContainer>

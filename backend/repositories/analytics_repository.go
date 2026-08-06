@@ -39,8 +39,9 @@ func (r *MongoAnalyticsRepository) GetMonthComparison(ctx context.Context, userI
 	lastMonthStart := time.Date(now.Year(), now.Month()-1, 1, 0, 0, 0, 0, time.UTC)
 
 	pipeline := mongo.Pipeline{
-		// Filtra os últimos 2 meses
+		// Filtra os últimos 2 meses — restrito ao usuário autenticado
 		{{Key: "$match", Value: bson.D{
+			{Key: "user_id", Value: userID},
 			{Key: "date", Value: bson.D{{Key: "$gte", Value: lastMonthStart}}},
 		}}},
 		// Agrupa por title + type + category + mês
@@ -153,7 +154,9 @@ type cardSubItem struct {
 // Faturas sem detalhes são mantidas como "Cartão de Crédito" normalmente.
 func (r *MongoAnalyticsRepository) GetCategoryBreakdown(ctx context.Context, userID primitive.ObjectID, months int) ([]models.CategoryBreakdown, error) {
 	now := time.Now()
-	if months < 1 { months = 1 }
+	if months < 1 {
+		months = 1
+	}
 	monthStart := time.Date(now.Year(), now.Month()-time.Month(months-1), 1, 0, 0, 0, 0, time.UTC)
 
 	// ---- Passo 1: busca todas as despesas do mês com seu ID e categoria ----
@@ -187,8 +190,8 @@ func (r *MongoAnalyticsRepository) GetCategoryBreakdown(ctx context.Context, use
 		return nil, err
 	}
 
-	// ---- Passo 2: busca todos os card_details disponíveis ----
-	detailsCursor, err := r.cardDetails.Find(ctx, bson.M{})
+	// ---- Passo 2: busca os card_details do mesmo usuário ----
+	detailsCursor, err := r.cardDetails.Find(ctx, bson.M{"user_id": userID})
 	if err != nil {
 		return nil, err
 	}
@@ -277,6 +280,7 @@ func (r *MongoAnalyticsRepository) GetCategoryBreakdown(ctx context.Context, use
 
 	return breakdown, nil
 }
+
 // GetMonthlyEvolution retorna receitas e despesas dos últimos N meses.
 func (r *MongoAnalyticsRepository) GetMonthlyEvolution(ctx context.Context, userID primitive.ObjectID, months int) ([]models.MonthlyEvolution, error) {
 	now := time.Now()
@@ -284,6 +288,7 @@ func (r *MongoAnalyticsRepository) GetMonthlyEvolution(ctx context.Context, user
 
 	pipeline := mongo.Pipeline{
 		{{Key: "$match", Value: bson.D{
+			{Key: "user_id", Value: userID},
 			{Key: "date", Value: bson.D{{Key: "$gte", Value: since}}},
 		}}},
 		{{Key: "$group", Value: bson.D{
@@ -348,10 +353,10 @@ func (r *MongoAnalyticsRepository) GetMonthlyEvolution(ctx context.Context, user
 		if m, ok := monthMap[key]; ok {
 			// Só inclui o mês se tiver pelo menos uma receita ou despesa
 			if m.Income > 0 || m.Expenses > 0 {
-				m.Balance  = math.Round((m.Income-m.Expenses)*100) / 100
-				m.Income   = math.Round(m.Income*100) / 100
+				m.Balance = math.Round((m.Income-m.Expenses)*100) / 100
+				m.Income = math.Round(m.Income*100) / 100
 				m.Expenses = math.Round(m.Expenses*100) / 100
-				evolution  = append(evolution, *m)
+				evolution = append(evolution, *m)
 			}
 		}
 	}
@@ -367,6 +372,7 @@ func (r *MongoAnalyticsRepository) GetTopExpenses(ctx context.Context, userID pr
 
 	pipeline := mongo.Pipeline{
 		{{Key: "$match", Value: bson.D{
+			{Key: "user_id", Value: userID},
 			{Key: "type", Value: "expense"},
 			{Key: "date", Value: bson.D{{Key: "$gte", Value: lastMonthStart}}},
 		}}},

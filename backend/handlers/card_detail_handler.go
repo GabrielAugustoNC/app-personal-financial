@@ -4,10 +4,10 @@ import (
 	"math"
 	"net/http"
 
+	"github.com/gin-gonic/gin"
 	"github.com/user/financas-api/middleware"
 	"github.com/user/financas-api/models"
 	"github.com/user/financas-api/repositories"
-	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
@@ -21,11 +21,23 @@ func NewCardDetailHandler(repo *repositories.MongoCardDetailRepository) *CardDet
 
 // GET /api/transactions/:id/card-details
 func (h *CardDetailHandler) GetByTransaction(c *gin.Context) {
-	txID, err := primitive.ObjectIDFromHex(c.Param("id"))
-	if err != nil { c.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"}); return }
+	userID, err := middleware.GetUserID(c)
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		return
+	}
 
-	detail, err := h.repo.FindByTransactionID(c.Request.Context(), txID)
-	if err != nil { c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()}); return }
+	txID, err := primitive.ObjectIDFromHex(c.Param("id"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"})
+		return
+	}
+
+	detail, err := h.repo.FindByTransactionID(c.Request.Context(), userID, txID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": detail})
 }
 
@@ -34,17 +46,25 @@ func (h *CardDetailHandler) GetByTransaction(c *gin.Context) {
 // calcula totais e persiste como detalhe da fatura.
 func (h *CardDetailHandler) Import(c *gin.Context) {
 	userID, err := middleware.GetUserID(c)
-	if err != nil { c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()}); return }
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
+		return
+	}
 
 	txID, err := primitive.ObjectIDFromHex(c.Param("id"))
-	if err != nil { c.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"}); return }
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "ID inválido"})
+		return
+	}
 
 	var input models.ImportCardDetailInput
 	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()}); return
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
 	}
 	if len(input.Items) == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "nenhum item recebido"}); return
+		c.JSON(http.StatusBadRequest, gin.H{"error": "nenhum item recebido"})
+		return
 	}
 
 	// Calcula o total alocado (soma dos itens importados)
@@ -64,6 +84,9 @@ func (h *CardDetailHandler) Import(c *gin.Context) {
 	}
 
 	saved, err := h.repo.Upsert(c.Request.Context(), detail)
-	if err != nil { c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()}); return }
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "data": saved})
 }

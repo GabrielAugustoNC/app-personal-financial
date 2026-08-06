@@ -1,13 +1,9 @@
 // ============================================================
-// Dashboard — tela principal com lista paginada de transações.
+// Dashboard — tela principal com resumo financeiro.
 //
 // Fluxo de dados:
 //   useTransactions.getAll(filtro) → allTransactions (completo, para gráfico)
 //   filterByPeriod(allTransactions) → periodFiltered (para cards e chart)
-//   paginação client-side sobre periodFiltered → paginatedItems (para lista)
-//
-// O Paginator opera sobre periodFiltered — não sobre allTransactions —
-// para que o contador e as páginas reflitam o período selecionado.
 // ============================================================
 
 import { useEffect, useMemo, useState } from 'react';
@@ -19,7 +15,7 @@ import type {
   TransactionType,
   TransactionSummary,
 } from '@/types';
-import { useTransactions, PAGE_SIZE } from '@/hooks/useTransactions';
+import { useTransactions } from '@/hooks/useTransactions';
 import { useCategories }        from '@/hooks/useCategories';
 import { useAnalytics }         from '@/hooks/useAnalytics';
 import { commitmentService }    from '@/services/commitmentService';
@@ -35,9 +31,7 @@ import { MonthSelector } from '@/components/MonthSelector/MonthSelector';
 import type { MonthSelection } from '@/types/wallet';
 import { TransactionForm }      from '@/components/TransactionForm/TransactionForm';
 import { InsightCard }           from './InsightCard';
-import { TransactionGroup }      from './TransactionGroup';
 import { UpcomingCommitments }   from './UpcomingCommitments';
-import { Paginator }            from '@/components/Paginator/Paginator';
 import { CardDetailModal }      from '@/components/CardDetailModal/CardDetailModal';
 import { NotificationBanner }   from '@/components/NotificationBanner/NotificationBanner';
 import { formatCurrency } from '@/utils/format';
@@ -50,7 +44,6 @@ import { KpiCard }           from './KpiCard';
 import { CashFlowChart }     from './CashFlowChart';
 import { CategoryDonut }     from './CategoryDonut';
 import { WaterfallChart }    from './WaterfallChart';
-import { FinancialHeatmap }  from './FinancialHeatmap';
 import { FinancialCalendar } from './FinancialCalendar';
 import {
   TrendingUp, TrendingDown, Wallet, PiggyBank,
@@ -121,8 +114,6 @@ export function Dashboard() {
   const [draft, setDraft]                   = useState<FilterDraft>(EMPTY_DRAFT);
   const [quickFilter, setQuickFilter]       = useState<TransactionFilter>({});
   const [cardDetailTarget, setCardDetailTarget] = useState<Transaction | null>(null);
-  // Página atual é gerenciada localmente sobre o slice de periodFiltered
-  const [currentPage, setCurrentPage]       = useState<number>(1);
 
   const { expenseCategories: expCats, incomeCategories: incCats } = useCategories();
   const activeCount    = countActiveFilters(draft);
@@ -175,15 +166,8 @@ export function Dashboard() {
     [allTransactions, monthSelection]
   );
 
-  // 2. Paginação client-side sobre periodFiltered
+  // 2. Resumo calculado sobre periodFiltered (reflete período + filtros)
   const totalItems = periodFiltered.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  const paginatedItems = useMemo(() => {
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return periodFiltered.slice(start, start + PAGE_SIZE);
-  }, [periodFiltered, currentPage]);
-
-  // 3. Resumo calculado sobre periodFiltered (reflete período + filtros)
   const periodSummary = useMemo(
     () => computeSummary(periodFiltered),
     [periodFiltered]
@@ -207,7 +191,6 @@ export function Dashboard() {
     setDraft(EMPTY_DRAFT);
     setFilterOpen(false);
     setFilter(filter);
-    setCurrentPage(1);
   }
 
   function isQuickActive(filter: TransactionFilter): boolean {
@@ -224,18 +207,15 @@ export function Dashboard() {
     setQuickFilter({});
     setFilter(draftToFilter(draft));
     setFilterOpen(false);
-    setCurrentPage(1);
   }
 
   function clearFilters(): void {
     setDraft(EMPTY_DRAFT);
     setQuickFilter({});
     setFilter({});
-    setCurrentPage(1);
   }
 
   function openCreate(): void { setEditTarget(null); setModalMode('create'); }
-  function openEdit(t: Transaction): void { setEditTarget(t); setModalMode('edit'); }
   function closeModal(): void { setModalMode(null); setEditTarget(null); }
 
   async function handleSubmit(input: CreateTransactionInput | UpdateTransactionInput): Promise<void> {
@@ -271,7 +251,7 @@ export function Dashboard() {
           </div>
           <MonthSelector
             selection={monthSelection}
-            onChange={(s) => { setMonthSelection(s); setCurrentPage(1); }}
+            onChange={(s) => { setMonthSelection(s); }}
             transactions={allTransactions}
           />
           <div className={styles.divider} />
@@ -388,17 +368,16 @@ export function Dashboard() {
       {/* S3 — Donut de Categorias + GoalProgress (3fr + 2fr) */}
       <div className={styles.midGrid}>
         <CategoryDonut
-          breakdown={analyticsData?.category_breakdown ?? []}
-          isLoading={overview.status === 'loading'}
+          transactions={periodFiltered}
+          isLoading={isLoading}
         />
         <div className={styles.premiumCard}>
           <GoalProgressPanel />
         </div>
       </div>
 
-      {/* S4 — Heatmap + Waterfall + Calendar (3 colunas) */}
-      <div className={styles.bottomGrid3}>
-        <FinancialHeatmap transactions={allTransactions} />
+      {/* S4 — Waterfall + Calendar (2 colunas) */}
+      <div className={styles.bottomGrid2}>
         <div className={styles.premiumCard}>
           <WaterfallChart
             income={totalIncome}
@@ -419,35 +398,12 @@ export function Dashboard() {
         commitments={commitments}
       />
 
-      {/* S6 + S7 — Transações agrupadas + Próximos Compromissos */}
-      <div className={styles.transactionsRow}>
-        {/* S6 — TransactionGroup */}
-        <div className={styles.premiumCard}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <h2 className={styles.sectionTitle}>Últimas Transações</h2>
-            <span className={styles.count}>{totalItems} itens</span>
-          </div>
-          <TransactionGroup
-            transactions={paginatedItems}
-            maxItems={PAGE_SIZE}
-            onEdit={openEdit}
-          />
-          <Paginator
-            page={currentPage}
-            totalPages={totalPages}
-            total={totalItems}
-            limit={PAGE_SIZE}
-            onChange={setCurrentPage}
-          />
-        </div>
-
-        {/* S7 — UpcomingCommitments */}
-        <UpcomingCommitments
-          commitments={commitments}
-          onPay={handlePayInstallment}
-          isLoading={commitmentsLoading}
-        />
-      </div>
+      {/* S6 — Todos os Compromissos (full width) */}
+      <UpcomingCommitments
+        commitments={commitments}
+        onPay={handlePayInstallment}
+        isLoading={commitmentsLoading}
+      />
 
       {/* Modais */}
       {modalMode && (

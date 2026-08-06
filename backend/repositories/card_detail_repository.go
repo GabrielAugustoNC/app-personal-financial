@@ -21,11 +21,15 @@ func NewMongoCardDetailRepository(db *mongo.Database) *MongoCardDetailRepository
 	return &MongoCardDetailRepository{collection: db.Collection("card_details")}
 }
 
-// FindByTransactionID busca o documento de detalhe de uma fatura.
+// FindByTransactionID busca o documento de detalhe de uma fatura,
+// verificando que pertence ao usuário autenticado.
 // Retorna (nil, nil) quando não existir ainda — comportamento intencional.
-func (r *MongoCardDetailRepository) FindByTransactionID(ctx context.Context, transactionID primitive.ObjectID) (*models.CardDetail, error) {
+func (r *MongoCardDetailRepository) FindByTransactionID(ctx context.Context, userID primitive.ObjectID, transactionID primitive.ObjectID) (*models.CardDetail, error) {
 	var detail models.CardDetail
-	err := r.collection.FindOne(ctx, bson.M{"transaction_id": transactionID}).Decode(&detail)
+	err := r.collection.FindOne(ctx, bson.M{
+		"transaction_id": transactionID,
+		"user_id":        userID,
+	}).Decode(&detail)
 	if err == mongo.ErrNoDocuments {
 		return nil, nil
 	}

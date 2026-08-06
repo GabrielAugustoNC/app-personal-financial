@@ -19,12 +19,11 @@ interface UpcomingCommitmentsProps {
 export function UpcomingCommitments({ commitments, onPay, isLoading }: UpcomingCommitmentsProps) {
   const [paying, setPaying] = useState<string | null>(null);
 
-  // Filtrar ativos, ordenar pelo vencimento mais próximo, pegar top 3
+  // Filtrar ativos e ordenar pelo vencimento mais próximo
   const sorted = commitments
     .filter(c => c.status === 'active')
     .map(c => ({ ...c, days: daysUntilDue(c), nextDue: calcNextDue(c) }))
-    .sort((a, b) => a.days - b.days)
-    .slice(0, 3);
+    .sort((a, b) => a.days - b.days);
 
   // Ocultar completamente se não houver compromissos ativos
   if (!isLoading && sorted.length === 0) return null;
@@ -46,7 +45,7 @@ export function UpcomingCommitments({ commitments, onPay, isLoading }: UpcomingC
 
       {isLoading ? (
         <div className={styles.skeletonList}>
-          {Array.from({ length: 3 }).map((_, i) => (
+          {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="skeleton" style={{ height: 72, borderRadius: 10, animationDelay: `${i * 0.08}s` }} />
           ))}
         </div>

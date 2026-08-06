@@ -27,7 +27,9 @@ func NewGoalService(repo interfaces.GoalRepository, txRepo interfaces.Transactio
 // calculado a partir das despesas da categoria no mes atual.
 func (s *goalService) GetAll(ctx context.Context, userID primitive.ObjectID) ([]models.GoalProgress, error) {
 	goals, err := s.repository.FindAll(ctx, bson.M{"user_id": userID})
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 
 	// Busca todas as despesas do mes atual de uma vez (mais eficiente
 	// que uma query por meta) e agrupa o total gasto por categoria.
@@ -39,7 +41,9 @@ func (s *goalService) GetAll(ctx context.Context, userID primitive.ObjectID) ([]
 		"type":    "expense",
 		"date":    bson.M{"$gte": monthStart},
 	})
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 
 	spentByCategory := make(map[string]float64)
 	for _, tx := range expenses {
@@ -85,6 +89,18 @@ func (s *goalService) Upsert(ctx context.Context, userID primitive.ObjectID, inp
 
 func (s *goalService) Delete(ctx context.Context, userID primitive.ObjectID, id string) error {
 	objID, err := primitive.ObjectIDFromHex(id)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
+
+	// FindAll with user_id + _id filter to confirm ownership before deleting.
+	goals, err := s.repository.FindAll(ctx, bson.M{"user_id": userID, "_id": objID})
+	if err != nil {
+		return err
+	}
+	if len(goals) == 0 {
+		return interfaces.ErrNotFound
+	}
+
 	return s.repository.Delete(ctx, objID)
 }

@@ -32,22 +32,13 @@
   @include tablet { grid-template-columns: 1fr; }
 }
 
-// S4 — Heatmap + Waterfall + Calendar (3 colunas iguais)
-.bottomGrid3 {
+// S4 — Waterfall + Calendar (2 colunas iguais)
+.bottomGrid2 {
   display              : grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr;
   gap                  : 20px;
 
   @include tablet { grid-template-columns: 1fr; }
-}
-
-// S6+S7 — Transações + Compromissos (1fr + 320px fixo)
-.transactionsRow {
-  display              : grid;
-  grid-template-columns: 1fr 320px;
-  gap                  : 20px;
-
-  @media (max-width: 1024px) { grid-template-columns: 1fr; }
 }
 
 // Card genérico premium

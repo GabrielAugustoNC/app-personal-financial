@@ -14,7 +14,9 @@ import type { MonthSelection }   from '@/types/wallet';
 import { useTransactions }       from '@/hooks/useTransactions';
 import {
   getDefaultMonthSelection,
+  filterByMonthSelection,
 } from '@/utils/financialCalculations';
+import type { Transaction } from '@/types/index';
 import { generatePDFReport }    from '@/utils/reportGenerator';
 import { PERIOD_OPTIONS } from '@/types/wallet';
 import { AnalyticsKpiStrip } from './AnalyticsKpiStrip';
@@ -223,6 +225,94 @@ export function AnalyticsDashboard() {
     }
   }, [allTransactions]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ---- Data filtrada pelo MonthSelector ----
+  const filteredTxs = filterByMonthSelection(allTransactions, monthSelection);
+
+  // Evolução mensal calculada localmente a partir das transações filtradas
+  const localEvolution = (() => {
+    const MONTH_LABELS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    const map = new Map<string, { income: number; expenses: number; month: string; year: number; sortKey: number }>();
+    for (const t of filteredTxs) {
+      const d   = new Date(t.date);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2,'0')}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          income  : 0,
+          expenses: 0,
+          month   : MONTH_LABELS[d.getMonth()],
+          year    : d.getFullYear(),
+          sortKey : d.getFullYear() * 100 + d.getMonth(),
+        });
+      }
+      const e = map.get(key)!;
+      if (t.type === 'income')  e.income   += t.amount;
+      if (t.type === 'expense') e.expenses += t.amount;
+    }
+    return [...map.values()]
+      .sort((a, b) => a.sortKey - b.sortKey)
+      .map(m => ({ ...m, balance: Math.round((m.income - m.expenses) * 100) / 100 }));
+  })();
+
+  // Category breakdown calculado localmente
+  const localCategoryBreakdown = (() => {
+    const expenses = filteredTxs.filter((t: Transaction) => t.type === 'expense');
+    const catMap = new Map<string, { amount: number; count: number }>();
+    for (const t of expenses) {
+      const cat = t.category || 'Sem categoria';
+      const cur = catMap.get(cat) ?? { amount: 0, count: 0 };
+      catMap.set(cat, { amount: cur.amount + t.amount, count: cur.count + 1 });
+    }
+    const totalExp = [...catMap.values()].reduce((s, v) => s + v.amount, 0);
+    return [...catMap.entries()]
+      .map(([category, v]) => ({
+        category,
+        amount    : Math.round(v.amount * 100) / 100,
+        percentage: totalExp > 0 ? Math.round((v.amount / totalExp) * 1000) / 10 : 0,
+        count     : v.count,
+      }))
+      .sort((a, b) => b.amount - a.amount);
+  })();
+
+  // Top 5 expenses/incomes computed locally
+  const localTopExpenses: TopItem[] = (() => {
+    const byTitle = new Map<string, { amount: number; category: string }>();
+    for (const t of filteredTxs.filter((x: Transaction) => x.type === 'expense')) {
+      const cur = byTitle.get(t.title) ?? { amount: 0, category: t.category };
+      byTitle.set(t.title, { amount: cur.amount + t.amount, category: t.category });
+    }
+    return [...byTitle.entries()]
+      .sort((a, b) => b[1].amount - a[1].amount)
+      .slice(0, 5)
+      .map(([title, v]) => ({ title, category: v.category, amount: Math.round(v.amount * 100) / 100, change: 0, trend: 'stable' as const, type: 'expense' as const }));
+  })();
+
+  const localTopIncomes: TopItem[] = (() => {
+    const byTitle = new Map<string, { amount: number; category: string }>();
+    for (const t of filteredTxs.filter((x: Transaction) => x.type === 'income')) {
+      const cur = byTitle.get(t.title) ?? { amount: 0, category: t.category };
+      byTitle.set(t.title, { amount: cur.amount + t.amount, category: t.category });
+    }
+    return [...byTitle.entries()]
+      .sort((a, b) => b[1].amount - a[1].amount)
+      .slice(0, 5)
+      .map(([title, v]) => ({ title, category: v.category, amount: Math.round(v.amount * 100) / 100, change: 0, trend: 'stable' as const, type: 'income' as const }));
+  })();
+
+  // KPI strip totals from filtered transactions
+  const localTotalIncome   = filteredTxs.filter((t: Transaction) => t.type === 'income').reduce((s: number, t: Transaction) => s + t.amount, 0);
+  const localTotalExpenses = filteredTxs.filter((t: Transaction) => t.type === 'expense').reduce((s: number, t: Transaction) => s + t.amount, 0);
+  const localBalance       = Math.round((localTotalIncome - localTotalExpenses) * 100) / 100;
+
+  // Radial data for savings rate chart
+  const localRadialData = localEvolution.map(m => ({
+    name: m.month,
+    rate: m.income > 0 ? Math.round(Math.max(0, ((m.income - m.expenses) / m.income) * 100)) : 0,
+  }));
+
+  // WaterfallChart data — use totals from filtered transactions
+  const localWaterfallIncome   = localTotalIncome;
+  const localWaterfallExpenses = localTotalExpenses;
+  const localWaterfallBalance  = localBalance;
   if (isLoading) {
     return (
       <div className={styles.dashboard}>
@@ -248,62 +338,8 @@ export function AnalyticsDashboard() {
 
   if (!data) return null;
 
-  // Filtra meses sem dados (segunda linha de defesa — o backend já filtra,
-  // mas garantimos aqui caso algum mês zerado passe pela aggregation)
-  const activeEvolution = data.monthly_evolution.filter(
-    m => m.income > 0 || m.expenses > 0
-  );
-
-  // Top 5 despesas e receitas derivadas do month_comparison
-  const topExpenses: TopItem[] = data.month_comparison
-    .filter(c => c.type === 'expense' && c.current_month > 0)
-    .sort((a, b) => b.current_month - a.current_month)
-    .slice(0, 5)
-    .map(c => ({
-      title   : c.title,
-      category: c.category,
-      amount  : c.current_month,
-      change  : c.diff_pct,
-      trend   : c.trend,
-      type    : 'expense' as const,
-    }));
-
-  const topIncomes: TopItem[] = data.month_comparison
-    .filter(c => c.type === 'income' && c.current_month > 0)
-    .sort((a, b) => b.current_month - a.current_month)
-    .slice(0, 5)
-    .map(c => ({
-      title   : c.title,
-      category: c.category,
-      amount  : c.current_month,
-      change  : c.diff_pct,
-      trend   : c.trend,
-      type    : 'income' as const,
-    }));
-
-  // Totais do mês atual para WaterfallChart
-  const currentMonthIncome   = activeEvolution.length > 0 ? activeEvolution[activeEvolution.length - 1].income   : 0;
-  const currentMonthExpenses = activeEvolution.length > 0 ? activeEvolution[activeEvolution.length - 1].expenses : 0;
-  const currentMonthBalance  = currentMonthIncome - currentMonthExpenses;
-
-  // Rótulo legível do período atual para exibir no subtítulo
+  // Rótulo legível do período atual para o PDF export
   const periodLabel = PERIOD_OPTIONS.find(o => o.value === period)?.label ?? period;
-
-  // Prepara dados do donut (top 6 categorias + "Outros")
-  const donutData = (() => {
-    const top = data.category_breakdown.slice(0, 6);
-    const rest = data.category_breakdown.slice(6);
-    if (rest.length === 0) return top;
-    const othersAmount = rest.reduce((s, c) => s + c.amount, 0);
-    const othersCount  = rest.reduce((s, c) => s + c.count, 0);
-    return [...top, { category: 'Outros', amount: othersAmount, percentage: 0, count: othersCount }];
-  })();
-
-  // Radial bar — savings rate por mês
-  const radialData = activeEvolution.map(m => ({
-    name     : m.month,
-    rate     : m.income > 0 ? Math.round(Math.max(0, ((m.income - m.expenses) / m.income) * 100)) : 0,
-  }));
 
   // Tooltip para gráficos monetários (barras e linha).
   // Formata todos os valores como moeda — usado no BarChart e LineChart.
@@ -355,7 +391,13 @@ export function AnalyticsDashboard() {
       <header className={styles.header}>
         <div>
           <h1 className={styles.pageTitle}>Analytics</h1>
-          <p className={styles.pageSubtitle}>Exibindo dados dos últimos {periodLabel} · meses sem dados são ignorados</p>
+          <p className={styles.pageSubtitle}>
+            {monthSelection.months.length === 0
+              ? 'Nenhum período selecionado'
+              : monthSelection.months.length === 1
+              ? `Exibindo ${['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][monthSelection.months[0]]} ${monthSelection.year}`
+              : `Exibindo ${monthSelection.months.length} meses de ${monthSelection.year}`}
+          </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <MonthSelector
@@ -403,9 +445,9 @@ export function AnalyticsDashboard() {
         {/* Gráfico de barras — evolução mensal */}
         <div className={`${styles.card} ${styles.span2}`}>
           <span className={styles.sectionLabel}>Evolução mensal</span>
-          {activeEvolution.length === 0 && <p className={styles.emptyMsg}>Sem dados no período selecionado.</p>}
-          {activeEvolution.length > 0 && <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={activeEvolution} barGap={4} barCategoryGap="28%">
+          {localEvolution.length === 0 && <p className={styles.emptyMsg}>Sem dados no período selecionado.</p>}
+          {localEvolution.length > 0 && <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={localEvolution} barGap={4} barCategoryGap="28%">
               <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
               <XAxis dataKey="month" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
@@ -420,12 +462,12 @@ export function AnalyticsDashboard() {
         {/* Donut — categorias de despesa */}
         <div className={`${styles.card} ${styles.span1}`}>
           <span className={styles.sectionLabel}>Despesas por categoria</span>
-          {donutData.length > 0 ? (
+          {localCategoryBreakdown.length > 0 ? (
             <>
               <ResponsiveContainer width="100%" height={180}>
                 <PieChart>
                   <Pie
-                    data={donutData}
+                    data={localCategoryBreakdown.slice(0, 7)}
                     dataKey="amount"
                     nameKey="category"
                     cx="50%" cy="50%"
@@ -434,7 +476,7 @@ export function AnalyticsDashboard() {
                     paddingAngle={2}
                     strokeWidth={0}
                   >
-                    {donutData.map((_, i) => (
+                    {localCategoryBreakdown.slice(0, 7).map((_, i) => (
                       <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
                     ))}
                   </Pie>
@@ -447,7 +489,7 @@ export function AnalyticsDashboard() {
                 </PieChart>
               </ResponsiveContainer>
               <div className={styles.donutLegend}>
-                {donutData.map((c, i) => (
+                {localCategoryBreakdown.slice(0, 7).map((c, i) => (
                   <div key={i} className={styles.donutLegendItem}>
                     <span className={styles.donutDot} style={{ background: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} />
                     <span className={styles.donutLabel}>{c.category}</span>
@@ -457,7 +499,7 @@ export function AnalyticsDashboard() {
               </div>
             </>
           ) : (
-            <p className={styles.emptyMsg}>Sem despesas neste mês.</p>
+            <p className={styles.emptyMsg}>Sem despesas no período selecionado.</p>
           )}
         </div>
 
@@ -465,7 +507,7 @@ export function AnalyticsDashboard() {
         <div className={`${styles.card} ${styles.spanFull}`}>
           <span className={styles.sectionLabel}>Gastos por categoria — visão geral</span>
           <CategoryOverview
-            breakdown={data.category_breakdown}
+            breakdown={localCategoryBreakdown}
             isLoading={false}
           />
         </div>
@@ -474,9 +516,9 @@ export function AnalyticsDashboard() {
         {/* Linha — saldo mensal */}
         <div className={`${styles.card} ${styles.span2}`}>
           <span className={styles.sectionLabel}>Saldo mês a mês</span>
-          {activeEvolution.length === 0 && <p className={styles.emptyMsg}>Sem dados no período selecionado.</p>}
-          {activeEvolution.length > 0 && <ResponsiveContainer width="100%" height={180}>
-            <LineChart data={activeEvolution}>
+          {localEvolution.length === 0 && <p className={styles.emptyMsg}>Sem dados no período selecionado.</p>}
+          {localEvolution.length > 0 && <ResponsiveContainer width="100%" height={180}>
+            <LineChart data={localEvolution}>
               <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
               <XAxis dataKey="month" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
@@ -498,7 +540,7 @@ export function AnalyticsDashboard() {
             <RadialBarChart
               cx="50%" cy="50%"
               innerRadius={20} outerRadius={80}
-              data={radialData}
+              data={localRadialData}
               startAngle={90} endAngle={-270}
             >
               <RadialBar
@@ -507,7 +549,7 @@ export function AnalyticsDashboard() {
                 background={{ fill: 'var(--color-bg-elevated)' }}
                 label={{ position: 'insideStart', fill: 'var(--color-text-muted)', fontSize: 10 }}
               >
-                {radialData.map((_, i) => (
+                {localRadialData.map((_, i) => (
                   <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
                 ))}
               </RadialBar>
@@ -541,16 +583,16 @@ export function AnalyticsDashboard() {
         <div className={`${styles.card} ${styles.span1}`}>
           <span className={styles.sectionLabel}>Fluxo do mês atual</span>
           <WaterfallChart
-            income={currentMonthIncome}
-            expenses={currentMonthExpenses}
-            balance={currentMonthBalance}
+            income={localWaterfallIncome}
+            expenses={localWaterfallExpenses}
+            balance={localWaterfallBalance}
           />
         </div>
 
         {/* Top 5 Despesas */}
         <div className={styles.span1}>
           <TopItemsList
-            items={topExpenses}
+            items={localTopExpenses}
             title="Top 5 Despesas"
             isLoading={false}
           />
@@ -559,7 +601,7 @@ export function AnalyticsDashboard() {
         {/* Top 5 Receitas */}
         <div className={styles.span1}>
           <TopItemsList
-            items={topIncomes}
+            items={localTopIncomes}
             title="Top 5 Receitas"
             isLoading={false}
           />
