@@ -30,7 +30,7 @@ export function WaterfallChart({ income, expenses, balance }: WaterfallChartProp
   return (
     <ResponsiveContainer width="100%" height={180}>
       <BarChart data={data} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-        <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" vertical={false} />
+        <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
         <XAxis
           dataKey="name"
           tick={{ fill: '#8888AA', fontSize: 11 }}
@@ -46,11 +46,13 @@ export function WaterfallChart({ income, expenses, balance }: WaterfallChartProp
         />
         <Tooltip
           contentStyle={{
-            background: 'var(--color-bg-modal)',
-            border: '1px solid var(--color-border-medium)',
+            background  : 'var(--color-bg-modal)',
+            border      : '1px solid var(--color-border-medium)',
             borderRadius: 10,
-            fontSize: 12,
+            fontSize    : 12,
+            color       : 'var(--color-text-primary)',
           }}
+          itemStyle={{ color: 'var(--color-text-secondary)' }}
           formatter={(v: number, _name: string, props: { payload?: { name: string } }) =>
             [`R$ ${v.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, props.payload?.name ?? '']
           }

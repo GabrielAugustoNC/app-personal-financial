@@ -104,6 +104,7 @@ export function CategoryDonut({ breakdown, isLoading }: CategoryDonutProps) {
                 border      : '1px solid var(--color-border-medium)',
                 borderRadius: 10,
                 fontSize    : 12,
+                color       : 'var(--color-text-primary)',
               }}
             />
           </PieChart>

@@ -312,7 +312,7 @@ export function RelatorioPage() {
             <h2 className={styles.cardTitle}>Evolução Mensal — {year}</h2>
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={report.monthly_breakdown ?? []} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
-                <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" />
+                <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" />
                 <XAxis dataKey="month" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis tickFormatter={(v: number) => formatCurrency(v)} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={90} />
                 <Tooltip
@@ -336,7 +336,7 @@ export function RelatorioPage() {
                 layout="vertical"
                 margin={{ top: 0, right: 16, left: 0, bottom: 0 }}
               >
-                <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" horizontal={false} />
+                <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" horizontal={false} />
                 <XAxis
                   type="number"
                   tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`}
@@ -353,7 +353,8 @@ export function RelatorioPage() {
                   width={32}
                 />
                 <Tooltip
-                  contentStyle={{ background: 'var(--color-bg-modal)', border: '1px solid var(--color-border-medium)', borderRadius: 10, fontSize: 12 }}
+                  contentStyle={{ background: 'var(--color-bg-modal)', border: '1px solid var(--color-border-medium)', borderRadius: 10, fontSize: 12, color: 'var(--color-text-primary)' }}
+                  itemStyle={{ color: 'var(--color-text-secondary)' }}
                   formatter={(v: number) => formatCurrency(v)}
                 />
                 <Bar dataKey="balance" name="Saldo" radius={[0, 4, 4, 0]}>

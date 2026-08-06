@@ -131,7 +131,7 @@ export function CashFlowChart({ transactions }: CashFlowChartProps) {
                 <stop offset="95%" stopColor="#E84D3D" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" vertical={false} />
+            <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
             <XAxis
               dataKey="label"
               tick={{ fill: '#8888AA', fontSize: 11 }}

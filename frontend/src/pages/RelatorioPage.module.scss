@@ -75,19 +75,20 @@
 // KPI Grid
 .kpiGrid {
   display              : grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap                  : 16px;
 }
 
 .kpiCard {
   @include flex-col;
   gap          : $space-3;
-  padding      : $space-6;
+  padding      : $space-5 $space-6;
   border-radius: $radius-xl;
   border       : 1px solid $color-border;
   background   : $color-bg-card;
   position     : relative;
   overflow     : hidden;
+  min-width    : 0;
   transition   : all $transition-base;
 
   &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: $radius-full; }
@@ -102,7 +103,17 @@
 .kpiHeader { @include flex-between; align-items: flex-start; }
 .kpiLabel  { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: $color-text-muted; }
 .kpiIcon   { @include flex-center; width: 34px; height: 34px; border-radius: $radius-md; flex-shrink: 0; transition: all $transition-base; }
-.kpiValue  { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; font-family: $font-mono; color: $color-text-primary; }
+.kpiValue  {
+  font-size    : 1.2rem;
+  font-weight  : 800;
+  letter-spacing: -0.03em;
+  font-family  : $font-mono;
+  color        : $color-text-primary;
+  white-space  : nowrap;
+  overflow     : hidden;
+  text-overflow: ellipsis;
+  min-width    : 0;
+}
 .kpiSub    { font-size: 0.7rem; color: $color-text-muted; }
 
 // Highlight row

@@ -385,7 +385,7 @@ export function AnalyticsDashboard() {
           {activeEvolution.length === 0 && <p className={styles.emptyMsg}>Sem dados no período selecionado.</p>}
           {activeEvolution.length > 0 && <ResponsiveContainer width="100%" height={220}>
             <BarChart data={activeEvolution} barGap={4} barCategoryGap="28%">
-              <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" vertical={false} />
+              <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
               <XAxis dataKey="month" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
               <Tooltip content={customTooltip as React.FC} />
@@ -456,7 +456,7 @@ export function AnalyticsDashboard() {
           {activeEvolution.length === 0 && <p className={styles.emptyMsg}>Sem dados no período selecionado.</p>}
           {activeEvolution.length > 0 && <ResponsiveContainer width="100%" height={180}>
             <LineChart data={activeEvolution}>
-              <CartesianGrid stroke="rgba(255,255,255,0.04)" strokeDasharray="4 4" vertical={false} />
+              <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
               <XAxis dataKey="month" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
               <Tooltip content={customTooltip as React.FC} />
@@ -483,7 +483,7 @@ export function AnalyticsDashboard() {
               <RadialBar
                 dataKey="rate"
                 cornerRadius={6}
-                background={{ fill: 'rgba(255,255,255,0.04)' }}
+                background={{ fill: 'var(--color-bg-elevated)' }}
                 label={{ position: 'insideStart', fill: 'var(--color-text-muted)', fontSize: 10 }}
               >
                 {radialData.map((_, i) => (
