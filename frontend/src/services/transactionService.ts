@@ -132,7 +132,7 @@ class TransactionService {
   async bulkImport(items: ImportTransactionItem[]): Promise<BulkImportResponse> {
     const response = await apiClient.post<BulkImportResponse>(
       `${this.endpoint}/bulk-import`,
-      items
+      { items }
     );
     return response.data;
   }
