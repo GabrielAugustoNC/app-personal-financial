@@ -547,7 +547,6 @@ export function AnalyticsDashboard() {
                 dataKey="rate"
                 cornerRadius={6}
                 background={{ fill: 'var(--color-bg-elevated)' }}
-                label={{ position: 'insideStart', fill: 'var(--color-text-muted)', fontSize: 10 }}
               >
                 {localRadialData.map((_, i) => (
                   <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />

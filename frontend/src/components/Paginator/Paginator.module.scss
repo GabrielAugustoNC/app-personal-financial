@@ -8,13 +8,14 @@
   flex-wrap      : wrap;
 }
 
-.info {
+// Aliases usados pelo componente Paginator.tsx
+.summary {
   font-size  : 0.72rem;
   color      : $color-text-muted;
   font-family: $font-mono;
 }
 
-.controls {
+.nav {
   display    : flex;
   align-items: center;
   gap        : $space-1;
@@ -50,7 +51,7 @@
   &:disabled { opacity: 0.3; cursor: not-allowed; }
 }
 
-.dots {
+.ellipsis {
   @include flex-center;
   width    : 32px;
   height   : 32px;

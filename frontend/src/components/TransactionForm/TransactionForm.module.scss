@@ -301,7 +301,11 @@
 // ============================================================
 .importPanel {
   @include flex-col;
-  gap: $space-5;
+  gap      : $space-5;
+  padding  : $space-6 $space-7;
+  overflow-y: auto;
+  flex     : 1;
+  @include scrollbar;
 }
 
 .dropzone {
@@ -443,7 +447,14 @@
 // ============================================================
 // Aba Sugestões — lista de relançamento do mês anterior
 // ============================================================
-.suggestionsPanel { @include flex-col; gap: $space-4; }
+.suggestionsPanel {
+  @include flex-col;
+  gap      : $space-4;
+  padding  : $space-6 $space-7;
+  overflow-y: auto;
+  flex     : 1;
+  @include scrollbar;
+}
 
 .sugLoading { @include flex-col; gap: $space-2; }
 .sugSkeleton { height: 64px; border-radius: $radius-lg; }

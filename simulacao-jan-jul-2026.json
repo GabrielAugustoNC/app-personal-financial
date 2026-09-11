@@ -1,0 +1,600 @@
+[
+  {
+    "title": "Salário",
+    "amount": 8500,
+    "type": "income",
+    "category": "Salário",
+    "description": "Salário mensal — Janeiro/2026",
+    "date": "2026-01-05T09:00:00.000Z"
+  },
+  {
+    "title": "Dividendos FII",
+    "amount": 290,
+    "type": "income",
+    "category": "Investimentos",
+    "description": "Rendimento HGLG11 — Janeiro",
+    "date": "2026-01-12T10:00:00.000Z"
+  },
+  {
+    "title": "Parcela Imóvel",
+    "amount": 2100,
+    "type": "expense",
+    "category": "Parcela Imóvel",
+    "description": "Parcela 43/180 — Janeiro",
+    "date": "2026-01-05T08:00:00.000Z"
+  },
+  {
+    "title": "Parcela Carro",
+    "amount": 890,
+    "type": "expense",
+    "category": "Parcela Carro",
+    "description": "Parcela 7/48 — Janeiro",
+    "date": "2026-01-07T08:00:00.000Z"
+  },
+  {
+    "title": "Empréstimo Pessoal",
+    "amount": 650,
+    "type": "expense",
+    "category": "Empréstimo",
+    "description": "Parcela 1/24 — Janeiro",
+    "date": "2026-01-10T08:00:00.000Z"
+  },
+  {
+    "title": "Boleto de Condomínio",
+    "amount": 480,
+    "type": "expense",
+    "category": "Boleto de Condomínio",
+    "description": "Condomínio Janeiro/2026",
+    "date": "2026-01-10T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Luz",
+    "amount": 195,
+    "type": "expense",
+    "category": "Conta de Luz",
+    "description": "CEMIG — Janeiro/2026",
+    "date": "2026-01-14T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Gás",
+    "amount": 78,
+    "type": "expense",
+    "category": "Conta de Gás",
+    "description": "Comgás — Janeiro/2026",
+    "date": "2026-01-15T09:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Nubank",
+    "amount": 1650,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Nubank vencimento 08/01",
+    "date": "2026-01-08T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Bradesco",
+    "amount": 980,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Bradesco vencimento 15/01",
+    "date": "2026-01-15T10:00:00.000Z"
+  },
+
+  {
+    "title": "Salário",
+    "amount": 8500,
+    "type": "income",
+    "category": "Salário",
+    "description": "Salário mensal — Fevereiro/2026",
+    "date": "2026-02-05T09:00:00.000Z"
+  },
+  {
+    "title": "Dividendos FII",
+    "amount": 305,
+    "type": "income",
+    "category": "Investimentos",
+    "description": "Rendimento HGLG11 — Fevereiro",
+    "date": "2026-02-12T10:00:00.000Z"
+  },
+  {
+    "title": "Parcela Imóvel",
+    "amount": 2100,
+    "type": "expense",
+    "category": "Parcela Imóvel",
+    "description": "Parcela 44/180 — Fevereiro",
+    "date": "2026-02-05T08:00:00.000Z"
+  },
+  {
+    "title": "Parcela Carro",
+    "amount": 890,
+    "type": "expense",
+    "category": "Parcela Carro",
+    "description": "Parcela 8/48 — Fevereiro",
+    "date": "2026-02-07T08:00:00.000Z"
+  },
+  {
+    "title": "Empréstimo Pessoal",
+    "amount": 650,
+    "type": "expense",
+    "category": "Empréstimo",
+    "description": "Parcela 2/24 — Fevereiro",
+    "date": "2026-02-10T08:00:00.000Z"
+  },
+  {
+    "title": "Boleto de Condomínio",
+    "amount": 480,
+    "type": "expense",
+    "category": "Boleto de Condomínio",
+    "description": "Condomínio Fevereiro/2026",
+    "date": "2026-02-10T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Luz",
+    "amount": 220,
+    "type": "expense",
+    "category": "Conta de Luz",
+    "description": "CEMIG — Fevereiro/2026",
+    "date": "2026-02-13T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Gás",
+    "amount": 82,
+    "type": "expense",
+    "category": "Conta de Gás",
+    "description": "Comgás — Fevereiro/2026",
+    "date": "2026-02-15T09:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Nubank",
+    "amount": 2380,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Nubank vencimento 08/02 — viagem carnaval",
+    "date": "2026-02-08T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Bradesco",
+    "amount": 1540,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Bradesco vencimento 15/02",
+    "date": "2026-02-15T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Mercado Pago",
+    "amount": 860,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Mercado Pago vencimento 20/02",
+    "date": "2026-02-20T10:00:00.000Z"
+  },
+
+  {
+    "title": "Salário",
+    "amount": 8500,
+    "type": "income",
+    "category": "Salário",
+    "description": "Salário mensal — Março/2026",
+    "date": "2026-03-05T09:00:00.000Z"
+  },
+  {
+    "title": "Dividendos FII",
+    "amount": 315,
+    "type": "income",
+    "category": "Investimentos",
+    "description": "Rendimento HGLG11 — Março",
+    "date": "2026-03-12T10:00:00.000Z"
+  },
+  {
+    "title": "Parcela Imóvel",
+    "amount": 2100,
+    "type": "expense",
+    "category": "Parcela Imóvel",
+    "description": "Parcela 45/180 — Março",
+    "date": "2026-03-05T08:00:00.000Z"
+  },
+  {
+    "title": "Parcela Carro",
+    "amount": 890,
+    "type": "expense",
+    "category": "Parcela Carro",
+    "description": "Parcela 9/48 — Março",
+    "date": "2026-03-07T08:00:00.000Z"
+  },
+  {
+    "title": "Empréstimo Pessoal",
+    "amount": 650,
+    "type": "expense",
+    "category": "Empréstimo",
+    "description": "Parcela 3/24 — Março",
+    "date": "2026-03-10T08:00:00.000Z"
+  },
+  {
+    "title": "Boleto de Condomínio",
+    "amount": 480,
+    "type": "expense",
+    "category": "Boleto de Condomínio",
+    "description": "Condomínio Março/2026",
+    "date": "2026-03-10T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Luz",
+    "amount": 188,
+    "type": "expense",
+    "category": "Conta de Luz",
+    "description": "CEMIG — Março/2026",
+    "date": "2026-03-13T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Gás",
+    "amount": 75,
+    "type": "expense",
+    "category": "Conta de Gás",
+    "description": "Comgás — Março/2026",
+    "date": "2026-03-15T09:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Nubank",
+    "amount": 1720,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Nubank vencimento 08/03",
+    "date": "2026-03-08T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Bradesco",
+    "amount": 1090,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Bradesco vencimento 15/03",
+    "date": "2026-03-15T10:00:00.000Z"
+  },
+
+  {
+    "title": "Salário",
+    "amount": 8500,
+    "type": "income",
+    "category": "Salário",
+    "description": "Salário mensal — Abril/2026",
+    "date": "2026-04-05T09:00:00.000Z"
+  },
+  {
+    "title": "Dividendos FII",
+    "amount": 298,
+    "type": "income",
+    "category": "Investimentos",
+    "description": "Rendimento HGLG11 — Abril",
+    "date": "2026-04-12T10:00:00.000Z"
+  },
+  {
+    "title": "Parcela Imóvel",
+    "amount": 2100,
+    "type": "expense",
+    "category": "Parcela Imóvel",
+    "description": "Parcela 46/180 — Abril",
+    "date": "2026-04-05T08:00:00.000Z"
+  },
+  {
+    "title": "Parcela Carro",
+    "amount": 890,
+    "type": "expense",
+    "category": "Parcela Carro",
+    "description": "Parcela 10/48 — Abril",
+    "date": "2026-04-07T08:00:00.000Z"
+  },
+  {
+    "title": "Empréstimo Pessoal",
+    "amount": 650,
+    "type": "expense",
+    "category": "Empréstimo",
+    "description": "Parcela 4/24 — Abril",
+    "date": "2026-04-10T08:00:00.000Z"
+  },
+  {
+    "title": "Boleto de Condomínio",
+    "amount": 480,
+    "type": "expense",
+    "category": "Boleto de Condomínio",
+    "description": "Condomínio Abril/2026",
+    "date": "2026-04-10T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Luz",
+    "amount": 205,
+    "type": "expense",
+    "category": "Conta de Luz",
+    "description": "CEMIG — Abril/2026",
+    "date": "2026-04-14T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Gás",
+    "amount": 88,
+    "type": "expense",
+    "category": "Conta de Gás",
+    "description": "Comgás — Abril/2026",
+    "date": "2026-04-15T09:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Nubank",
+    "amount": 2650,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Nubank vencimento 08/04 — Páscoa + compras",
+    "date": "2026-04-08T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Bradesco",
+    "amount": 1480,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Bradesco vencimento 15/04",
+    "date": "2026-04-15T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Mercado Pago",
+    "amount": 960,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Mercado Pago vencimento 20/04",
+    "date": "2026-04-20T10:00:00.000Z"
+  },
+
+  {
+    "title": "Salário",
+    "amount": 8500,
+    "type": "income",
+    "category": "Salário",
+    "description": "Salário mensal — Maio/2026",
+    "date": "2026-05-05T09:00:00.000Z"
+  },
+  {
+    "title": "Dividendos FII",
+    "amount": 330,
+    "type": "income",
+    "category": "Investimentos",
+    "description": "Rendimento HGLG11 — Maio",
+    "date": "2026-05-12T10:00:00.000Z"
+  },
+  {
+    "title": "Parcela Imóvel",
+    "amount": 2100,
+    "type": "expense",
+    "category": "Parcela Imóvel",
+    "description": "Parcela 47/180 — Maio",
+    "date": "2026-05-05T08:00:00.000Z"
+  },
+  {
+    "title": "Parcela Carro",
+    "amount": 890,
+    "type": "expense",
+    "category": "Parcela Carro",
+    "description": "Parcela 11/48 — Maio",
+    "date": "2026-05-07T08:00:00.000Z"
+  },
+  {
+    "title": "Empréstimo Pessoal",
+    "amount": 650,
+    "type": "expense",
+    "category": "Empréstimo",
+    "description": "Parcela 5/24 — Maio",
+    "date": "2026-05-10T08:00:00.000Z"
+  },
+  {
+    "title": "Boleto de Condomínio",
+    "amount": 480,
+    "type": "expense",
+    "category": "Boleto de Condomínio",
+    "description": "Condomínio Maio/2026",
+    "date": "2026-05-10T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Luz",
+    "amount": 175,
+    "type": "expense",
+    "category": "Conta de Luz",
+    "description": "CEMIG — Maio/2026",
+    "date": "2026-05-14T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Gás",
+    "amount": 72,
+    "type": "expense",
+    "category": "Conta de Gás",
+    "description": "Comgás — Maio/2026",
+    "date": "2026-05-15T09:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Nubank",
+    "amount": 1580,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Nubank vencimento 08/05",
+    "date": "2026-05-08T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Bradesco",
+    "amount": 1020,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Bradesco vencimento 15/05",
+    "date": "2026-05-15T10:00:00.000Z"
+  },
+
+  {
+    "title": "Salário",
+    "amount": 8500,
+    "type": "income",
+    "category": "Salário",
+    "description": "Salário mensal — Junho/2026",
+    "date": "2026-06-05T09:00:00.000Z"
+  },
+  {
+    "title": "Dividendos FII",
+    "amount": 310,
+    "type": "income",
+    "category": "Investimentos",
+    "description": "Rendimento HGLG11 — Junho",
+    "date": "2026-06-12T10:00:00.000Z"
+  },
+  {
+    "title": "Parcela Imóvel",
+    "amount": 2100,
+    "type": "expense",
+    "category": "Parcela Imóvel",
+    "description": "Parcela 48/180 — Junho",
+    "date": "2026-06-05T08:00:00.000Z"
+  },
+  {
+    "title": "Parcela Carro",
+    "amount": 890,
+    "type": "expense",
+    "category": "Parcela Carro",
+    "description": "Parcela 12/48 — Junho",
+    "date": "2026-06-07T08:00:00.000Z"
+  },
+  {
+    "title": "Empréstimo Pessoal",
+    "amount": 650,
+    "type": "expense",
+    "category": "Empréstimo",
+    "description": "Parcela 6/24 — Junho",
+    "date": "2026-06-10T08:00:00.000Z"
+  },
+  {
+    "title": "Boleto de Condomínio",
+    "amount": 480,
+    "type": "expense",
+    "category": "Boleto de Condomínio",
+    "description": "Condomínio Junho/2026",
+    "date": "2026-06-10T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Luz",
+    "amount": 198,
+    "type": "expense",
+    "category": "Conta de Luz",
+    "description": "CEMIG — Junho/2026",
+    "date": "2026-06-13T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Gás",
+    "amount": 91,
+    "type": "expense",
+    "category": "Conta de Gás",
+    "description": "Comgás — Junho/2026",
+    "date": "2026-06-15T09:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Nubank",
+    "amount": 2490,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Nubank vencimento 08/06 — Festa Junina + roupas",
+    "date": "2026-06-08T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Bradesco",
+    "amount": 1670,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Bradesco vencimento 15/06",
+    "date": "2026-06-15T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Mercado Pago",
+    "amount": 750,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Mercado Pago vencimento 20/06",
+    "date": "2026-06-20T10:00:00.000Z"
+  },
+
+  {
+    "title": "Salário",
+    "amount": 8500,
+    "type": "income",
+    "category": "Salário",
+    "description": "Salário mensal — Julho/2026",
+    "date": "2026-07-05T09:00:00.000Z"
+  },
+  {
+    "title": "Dividendos FII",
+    "amount": 325,
+    "type": "income",
+    "category": "Investimentos",
+    "description": "Rendimento HGLG11 — Julho",
+    "date": "2026-07-12T10:00:00.000Z"
+  },
+  {
+    "title": "Parcela Imóvel",
+    "amount": 2100,
+    "type": "expense",
+    "category": "Parcela Imóvel",
+    "description": "Parcela 49/180 — Julho",
+    "date": "2026-07-05T08:00:00.000Z"
+  },
+  {
+    "title": "Parcela Carro",
+    "amount": 890,
+    "type": "expense",
+    "category": "Parcela Carro",
+    "description": "Parcela 13/48 — Julho",
+    "date": "2026-07-07T08:00:00.000Z"
+  },
+  {
+    "title": "Empréstimo Pessoal",
+    "amount": 650,
+    "type": "expense",
+    "category": "Empréstimo",
+    "description": "Parcela 7/24 — Julho",
+    "date": "2026-07-10T08:00:00.000Z"
+  },
+  {
+    "title": "Boleto de Condomínio",
+    "amount": 480,
+    "type": "expense",
+    "category": "Boleto de Condomínio",
+    "description": "Condomínio Julho/2026",
+    "date": "2026-07-10T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Luz",
+    "amount": 215,
+    "type": "expense",
+    "category": "Conta de Luz",
+    "description": "CEMIG — Julho/2026",
+    "date": "2026-07-14T09:00:00.000Z"
+  },
+  {
+    "title": "Conta de Gás",
+    "amount": 83,
+    "type": "expense",
+    "category": "Conta de Gás",
+    "description": "Comgás — Julho/2026",
+    "date": "2026-07-15T09:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Nubank",
+    "amount": 1760,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Nubank vencimento 08/07",
+    "date": "2026-07-08T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Bradesco",
+    "amount": 1150,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Bradesco vencimento 15/07",
+    "date": "2026-07-15T10:00:00.000Z"
+  },
+  {
+    "title": "Cartão de Crédito — Mercado Pago",
+    "amount": 420,
+    "type": "expense",
+    "category": "Cartão de Crédito",
+    "description": "Fatura Mercado Pago vencimento 20/07",
+    "date": "2026-07-20T10:00:00.000Z"
+  }
+]
