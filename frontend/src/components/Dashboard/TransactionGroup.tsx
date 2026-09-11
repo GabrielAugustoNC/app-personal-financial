@@ -31,8 +31,11 @@ const CATEGORY_ICON: Record<string, React.ReactNode> = {
   'Investimentos'     : <TrendingUp size={15} />,
 };
 
-// Categorias que suportam detalhamento de fatura
-const CARD_CATEGORIES = ['Cartão de Crédito'];
+// Categorias que suportam detalhamento de fatura — usa startsWith para cobrir
+// variações como "Cartão de Crédito - Nubank", "Cartão de Crédito - Bradesco", etc.
+const isCardCategory = (category: string) =>
+  category.toLowerCase().startsWith('cartão de crédito') ||
+  category.toLowerCase().startsWith('cartao de credito');
 
 function CategoryIcon({ category }: { category: string }) {
   return (
@@ -116,7 +119,7 @@ export function TransactionGroup({
                   <span className={styles.itemDate}>{formatDate(tx.date)}</span>
 
                   {/* Botão de detalhar fatura — visível apenas para Cartão de Crédito */}
-                  {onOpenCardDetails && CARD_CATEGORIES.includes(tx.category) && (
+                  {onOpenCardDetails && isCardCategory(tx.category) && (
                     <button
                       className={styles.cardDetailBtn}
                       title="Detalhar fatura do cartão"
