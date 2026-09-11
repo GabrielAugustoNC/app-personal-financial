@@ -337,6 +337,7 @@ export function TransacoesPage() {
           transactions={paginatedItems}
           maxItems={PAGE_SIZE}
           onEdit={openEdit}
+          onOpenCardDetails={t => setCardDetailTarget(t)}
           onViewAll={undefined}
         />
 
