@@ -150,24 +150,31 @@
 
 // Botão de detalhar fatura de cartão
 .cardDetailBtn {
-  display        : flex;
+  display        : inline-flex;
   align-items    : center;
   justify-content: center;
-  width          : 20px;
-  height         : 20px;
-  border-radius  : $radius-sm;
-  border         : 1px solid var(--color-border-medium);
-  background     : transparent;
-  color          : var(--color-text-muted);
+  gap            : 4px;
+  padding        : 3px 8px;
+  border-radius  : $radius-full;
+  border         : 1px solid var(--color-accent);
+  background     : var(--color-accent-dim);
+  color          : var(--color-accent-light);
+  font-size      : 0.65rem;
+  font-weight    : 700;
   cursor         : pointer;
   transition     : all $transition-fast;
-  margin-top     : 2px;
+  white-space    : nowrap;
+  margin-top     : 3px;
+  letter-spacing : 0.02em;
 
   &:hover {
-    background  : var(--color-accent-dim);
-    border-color: var(--color-accent);
-    color       : var(--color-accent-light);
+    background  : var(--color-accent);
+    color       : #fff;
+    box-shadow  : var(--shadow-accent);
+    transform   : translateY(-1px);
   }
+
+  svg { flex-shrink: 0; }
 }
 
 // ---- Ver todas ----

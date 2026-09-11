@@ -125,7 +125,8 @@ export function TransactionGroup({
                       title="Detalhar fatura do cartão"
                       onClick={e => { e.stopPropagation(); onOpenCardDetails(tx); }}
                     >
-                      <Receipt size={12} />
+                      <Receipt size={11} />
+                      Ver fatura
                     </button>
                   )}
                 </div>
