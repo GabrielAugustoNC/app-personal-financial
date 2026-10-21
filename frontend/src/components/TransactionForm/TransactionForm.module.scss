@@ -9,18 +9,19 @@
 }
 
 .modal {
-  width         : min(92vw, 900px);
-  min-width     : min(60vw, 540px);
+  width         : min(96vw, 1400px);
+  min-width     : min(80vw, 900px);
   background    : $color-bg-modal;
   border        : 1px solid $color-border-medium;
   border-radius : $radius-2xl;
   box-shadow    : $shadow-modal;
   overflow      : hidden;
-  max-height    : 90vh;
+  max-height    : 94vh;
+  height        : 90vh;
   display       : flex;
   flex-direction: column;
 
-  @include mobile { width: 96vw; min-width: unset; }
+  @include mobile { width: 98vw; min-width: unset; height: 95vh; }
 }
 
 // ---- Header ----
@@ -389,7 +390,8 @@
 .previewList {
   @include flex-col;
   gap       : $space-2;
-  max-height: 240px;
+  max-height: none;
+  flex      : 1;
   overflow-y: auto;
 }
 
@@ -451,7 +453,7 @@
   @include flex-col;
   gap      : $space-4;
   padding  : $space-6 $space-7;
-  overflow-y: auto;
+  overflow-y: hidden;
   flex     : 1;
   @include scrollbar;
 }
@@ -502,7 +504,8 @@
 .sugList {
   @include flex-col;
   gap       : $space-2;
-  max-height: 320px;
+  max-height: none;
+  flex      : 1;
   overflow-y: auto;
 }
 

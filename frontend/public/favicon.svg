@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- Fundo roxo arredondado -->
+  <rect width="32" height="32" rx="7" fill="#7C3AED"/>
+  <!-- Linha vertical do cifrao -->
+  <line x1="16" y1="5" x2="16" y2="27" stroke="white" stroke-width="2" stroke-linecap="round"/>
+  <!-- Arco superior -->
+  <path d="M11 10.5 C11 8.5 13 7 16 7 C19 7 21 8.5 21 10.5 C21 12.5 19 13.5 16 14 C13 14.5 11 15.5 11 17.5 C11 19.5 13 21 16 21 C19 21 21 19.5 21 17.5" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+</svg>

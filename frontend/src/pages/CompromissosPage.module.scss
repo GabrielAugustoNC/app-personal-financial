@@ -3,381 +3,459 @@
 
 // ---- Página principal ----
 .page {
-  display: flex;
+  display       : flex;
   flex-direction: column;
-  flex: 1;
-  gap: 24px;
-  padding: 32px;
-  width: 100%;
-  color: var(--color-text-primary);
-  background: var(--color-bg-deep);
+  flex          : 1;
+  gap           : 28px;
+  padding       : 36px 40px;
+  width         : 100%;
+  color         : var(--color-text-primary);
+  background    : var(--color-bg-deep);
 
-  @include mobile { padding: 16px; }
+  @include mobile { padding: 16px; gap: 20px; }
 }
 
 // ---- Header ----
 .header {
-  display: flex;
+  display    : flex;
   align-items: flex-start;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px;
+  flex-wrap  : wrap;
+  gap        : 16px;
 }
 
+.headerLeft { display: flex; flex-direction: column; gap: 6px; }
+
 .title {
-  font-size: 1.75rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: var(--color-text-primary);
-  margin: 0;
+  font-size     : 2rem;
+  font-weight   : 800;
+  letter-spacing: -0.04em;
+  color         : var(--color-text-primary);
+  margin        : 0;
 }
 
 .subtitle {
-  font-size: 0.8rem;
-  color: var(--color-text-muted);
-  margin-top: 4px;
+  font-size: 0.82rem;
+  color    : var(--color-text-muted);
+  margin   : 0;
 }
 
-// ---- Botão novo ----
 .newBtn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: var(--color-accent);
-  border: none;
+  display      : flex;
+  align-items  : center;
+  gap          : 8px;
+  padding      : 12px 22px;
+  background   : var(--color-accent);
+  border       : none;
   border-radius: $radius-full;
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.85rem;
-  cursor: pointer;
-  box-shadow: var(--shadow-accent);
-  transition: filter $transition-fast;
+  color        : #fff;
+  font-weight  : 700;
+  font-size    : 0.875rem;
+  cursor       : pointer;
+  box-shadow   : var(--shadow-accent);
+  transition   : filter $transition-fast;
+  white-space  : nowrap;
 
   &:hover { filter: brightness(1.1); }
 }
 
-// ---- Alerta contextual de vencimentos ----
+// ---- Alerta contextual ----
 .alertBanner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 16px;
-  background: var(--color-expense-bg);
-  border: 1px solid var(--color-expense-border);
+  display      : flex;
+  align-items  : center;
+  gap          : 10px;
+  padding      : 10px 16px;
+  background   : var(--color-expense-bg);
+  border       : 1px solid var(--color-expense-border);
   border-radius: $radius-md;
-  font-size: 0.82rem;
-  color: var(--color-expense);
-  font-weight: 600;
+  font-size    : 0.82rem;
+  color        : var(--color-expense);
+  font-weight  : 600;
+  width        : fit-content;
 }
 
 // ---- KPI grid ----
 .kpiGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 14px;
+  display              : grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap                  : 16px;
+
+  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+  @include mobile           { grid-template-columns: repeat(2, 1fr); gap: 10px; }
 }
 
 .kpiCard {
-  border-radius: $radius-lg;
-  padding: 16px 18px;
-  display: flex;
+  border-radius: $radius-xl;
+  padding      : 22px 24px;
+  display      : flex;
   flex-direction: column;
-  gap: 4px;
+  gap          : 10px;
+  position     : relative;
+  overflow     : hidden;
+
+  &::before {
+    content      : '';
+    position     : absolute;
+    top: -30px; right: -20px;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background   : currentColor;
+    opacity      : 0.05;
+  }
 }
 
 .kpiLabel {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size     : 0.68rem;
+  font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--color-text-muted);
-  margin: 0;
+  letter-spacing: 0.1em;
+  color         : var(--color-text-muted);
+  margin        : 0;
 }
 
 .kpiValue {
-  font-size: 1.2rem;
-  font-weight: 800;
-  font-family: var(--font-mono, monospace);
-  letter-spacing: -0.02em;
-  margin: 0;
+  font-size     : 1.5rem;
+  font-weight   : 800;
+  font-family   : var(--font-mono, monospace);
+  letter-spacing: -0.03em;
+  margin        : 0;
+  line-height   : 1;
+}
+
+.kpiSub {
+  font-size: 0.72rem;
+  color    : var(--color-text-muted);
+  margin   : 0;
 }
 
 // ---- Tabs de filtro ----
 .tabs {
-  display: flex;
-  gap: 3px;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border);
+  display      : flex;
+  gap          : 3px;
+  background   : var(--color-bg-elevated);
+  border       : 1px solid var(--color-border);
   border-radius: $radius-full;
-  padding: 3px;
-  max-width: 340px;
+  padding      : 4px;
+  width        : fit-content;
 }
 
 .tabBtn {
-  flex: 1;
-  padding: 7px;
+  padding      : 8px 20px;
   border-radius: $radius-full;
-  font-size: 0.78rem;
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid transparent;
-  text-align: center;
-  transition: all $transition-fast;
-  background: transparent;
-  color: var(--color-text-muted);
+  font-size    : 0.8rem;
+  font-weight  : 600;
+  cursor       : pointer;
+  border       : 1px solid transparent;
+  transition   : all $transition-fast;
+  background   : transparent;
+  color        : var(--color-text-muted);
+  white-space  : nowrap;
+
+  &:hover:not(.tabActive) { color: var(--color-text-secondary); }
 
   &.tabActive {
     background: var(--color-accent);
-    color: #fff;
+    color     : #fff;
     box-shadow: var(--shadow-accent);
   }
 }
 
 // ---- Grid de cards ----
 .cardsGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
-  gap: 16px;
+  display              : grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr));
+  gap                  : 20px;
+  align-items          : start;
+
+  @include mobile { grid-template-columns: 1fr; }
 }
 
 // ---- Card de compromisso ----
 .card {
-  background: var(--color-bg-card);
-  border: 1px solid var(--color-border);
-  border-radius: $radius-xl;
-  padding: 20px;
-  display: flex;
+  background    : var(--color-bg-card);
+  border        : 1px solid var(--color-border);
+  border-radius : $radius-2xl;
+  padding       : 24px;
+  display       : flex;
   flex-direction: column;
-  gap: 14px;
-  transition: all $transition-base;
-  box-shadow: var(--shadow-card);
+  gap           : 18px;
+  transition    : all $transition-base;
+  box-shadow    : var(--shadow-card);
+  position      : relative;
+  overflow      : hidden;
 
-  &:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-1px); }
-  &.cardComplete { opacity: 0.85; border-color: var(--color-income-border); }
+  &:hover {
+    box-shadow  : var(--shadow-card-hover);
+    transform   : translateY(-2px);
+    border-color: var(--color-border-medium);
+  }
+
+  &.cardComplete {
+    opacity     : 0.8;
+    border-color: var(--color-income-border);
+    background  : linear-gradient(135deg, var(--color-bg-card) 0%, rgba(0,194,170,0.03) 100%);
+  }
 }
 
-// ---- Seções do card ----
+// Faixa colorida lateral esquerda
+.cardAccent {
+  position     : absolute;
+  left         : 0; top: 0; bottom: 0;
+  width        : 4px;
+  border-radius: 99px 0 0 99px;
+  background   : var(--color-accent);
+}
+
+// ---- Header do card ----
 .cardHeader {
-  display: flex;
+  display    : flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap        : 12px;
+}
+
+.cardTitleGroup { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 0; }
+
+.cardNameRow {
+  display    : flex;
+  align-items: center;
+  gap        : 8px;
+  flex-wrap  : wrap;
 }
 
 .cardName {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--color-text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin        : 0;
+  font-size     : 1.05rem;
+  font-weight   : 700;
+  color         : var(--color-text-primary);
+  overflow      : hidden;
+  text-overflow : ellipsis;
+  white-space   : nowrap;
+  letter-spacing: -0.01em;
 }
 
 .cardBadge {
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 2px 8px;
+  font-size    : 0.62rem;
+  font-weight  : 700;
+  padding      : 3px 9px;
   border-radius: $radius-full;
-  white-space: nowrap;
+  white-space  : nowrap;
+  flex-shrink  : 0;
 }
 
 .cardDesc {
-  margin: 3px 0 0;
-  font-size: 0.72rem;
-  color: var(--color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin        : 0;
+  font-size     : 0.75rem;
+  color         : var(--color-text-muted);
+  overflow      : hidden;
+  text-overflow : ellipsis;
+  white-space   : nowrap;
 }
 
 .cardActions {
-  display: flex;
-  gap: 4px;
+  display   : flex;
+  gap       : 4px;
   flex-shrink: 0;
 }
 
 .actionBtn {
-  display: flex;
-  align-items: center;
+  display      : flex;
+  align-items  : center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: $radius-sm;
-  border: none;
-  background: transparent;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition: all $transition-fast;
+  width        : 32px;
+  height       : 32px;
+  border-radius: $radius-md;
+  border       : none;
+  background   : transparent;
+  color        : var(--color-text-muted);
+  cursor       : pointer;
+  transition   : all $transition-fast;
 
-  &:hover { background: rgba(255,255,255,0.07); }
-  &.deleteBtn:hover { background: var(--color-expense-bg); color: var(--color-expense); }
+  &:hover { background: rgba(255,255,255,0.07); color: var(--color-text-secondary); }
 }
 
 // ---- Métricas (3 colunas) ----
 .cardMetrics {
-  display: grid;
+  display              : grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap                  : 10px;
 }
 
 .metricBox {
-  background: rgba(255,255,255,0.03);
-  border: 1px solid var(--color-border);
-  border-radius: $radius-md;
-  padding: 8px 10px;
+  background   : rgba(255,255,255,0.03);
+  border       : 1px solid var(--color-border);
+  border-radius: $radius-lg;
+  padding      : 12px 14px;
+  display      : flex;
+  flex-direction: column;
+  gap          : 4px;
 }
 
 .metricLabel {
-  margin: 0;
-  font-size: 0.62rem;
-  font-weight: 700;
+  margin        : 0;
+  font-size     : 0.6rem;
+  font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--color-text-muted);
+  letter-spacing: 0.08em;
+  color         : var(--color-text-muted);
 }
 
 .metricValue {
-  margin: 3px 0 0;
-  font-size: 0.85rem;
+  margin     : 0;
+  font-size  : 0.95rem;
   font-weight: 700;
   font-family: var(--font-mono, monospace);
+  letter-spacing: -0.01em;
 }
 
 // ---- Progresso ----
-.cardProgress {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+.cardProgress { display: flex; flex-direction: column; gap: 8px; }
 
 .progressHeader {
-  display: flex;
+  display        : flex;
   justify-content: space-between;
-  font-size: 0.72rem;
-  color: var(--color-text-muted);
+  align-items    : center;
+  font-size      : 0.75rem;
+  color          : var(--color-text-muted);
+}
+
+.progressPct {
+  font-size  : 0.9rem;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
 }
 
 .progressTrack {
-  height: 10px;
+  height       : 8px;
   border-radius: $radius-full;
-  background: rgba(255,255,255,0.06);
-  overflow: hidden;
+  background   : rgba(255,255,255,0.06);
+  overflow     : hidden;
 }
 
 .progressFill {
-  height: 100%;
+  height       : 100%;
   border-radius: $radius-full;
-  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition   : width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .progressSub {
-  font-size: 0.68rem;
-  color: var(--color-text-muted);
-  margin: 0;
+  font-size: 0.7rem;
+  color    : var(--color-text-muted);
+  margin   : 0;
 }
 
 // ---- Próximo vencimento ----
 .nextDue {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  color: var(--color-text-secondary);
-  font-weight: 500;
+  display      : flex;
+  align-items  : center;
+  gap          : 7px;
+  font-size    : 0.78rem;
+  color        : var(--color-text-secondary);
+  font-weight  : 500;
+  padding      : 8px 12px;
+  border-radius: $radius-md;
+  background   : rgba(255,255,255,0.03);
+  border       : 1px solid var(--color-border);
 
-  &.urgent { color: var(--color-expense); font-weight: 700; }
+  &.urgent {
+    color     : var(--color-expense);
+    font-weight: 700;
+    background: var(--color-expense-bg);
+    border-color: var(--color-expense-border);
+  }
 }
 
-// ---- Footer de ações do card ----
+// ---- Footer de ações ----
 .cardFooter {
   display: flex;
-  gap: 8px;
+  gap    : 8px;
 }
 
 .payBtn {
-  flex: 1;
-  display: flex;
-  align-items: center;
+  flex           : 1;
+  display        : flex;
+  align-items    : center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px;
-  background: var(--color-accent);
-  border: none;
-  border-radius: $radius-md;
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.85rem;
-  cursor: pointer;
-  box-shadow: var(--shadow-accent);
-  transition: filter $transition-fast;
+  gap            : 8px;
+  padding        : 12px;
+  background     : var(--color-accent);
+  border         : none;
+  border-radius  : $radius-lg;
+  color          : #fff;
+  font-weight    : 700;
+  font-size      : 0.875rem;
+  cursor         : pointer;
+  box-shadow     : var(--shadow-accent);
+  transition     : filter $transition-fast;
 
   &:hover { filter: brightness(1.1); }
 }
 
 .undoBtn {
-  display: flex;
-  align-items: center;
+  display        : flex;
+  align-items    : center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  background: var(--color-bg-elevated);
-  border: 1px solid var(--color-border-medium);
-  border-radius: $radius-md;
-  color: var(--color-text-muted);
-  cursor: pointer;
-  transition: all $transition-fast;
+  width          : 44px;
+  height         : 44px;
+  background     : var(--color-bg-elevated);
+  border         : 1px solid var(--color-border-medium);
+  border-radius  : $radius-lg;
+  color          : var(--color-text-muted);
+  cursor         : pointer;
+  transition     : all $transition-fast;
 
-  &:hover { border-color: #F59E0B; color: #F59E0B; }
+  &:hover { border-color: #F59E0B; color: #F59E0B; background: rgba(245,158,11,0.08); }
 }
 
 .completeBanner {
-  display: flex;
-  align-items: center;
+  display        : flex;
+  align-items    : center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px;
-  background: var(--color-income-bg);
-  border: 1px solid var(--color-income-border);
-  border-radius: $radius-md;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--color-income);
+  gap            : 8px;
+  padding        : 12px;
+  background     : var(--color-income-bg);
+  border         : 1px solid var(--color-income-border);
+  border-radius  : $radius-lg;
+  font-size      : 0.85rem;
+  font-weight    : 700;
+  color          : var(--color-income);
 }
 
 // ---- Skeleton e estados vazios ----
 .skeletonGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
-  gap: 16px;
+  display              : grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr));
+  gap                  : 20px;
 }
 
 .emptyState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
   justify-content: center;
-  gap: 12px;
-  padding: 64px 0;
-  color: var(--color-text-muted);
+  gap            : 16px;
+  padding        : 80px 0;
+  color          : var(--color-text-muted);
 }
 
 .emptyText {
-  margin: 0;
+  margin   : 0;
   font-size: 0.9rem;
 }
 
 .emptyBtn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 18px;
-  background: var(--color-accent-dim);
-  border: 1px solid rgba(130,10,209,0.3);
+  display      : flex;
+  align-items  : center;
+  gap          : 6px;
+  padding      : 10px 20px;
+  background   : var(--color-accent-dim);
+  border       : 1px solid rgba(130,10,209,0.3);
   border-radius: $radius-full;
-  color: var(--color-accent-light);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
+  color        : var(--color-accent-light);
+  font-size    : 0.82rem;
+  font-weight  : 600;
+  cursor       : pointer;
+  transition   : background $transition-fast;
+
+  &:hover { background: rgba(130,10,209,0.2); }
 }
