@@ -84,15 +84,18 @@ $sidebar-width: 220px;
   gap           : $space-3;
   width         : 100%;
   padding       : $space-3 $space-3;
+  padding-left  : calc(#{$space-3} - 3px);
   border-radius : $radius-lg;
   font-size     : 0.875rem;
   font-weight   : 500;
   color         : $color-text-secondary;
-  transition    : all $transition-fast;
+  transition    : background-color $transition-fast, color $transition-fast, border-color $transition-base;
   cursor        : pointer;
-  border        : none;
   background    : transparent;
   text-align    : left;
+  border        : none;
+  // Indicador sempre presente (transparente) — só a cor anima no estado ativo.
+  border-left   : 3px solid transparent;
 
   &:hover {
     background: rgba(255,255,255,0.05);
@@ -105,10 +108,9 @@ $sidebar-width: 220px;
     background   : var(--color-accent-dim);
     color        : $color-accent-light;
     font-weight  : 600;
-    border-left  : 3px solid var(--color-accent);
-    padding-left : calc(#{$space-3} - 3px); // compensa a borda de 3px
+    border-left-color: var(--color-accent);
 
-    .navIcon { color: $color-accent-light; }
+    .navIcon { color: var(--color-accent-light); }
   }
 }
 

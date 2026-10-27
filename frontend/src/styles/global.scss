@@ -8,6 +8,7 @@ html, body { height: 100%; }
 
 html {
   font-size             : 16px;
+  scroll-behavior       : smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering        : optimizeLegibility;
@@ -24,6 +25,23 @@ body {
   height        : 100%;
   display       : flex;
   flex-direction: column;
+}
+
+// ---- Seleção de texto ----
+::selection {
+  background: var(--color-accent-dim);
+  color     : var(--color-text-primary);
+}
+
+// ---- Foco acessível (apenas por teclado) ----
+// Inputs/selects mantêm o seu anel próprio via box-shadow; aqui
+// damos foco visível apenas a botões e links quando navegados pelo teclado.
+button:focus-visible,
+a:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 2px;
 }
 
 // ---- Tipografia ----
@@ -107,9 +125,9 @@ input, textarea, select { outline: none; }
   50%       { opacity: 0.5; }
 }
 
-.fade-in       { animation: fadeIn      0.3s cubic-bezier(0.4,0,0.2,1) both; }
-.fade-in-scale { animation: fadeInScale 0.25s cubic-bezier(0.4,0,0.2,1) both; }
-.slide-up      { animation: slideUp     0.3s cubic-bezier(0.4,0,0.2,1) both; }
+.fade-in       { animation: fadeIn      0.32s $ease-out-soft both; }
+.fade-in-scale { animation: fadeInScale 0.28s $ease-out-soft both; }
+.slide-up      { animation: slideUp     0.34s $ease-out-soft both; }
 
 // ---- Chips de filtro ----
 .chip {
@@ -149,4 +167,20 @@ input, textarea, select { outline: none; }
   color         : var(--color-text-muted);
   display       : block;
   margin-bottom : 12px;
+}
+
+// ============================================================
+// Acessibilidade — respeitar a preferência por menos movimento.
+// Desativa transições e animações para quem pede movimento reduzido
+// no sistema operativo, mantendo o conteúdo totalmente utilizável.
+// ============================================================
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration   : 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration : 0.001ms !important;
+    scroll-behavior      : auto !important;
+  }
 }

@@ -31,6 +31,11 @@
   animation: pulse 1.5s ease-in-out infinite;
 }
 
+// Respeitar preferência por menos movimento no ecrã de carregamento
+@media (prefers-reduced-motion: reduce) {
+  .loadingIcon { animation: none; }
+}
+
 // Mobile: conteúdo ocupa tela inteira com espaço pro hamburger
 @include mobile {
   .layout {

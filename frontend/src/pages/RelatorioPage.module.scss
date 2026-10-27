@@ -86,13 +86,31 @@
   border-radius: $radius-xl;
   border       : 1px solid $color-border;
   background   : $color-bg-card;
+  background-image: $card-overlay;
+  background-repeat: no-repeat;
+  background-size  : 100% 100%;
   position     : relative;
   overflow     : hidden;
   min-width    : 0;
-  transition   : all $transition-base;
+  transition   : border-color $transition-base, box-shadow $transition-lift, transform $transition-lift;
 
-  &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; border-radius: $radius-full; }
-  &:hover   { border-color: $color-border-medium; }
+  &::before {
+    content      : '';
+    position     : absolute;
+    top          : 0; left: 0; right: 0;
+    height       : 3px;
+    border-radius: $radius-full;
+    opacity      : 0;
+    transform    : scaleX(0.6);
+    transform-origin: left center;
+    transition   : opacity $transition-lift, transform $transition-lift;
+  }
+  &:hover   {
+    border-color: $color-border-medium;
+    box-shadow  : $shadow-card-hover;
+    transform   : translateY(-2px);
+    &::before   { opacity: 1; transform: scaleX(1); }
+  }
 
   &.kpiIncome  { &::before { background: $color-income;  } .kpiIcon { color: $color-income;  background: $color-income-bg;  } }
   &.kpiExpense { &::before { background: $color-expense; } .kpiIcon { color: $color-expense; background: $color-expense-bg; } }

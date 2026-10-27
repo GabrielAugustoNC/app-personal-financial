@@ -173,13 +173,16 @@
 // ---- Card de compromisso ----
 .card {
   background    : var(--color-bg-card);
+  background-image: var(--card-overlay);
+  background-repeat: no-repeat;
+  background-size  : 100% 100%;
   border        : 1px solid var(--color-border);
   border-radius : $radius-2xl;
   padding       : 24px;
   display       : flex;
   flex-direction: column;
   gap           : 18px;
-  transition    : all $transition-base;
+  transition    : border-color $transition-base, box-shadow $transition-lift, transform $transition-lift;
   box-shadow    : var(--shadow-card);
   position      : relative;
   overflow      : hidden;

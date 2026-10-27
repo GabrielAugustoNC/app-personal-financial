@@ -10,18 +10,24 @@
 @mixin flex-col      { display: flex; flex-direction: column; }
 
 // ---- Card — novo estilo Nubank-like ----
-// Borda quase invisível, fundo profundo, sem sombra excessiva
+// Borda quase invisível, fundo profundo, sem sombra excessiva.
+// O overlay adiciona uma camada de profundidade sutil (luz vinda de cima)
+// sem alterar padding, raios ou qualquer dimensão.
 @mixin card {
-  background   : $color-bg-card;
-  border       : 1px solid $color-border;
-  border-radius: $radius-xl;
-  transition   : border-color $transition-base, box-shadow $transition-base;
+  background        : $color-bg-card;
+  background-image  : $card-overlay;
+  background-repeat : no-repeat;
+  background-size   : 100% 100%;
+  border            : 1px solid $color-border;
+  border-radius     : $radius-xl;
+  transition        : border-color $transition-base, box-shadow $transition-lift, transform $transition-lift;
 }
 
 @mixin card-hover {
   &:hover {
-    border-color: $color-border-medium;
-    box-shadow  : $shadow-card-hover;
+    border-color : $color-border-medium;
+    box-shadow   : $shadow-card-hover;
+    transform    : translateY(-2px);
   }
 }
 
@@ -49,10 +55,12 @@
   font-weight  : 600;
   cursor       : pointer;
   border       : none;
-  transition   : all $transition-base;
+  transition   : transform $transition-fast, filter $transition-base, background-color $transition-base, border-color $transition-base, color $transition-base;
   white-space  : nowrap;
   letter-spacing: 0.01em;
 
+  // Feedback de toque sutil — escala levemente ao pressionar.
+  &:active:not(:disabled) { transform: scale(0.96); }
   &:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 
@@ -66,7 +74,7 @@
   color        : $color-text-primary;
   font-family  : $font-primary;
   font-size    : 0.875rem;
-  transition   : border-color $transition-fast, box-shadow $transition-fast;
+  transition   : border-color $transition-fast, box-shadow $transition-fast, background-color $transition-base;
   outline      : none;
 
   &::placeholder { color: $color-text-muted; }
@@ -107,3 +115,10 @@
 @mixin mobile  { @media (max-width: 640px)  { @content; } }
 @mixin tablet  { @media (max-width: 1024px) { @content; } }
 @mixin desktop { @media (min-width: 1025px) { @content; } }
+
+// ---- Acessibilidade: respeitar preferência por menos movimento ----
+// Usar para desativar transições/animações pontuais quando o utilizador
+// pede movimento reduzido no sistema.
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) { @content; }
+}

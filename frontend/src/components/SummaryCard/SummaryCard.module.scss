@@ -14,11 +14,14 @@
   border-radius: $radius-xl;
   border       : 1px solid $color-border;
   background   : $color-bg-card;
-  transition   : all $transition-base;
+  background-image: $card-overlay;
+  background-repeat: no-repeat;
+  background-size  : 100% 100%;
+  transition   : border-color $transition-base, box-shadow $transition-lift, transform $transition-lift;
   position     : relative;
   overflow     : hidden;
 
-  // Linha de destaque superior
+  // Linha de destaque superior — revela-se com fade suave ao hover.
   &::before {
     content      : '';
     position     : absolute;
@@ -26,11 +29,17 @@
     height       : 3px;
     border-radius: $radius-full;
     opacity      : 0;
-    transition   : opacity $transition-base;
+    transform    : scaleX(0.6);
+    transform-origin: left center;
+    transition   : opacity $transition-lift, transform $transition-lift;
   }
 
-  &:hover::before { opacity: 1; }
-  &:hover { border-color: $color-border-medium; }
+  &:hover::before { opacity: 1; transform: scaleX(1); }
+  &:hover {
+    border-color: $color-border-medium;
+    box-shadow  : $shadow-card-hover;
+    transform   : translateY(-2px);
+  }
 
   &.income {
     &::before { background: $color-income; }
@@ -70,8 +79,11 @@
   height       : 34px;
   border-radius: $radius-md;
   flex-shrink  : 0;
-  transition   : all $transition-base;
+  transition   : transform $transition-lift, background-color $transition-base;
 }
+
+// Micro-interação: o ícone cresce levemente ao passar o rato sobre o card.
+.card:hover .icon { transform: scale(1.08); }
 
 .value {
   font-size     : 1.6rem;

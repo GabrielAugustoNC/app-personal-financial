@@ -3,10 +3,14 @@
 
 .card {
   background   : var(--color-bg-card);
+  background-image: var(--card-overlay);
+  background-repeat: no-repeat;
+  background-size  : 100% 100%;
   border       : 1px solid var(--color-border);
   border-radius: $radius-xl;
   padding      : 24px;
   box-shadow   : var(--shadow-card);
+  transition   : border-color $transition-base, box-shadow $transition-lift;
 }
 
 .header {

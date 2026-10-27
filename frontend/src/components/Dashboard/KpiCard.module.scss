@@ -3,6 +3,9 @@
 
 .card {
   background   : var(--color-bg-card);
+  background-image: var(--card-overlay);
+  background-repeat: no-repeat;
+  background-size  : 100% 100%;
   border       : 1px solid var(--color-border);
   border-radius: $radius-xl;
   padding      : 20px;
@@ -10,12 +13,12 @@
   flex-direction: column;
   gap          : 10px;
   box-shadow   : var(--shadow-card);
-  transition   : all $transition-base;
+  transition   : border-color $transition-base, box-shadow $transition-lift, transform $transition-lift;
   cursor       : default;
 
   &:hover {
     box-shadow  : var(--shadow-card-hover);
-    transform   : translateY(-1px);
+    transform   : translateY(-2px);
     border-color: var(--color-border-medium);
   }
 }

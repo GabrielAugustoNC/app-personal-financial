@@ -57,7 +57,11 @@ $font-mono    : 'JetBrains Mono', 'Fira Code', monospace;
   --shadow-card   : 0 1px 2px rgba(0,0,0,0.6), 0 4px 16px rgba(0,0,0,0.3);
   --shadow-modal  : 0 24px 80px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
   --shadow-accent : 0 0 32px rgba(130,10,209,0.35);
-  --shadow-card-hover: 0 8px 32px rgba(0,0,0,0.4);
+  --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.3), 0 12px 36px rgba(0,0,0,0.28);
+
+  // Overlay de profundidade — gradiente sutil no topo dos cards,
+  // dá a sensação de luz vinda de cima sem mudar dimensões.
+  --card-overlay  : linear-gradient(180deg, rgba(255,255,255,0.028) 0%, rgba(255,255,255,0) 38%);
 }
 
 // ---- Tema Light ----
@@ -104,7 +108,10 @@ $font-mono    : 'JetBrains Mono', 'Fira Code', monospace;
   --shadow-card   : 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
   --shadow-modal  : 0 16px 64px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.06);
   --shadow-accent : 0 0 24px rgba(130,10,209,0.2);
-  --shadow-card-hover: 0 8px 24px rgba(0,0,0,0.08);
+  --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.06), 0 12px 32px rgba(0,0,0,0.06);
+
+  // Overlay de profundidade para o tema claro — leve brilho no topo do card.
+  --card-overlay  : linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 40%);
 }
 
 // ---- Mapeamento SCSS ↔ CSS vars ----
@@ -147,6 +154,9 @@ $shadow-modal      : var(--shadow-modal);
 $shadow-accent     : var(--shadow-accent);
 $shadow-card-hover : var(--shadow-card-hover);
 
+// Overlay de profundidade aplicado via @mixin card
+$card-overlay       : var(--card-overlay);
+
 // ---- Espaçamento (base 4px) ----
 $space-1  :  4px; $space-2  :  8px; $space-3  : 12px; $space-4  : 16px;
 $space-5  : 20px; $space-6  : 24px; $space-7  : 28px; $space-8  : 32px; 
@@ -168,3 +178,12 @@ $content-max-width : 1280px;
 $transition-fast   : 0.12s cubic-bezier(0.4, 0, 0.2, 1);
 $transition-base   : 0.2s  cubic-bezier(0.4, 0, 0.2, 1);
 $transition-smooth : 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+// ---- Easing premium ----
+// Curvas de saída mais "desenhadas": desaceleram no fim, dando um
+// movimento mais intencional e menos mecânico que o ease padrão.
+$ease-out-soft    : cubic-bezier(0.22, 1, 0.36, 1);
+// Transição de elevação — usada em hover de cards e botões.
+$transition-lift   : 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+// Leve overshoot — reservado para micro-elementos (badges, dots).
+$ease-spring       : cubic-bezier(0.34, 1.56, 0.64, 1);
