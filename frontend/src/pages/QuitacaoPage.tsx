@@ -14,7 +14,7 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   Zap, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
   DollarSign, Target, Award, Settings2, RefreshCw,
-  TrendingDown, Info, PlusCircle, Trash2,
+  TrendingDown, Info, PlusCircle, Trash2, Save, Clock, X,
 } from 'lucide-react';
 import { commitmentService } from '@/services/commitmentService';
 import { formatCurrency }    from '@/utils/format';
@@ -22,6 +22,11 @@ import type { Commitment }   from '@/types/commitment';
 import type {
   SettlementConfig, ProjectionRow, ProjectionPremises,
 } from '@/types/settlement';
+import {
+  settlementSimulationService,
+  toBackendConfig, toFrontendConfig,
+} from '@/services/settlementSimulationService';
+import type { SavedSimulation, SaveSimulationInput } from '@/services/settlementSimulationService';
 import styles from './QuitacaoPage.module.scss';
 
 // ─── Matemática financeira ────────────────────────────────────────────────────
@@ -746,23 +751,207 @@ function PremisesPanel({
 // ─── Página principal ─────────────────────────────────────────────────────────
 
 const EMPTY_CONFIG = (id = ''): SettlementConfig => ({
-  commitmentId      : id,
-  settlementValue   : 0,
-  lastInstallmentDate: '',
-  monthlyRate       : 0,
-  rateAutoCalculated: false,
+  commitmentId         : id,
+  settlementValue      : 0,
+  lastInstallmentDate  : '',
+  monthlyRate          : 0,
+  rateAutoCalculated   : false,
 });
 
+// ─── Modal de salvar ─────────────────────────────────────────────────────────
+
+function SaveModal({
+  initialName,
+  onConfirm,
+  onClose,
+}: {
+  initialName: string;
+  onConfirm  : (name: string) => void;
+  onClose    : () => void;
+}) {
+  const [name, setName] = useState(initialName);
+
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)',
+      backdropFilter: 'blur(4px)', zIndex: 200,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16,
+    }}>
+      <div style={{
+        width: 'min(95vw, 420px)', background: 'var(--color-bg-modal)',
+        border: '1px solid var(--color-border-medium)', borderRadius: 20,
+        boxShadow: 'var(--shadow-modal)', padding: 24,
+        display: 'flex', flexDirection: 'column', gap: 16,
+      }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Salvar simulação</h3>
+          <button onClick={onClose} style={{ background: 'none', border: 'none',
+            color: 'var(--color-text-muted)', cursor: 'pointer', padding: 4 }}>
+            <X size={18} />
+          </button>
+        </div>
+        <div>
+          <label style={lbl}>Nome da simulação</label>
+          <input
+            autoFocus
+            value={name}
+            onChange={e => setName(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && name.trim() && onConfirm(name.trim())}
+            placeholder="Ex: Nubank #2 — cenário otimista"
+            style={{ ...inp, width: '100%', boxSizing: 'border-box' }}
+          />
+        </div>
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button onClick={onClose} style={{
+            padding: '9px 18px', background: 'var(--color-bg-elevated)',
+            border: '1px solid var(--color-border-medium)', borderRadius: 99,
+            color: 'var(--color-text-secondary)', fontSize: '0.82rem',
+            cursor: 'pointer', fontWeight: 600,
+          }}>
+            Cancelar
+          </button>
+          <button
+            onClick={() => name.trim() && onConfirm(name.trim())}
+            disabled={!name.trim()}
+            style={{
+              padding: '9px 20px', background: 'var(--color-accent)', border: 'none',
+              borderRadius: 99, color: '#fff', fontSize: '0.82rem',
+              cursor: name.trim() ? 'pointer' : 'not-allowed',
+              fontWeight: 700, opacity: name.trim() ? 1 : 0.5,
+              display: 'flex', alignItems: 'center', gap: 6,
+            }}
+          >
+            <Save size={14} /> Salvar
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Painel de simulações salvas ─────────────────────────────────────────────
+
+function SavedSimulationsPanel({
+  simulations,
+  onLoad,
+  onDelete,
+}: {
+  simulations: SavedSimulation[];
+  onLoad     : (sim: SavedSimulation) => void;
+  onDelete   : (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+
+  if (simulations.length === 0) return null;
+
+  return (
+    <div style={{
+      background: 'var(--color-bg-card)', border: '1px solid var(--color-border-medium)',
+      borderRadius: 16, overflow: 'hidden',
+    }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        style={{ width: '100%', display: 'flex', alignItems: 'center',
+          justifyContent: 'space-between', padding: '14px 18px',
+          background: 'transparent', border: 'none', cursor: 'pointer',
+          color: 'var(--color-text-primary)' }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Clock size={15} style={{ color: 'var(--color-accent-light)' }} />
+          <span style={{ fontWeight: 700, fontSize: '0.875rem' }}>Simulações salvas</span>
+          <span style={{
+            padding: '1px 7px', borderRadius: 99,
+            background: 'var(--color-accent-dim)',
+            color: 'var(--color-accent-light)',
+            fontSize: '0.7rem', fontWeight: 700,
+          }}>
+            {simulations.length}
+          </span>
+        </div>
+        <span style={{ color: 'var(--color-text-muted)' }}>
+          {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        </span>
+      </button>
+
+      {open && (
+        <div style={{ borderTop: '1px solid var(--color-border)', padding: '12px 16px',
+          display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {simulations.map(sim => {
+            const date = new Date(sim.updated_at);
+            const dateStr = date.toLocaleDateString('pt-BR', {
+              day: '2-digit', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit',
+            });
+            const surplus = sim.premises.monthly_net_income + sim.premises.extra_income - sim.premises.monthly_expenses;
+
+            return (
+              <div key={sim.id} style={{
+                display: 'flex', alignItems: 'center', gap: 12,
+                padding: '10px 12px',
+                background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)',
+                borderRadius: 10,
+              }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ margin: 0, fontWeight: 700, fontSize: '0.875rem',
+                    color: 'var(--color-text-primary)', overflow: 'hidden',
+                    textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {sim.name}
+                  </p>
+                  <p style={{ margin: '2px 0 0', fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
+                    {sim.configs.length} compromisso{sim.configs.length !== 1 ? 's' : ''}
+                    {' · '}sobra {formatCurrency(surplus)}/mês
+                    {' · '}{dateStr}
+                  </p>
+                </div>
+                <button
+                  onClick={() => onLoad(sim)}
+                  style={{
+                    padding: '6px 14px', background: 'var(--color-accent-dim)',
+                    border: '1px solid rgba(130,10,209,0.25)', borderRadius: 99,
+                    color: 'var(--color-accent-light)', fontSize: '0.75rem',
+                    cursor: 'pointer', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0,
+                  }}
+                >
+                  Carregar
+                </button>
+                <button
+                  onClick={() => onDelete(sim.id)}
+                  style={{ padding: 6, background: 'none', border: 'none',
+                    color: 'var(--color-text-muted)', cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', flexShrink: 0 }}
+                  title="Excluir"
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Componente principal ────────────────────────────────────────────────────
+
 export function QuitacaoPage() {
-  const [commitments, setCommitments] = useState<Commitment[]>([]);
-  const [loading, setLoading]         = useState(true);
-  const [premises, setPremises]       = useState<ProjectionPremises>(DEFAULT_PREMISES);
-  const [configs, setConfigs]         = useState<SettlementConfig[]>([EMPTY_CONFIG()]);
+  const [commitments, setCommitments]       = useState<Commitment[]>([]);
+  const [loading, setLoading]               = useState(true);
+  const [premises, setPremises]             = useState<ProjectionPremises>(DEFAULT_PREMISES);
+  const [configs, setConfigs]               = useState<SettlementConfig[]>([EMPTY_CONFIG()]);
+  const [savedSims, setSavedSims]           = useState<SavedSimulation[]>([]);
+  const [currentSimId, setCurrentSimId]     = useState<string | null>(null);
+  const [showSaveModal, setShowSaveModal]   = useState(false);
+  const [saveError, setSaveError]           = useState<string | null>(null);
+  const [saving, setSaving]                 = useState(false);
 
   useEffect(() => {
-    commitmentService.getAll()
-      .then(data => setCommitments(data.filter(c => c.status === 'active')))
-      .finally(() => setLoading(false));
+    Promise.all([
+      commitmentService.getAll(),
+      settlementSimulationService.getAll(),
+    ]).then(([comms, sims]) => {
+      setCommitments(comms.filter(c => c.status === 'active'));
+      setSavedSims(sims);
+    }).finally(() => setLoading(false));
   }, []);
 
   const handleAddConfig = useCallback(() => {
@@ -777,6 +966,64 @@ export function QuitacaoPage() {
     setConfigs(prev => prev.length > 1 ? prev.filter((_, i) => i !== index) : prev);
   }, []);
 
+  // Carrega uma simulação salva na tela
+  function handleLoadSim(sim: SavedSimulation) {
+    setPremises({
+      monthlyNetIncome : sim.premises.monthly_net_income,
+      monthlyExpenses  : sim.premises.monthly_expenses,
+      cushion          : sim.premises.cushion,
+      currentCash      : sim.premises.current_cash,
+      extraIncome      : sim.premises.extra_income,
+    });
+    setConfigs(sim.configs.map(toFrontendConfig));
+    setCurrentSimId(sim.id);
+    setSaveError(null);
+  }
+
+  // Salva ou atualiza a simulação
+  async function handleSave(name: string) {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const backendConfigs = configs.map(cfg => {
+        const c = commitments.find(c => c.id === cfg.commitmentId);
+        return toBackendConfig(cfg, c?.name ?? '');
+      });
+      const input: SaveSimulationInput = {
+        name,
+        premises: {
+          monthly_net_income: premises.monthlyNetIncome,
+          monthly_expenses  : premises.monthlyExpenses,
+          cushion           : premises.cushion,
+          current_cash      : premises.currentCash,
+          extra_income      : premises.extraIncome,
+        },
+        configs: backendConfigs,
+      };
+
+      if (currentSimId) {
+        const updated = await settlementSimulationService.update(currentSimId, input);
+        setSavedSims(prev => prev.map(s => s.id === currentSimId ? updated : s));
+      } else {
+        const created = await settlementSimulationService.create(input);
+        setSavedSims(prev => [created, ...prev]);
+        setCurrentSimId(created.id);
+      }
+      setShowSaveModal(false);
+    } catch {
+      setSaveError('Erro ao salvar. Tente novamente.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDeleteSim(id: string) {
+    if (!window.confirm('Excluir esta simulação?')) return;
+    await settlementSimulationService.delete(id);
+    setSavedSims(prev => prev.filter(s => s.id !== id));
+    if (currentSimId === id) setCurrentSimId(null);
+  }
+
   // Projetos por config
   const projections = useMemo(() =>
     configs.map(cfg => {
@@ -786,7 +1033,7 @@ export function QuitacaoPage() {
     }),
   [configs, commitments, premises]);
 
-  // KPIs globais
+  // KPIs
   const totalSettlement = configs.reduce((s, c) => s + (c.settlementValue || 0), 0);
   const totalNormal     = configs.reduce((s, cfg) => {
     const c = commitments.find(c => c.id === cfg.commitmentId);
@@ -796,9 +1043,19 @@ export function QuitacaoPage() {
   const totalSavings    = Math.max(0, totalNormal - totalSettlement);
   const readyCount      = projections.filter(p => p.some(r => r.canSettle)).length;
   const configuredCount = configs.filter(c => c.commitmentId && c.settlementValue > 0).length;
+  const currentSimName  = savedSims.find(s => s.id === currentSimId)?.name ?? null;
 
   return (
     <div className={styles.page}>
+      {/* ── Modal de salvar ── */}
+      {showSaveModal && (
+        <SaveModal
+          initialName={currentSimName ?? ''}
+          onConfirm={handleSave}
+          onClose={() => setShowSaveModal(false)}
+        />
+      )}
+
       {/* ── Header ── */}
       <header className={styles.header}>
         <div>
@@ -808,7 +1065,48 @@ export function QuitacaoPage() {
             veja em qual mês seu saldo projetado cobre o valor.
           </p>
         </div>
+        {/* Botão salvar */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {currentSimName && (
+            <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)',
+              background: 'var(--color-bg-elevated)', padding: '4px 10px',
+              borderRadius: 99, border: '1px solid var(--color-border)' }}>
+              {currentSimName}
+            </span>
+          )}
+          <button
+            onClick={() => { setSaveError(null); setShowSaveModal(true); }}
+            disabled={configuredCount === 0 || saving}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 7,
+              padding: '10px 20px', background: 'var(--color-accent)',
+              border: 'none', borderRadius: 99, color: '#fff',
+              fontWeight: 700, fontSize: '0.82rem',
+              cursor: configuredCount > 0 ? 'pointer' : 'not-allowed',
+              opacity: configuredCount > 0 ? 1 : 0.4,
+            }}
+          >
+            <Save size={14} /> {currentSimId ? 'Atualizar' : 'Salvar'}
+          </button>
+        </div>
       </header>
+
+      {saveError && (
+        <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--color-expense)',
+          background: 'var(--color-expense-bg)', border: '1px solid var(--color-expense-border)',
+          borderRadius: 8, padding: '8px 14px' }}>
+          {saveError}
+        </p>
+      )}
+
+      {/* ── Simulações salvas ── */}
+      {!loading && (
+        <SavedSimulationsPanel
+          simulations={savedSims}
+          onLoad={handleLoadSim}
+          onDelete={handleDeleteSim}
+        />
+      )}
 
       {/* ── KPIs ── */}
       {configuredCount > 0 && (
@@ -855,39 +1153,32 @@ export function QuitacaoPage() {
       {/* ── Premissas ── */}
       <PremisesPanel
         premises={premises}
-        onChange={setPremises}
-        onReset={() => setPremises(DEFAULT_PREMISES)}
+        onChange={p => { setPremises(p); setCurrentSimId(null); }}
+        onReset={() => { setPremises(DEFAULT_PREMISES); setCurrentSimId(null); }}
       />
 
       {/* ── Configuradores + Projeções ── */}
       {loading ? (
         <div style={{ padding: 40, textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>
-          Carregando compromissos...
+          Carregando...
         </div>
       ) : commitments.length === 0 ? (
-        <div style={{
-          padding: 40, textAlign: 'center', display: 'flex', flexDirection: 'column',
-          alignItems: 'center', gap: 12, color: 'var(--color-text-muted)',
-        }}>
+        <div style={{ padding: 40, textAlign: 'center', display: 'flex', flexDirection: 'column',
+          alignItems: 'center', gap: 12, color: 'var(--color-text-muted)' }}>
           <AlertTriangle size={32} />
           <p style={{ margin: 0 }}>Nenhum compromisso ativo encontrado.</p>
-          <p style={{ margin: 0, fontSize: '0.8rem' }}>
-            Cadastre compromissos na tela de Compromissos primeiro.
-          </p>
+          <p style={{ margin: 0, fontSize: '0.8rem' }}>Cadastre compromissos na tela de Compromissos primeiro.</p>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           {configs.map((cfg, i) => (
             <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {/* Configurador */}
               <CommitmentConfigurator
                 commitments={commitments}
                 config={cfg}
-                onUpdate={updated => handleUpdateConfig(i, updated)}
+                onUpdate={updated => { handleUpdateConfig(i, updated); setCurrentSimId(null); }}
                 onRemove={() => handleRemoveConfig(i)}
               />
-
-              {/* Projeção */}
               {cfg.commitmentId && cfg.settlementValue > 0 && cfg.monthlyRate > 0 && (
                 <div style={{
                   background: 'var(--color-bg-card)', border: '1px solid var(--color-border-medium)',
@@ -901,19 +1192,15 @@ export function QuitacaoPage() {
                     </h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10,
                       fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
-                      <div style={{ width: 10, height: 3, borderRadius: 2,
-                        background: 'var(--color-expense)' }} />
-                      meta (quitação + colchão)
-                      <div style={{ width: 10, height: 10, borderRadius: 2,
-                        background: 'var(--color-income)', opacity: 0.7 }} />
-                      saldo projetado
+                      <div style={{ width: 10, height: 3, borderRadius: 2, background: 'var(--color-expense)' }} />
+                      meta
+                      <div style={{ width: 10, height: 10, borderRadius: 2, background: 'var(--color-income)', opacity: 0.7 }} />
+                      saldo
                     </div>
                   </div>
                   <ProjectionTimeline rows={projections[i]} cushion={premises.cushion} />
                 </div>
               )}
-
-              {/* Hint se incompleto */}
               {cfg.commitmentId && (cfg.settlementValue <= 0 || cfg.monthlyRate <= 0) && (
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center',
                   padding: '10px 14px',
@@ -928,7 +1215,6 @@ export function QuitacaoPage() {
             </div>
           ))}
 
-          {/* Botão adicionar */}
           <button
             onClick={handleAddConfig}
             style={{
@@ -936,7 +1222,6 @@ export function QuitacaoPage() {
               padding: '12px', borderRadius: 12, cursor: 'pointer', fontWeight: 600,
               fontSize: '0.875rem', color: 'var(--color-accent-light)',
               background: 'var(--color-accent-dim)', border: '1px dashed rgba(130,10,209,0.35)',
-              transition: 'background 0.15s',
             }}
           >
             <PlusCircle size={16} /> Adicionar outro compromisso à simulação
