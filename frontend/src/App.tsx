@@ -15,6 +15,7 @@ import { SettingsPage }      from '@/pages/SettingsPage';
 import { TransacoesPage }    from '@/pages/TransacoesPage';
 import { RelatorioPage }     from '@/pages/RelatorioPage';
 import { CompromissosPage }  from '@/pages/CompromissosPage';
+import { QuitacaoPage }      from '@/pages/QuitacaoPage';
 import { ClaudinhoMascot }   from '@/components/Mascot/ClaudinhoMascot';
 import styles from './App.module.scss';
 
@@ -54,6 +55,7 @@ function AppContent() {
         {activeView === 'transacoes' && <TransacoesPage />}
         {activeView === 'relatorio'    && <RelatorioPage />}
         {activeView === 'compromissos' && <CompromissosPage />}
+        {activeView === 'quitacao'     && <QuitacaoPage />}
       </main>
 
       <ClaudinhoMascot activeView={activeView} />

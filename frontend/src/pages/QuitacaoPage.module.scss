@@ -1,0 +1,124 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+// ─── Página ──────────────────────────────────────────────────────────────────
+.page {
+  display       : flex;
+  flex-direction: column;
+  flex          : 1;
+  gap           : 28px;
+  padding       : 36px 40px;
+  width         : 100%;
+  color         : var(--color-text-primary);
+  background    : var(--color-bg-deep);
+
+  @include mobile { padding: 16px; gap: 20px; }
+}
+
+// ─── Header ──────────────────────────────────────────────────────────────────
+.header {
+  display        : flex;
+  align-items    : flex-start;
+  justify-content: space-between;
+  flex-wrap      : wrap;
+  gap            : 16px;
+}
+
+.title {
+  font-size     : 2rem;
+  font-weight   : 800;
+  letter-spacing: -0.04em;
+  color         : var(--color-text-primary);
+  margin        : 0;
+}
+
+.subtitle {
+  font-size: 0.82rem;
+  color    : var(--color-text-muted);
+  margin   : 4px 0 0;
+  max-width: 560px;
+  line-height: 1.55;
+}
+
+// ─── KPI grid ────────────────────────────────────────────────────────────────
+.kpiGrid {
+  display              : grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap                  : 16px;
+
+  @media (max-width: 1024px) { grid-template-columns: repeat(2, 1fr); }
+  @include mobile            { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+}
+
+// ─── Milestones rápidos (linha horizontal) ───────────────────────────────────
+.milestonesRow {
+  display  : flex;
+  gap      : 12px;
+  flex-wrap: wrap;
+}
+
+.milestoneCard {
+  display       : flex;
+  flex-direction: column;
+  gap           : 4px;
+  padding       : 14px 18px;
+  background    : var(--color-bg-card);
+  border        : 1px solid var(--color-border-medium);
+  border-radius : $radius-lg;
+  min-width     : 130px;
+  flex          : 1;
+  transition    : border-color $transition-base;
+}
+
+// ─── Abas ────────────────────────────────────────────────────────────────────
+.tabsContainer {
+  display       : flex;
+  flex-direction: column;
+  gap           : 0;
+  background    : var(--color-bg-card);
+  border        : 1px solid var(--color-border-medium);
+  border-radius : $radius-2xl;
+  overflow      : hidden;
+}
+
+.tabBar {
+  display       : flex;
+  gap           : 0;
+  border-bottom : 1px solid var(--color-border-medium);
+  background    : var(--color-bg-elevated);
+  padding       : 0 8px;
+  overflow-x    : auto;
+
+  // Esconder scrollbar no webkit mas manter funcional
+  &::-webkit-scrollbar { height: 0; }
+}
+
+.tab {
+  padding      : 14px 20px;
+  border       : none;
+  border-bottom: 2px solid transparent;
+  background   : transparent;
+  color        : var(--color-text-muted);
+  font-size    : 0.82rem;
+  font-weight  : 600;
+  cursor       : pointer;
+  transition   : color $transition-fast, border-color $transition-fast;
+  white-space  : nowrap;
+  margin-bottom: -1px;
+
+  &:hover:not(#{&}Active) {
+    color: var(--color-text-secondary);
+  }
+}
+
+.tabActive {
+  color       : var(--color-accent-light);
+  border-color: var(--color-accent-light);
+  font-weight : 700;
+}
+
+.tabContent {
+  padding: 24px;
+
+  @include mobile { padding: 16px; }
+}

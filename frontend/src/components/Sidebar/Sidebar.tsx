@@ -8,11 +8,11 @@ import { useState } from 'react';
 import { WalletWidget } from '@/components/WalletWidget/WalletWidget';
 import { useTheme }     from '@/hooks/useTheme';
 import styles from './Sidebar.module.scss';
-import { LayoutDashboard, BarChart2, Settings, LogOut, Moon, Sun, Receipt, FileText, Landmark, Menu } from 'lucide-react';
+import { LayoutDashboard, BarChart2, Settings, LogOut, Moon, Sun, Receipt, FileText, Landmark, Menu, Zap } from 'lucide-react';
 
 // AppView define as telas disponíveis na aplicação.
 // Exportado daqui pois é o ponto central de navegação.
-export type AppView = 'dashboard' | 'analytics' | 'transacoes' | 'relatorio' | 'compromissos' | 'settings';
+export type AppView = 'dashboard' | 'analytics' | 'transacoes' | 'relatorio' | 'compromissos' | 'quitacao' | 'settings';
 
 // NavItem define a estrutura de cada item de navegação da sidebar.
 interface NavItem {
@@ -23,12 +23,13 @@ interface NavItem {
 
 // Lista de itens de navegação — extensível para novas telas.
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard',     view: 'dashboard', icon: <LayoutDashboard size={16} /> },
-  { label: 'Analytics',     view: 'analytics',  icon: <BarChart2 size={16} /> },
-  { label: 'Transações',    view: 'transacoes', icon: <Receipt  size={16} /> },
-  { label: 'Relatório',     view: 'relatorio',    icon: <FileText  size={16} /> },
-  { label: 'Compromissos',  view: 'compromissos', icon: <Landmark  size={16} /> },
-  { label: 'Configurações', view: 'settings',     icon: <Settings  size={16} /> },
+  { label: 'Dashboard',     view: 'dashboard',   icon: <LayoutDashboard size={16} /> },
+  { label: 'Analytics',     view: 'analytics',   icon: <BarChart2 size={16} /> },
+  { label: 'Transações',    view: 'transacoes',  icon: <Receipt  size={16} /> },
+  { label: 'Relatório',     view: 'relatorio',   icon: <FileText  size={16} /> },
+  { label: 'Compromissos',  view: 'compromissos',icon: <Landmark  size={16} /> },
+  { label: 'Quitação',      view: 'quitacao',    icon: <Zap      size={16} /> },
+  { label: 'Configurações', view: 'settings',    icon: <Settings  size={16} /> },
 ];
 
 // ThemeToggle — botão de alternância entre tema dark e light.
