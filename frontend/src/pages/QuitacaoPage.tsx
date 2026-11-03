@@ -1,703 +1,671 @@
 // ============================================================
-// QuitacaoPage — Simulação de Quitação Antecipada de Empréstimos
-// Baseada na planilha Plano_Quitacao_Emprestimos.xlsx (02/11/2026).
-// Engine de cálculo 100% client-side; usuário ajusta premissas e
-// vê o plano recalculado em tempo real.
+// QuitacaoPage — Simulação de Quitação Antecipada
+//
+// Fluxo:
+//  1. Usuário seleciona um compromisso cadastrado
+//  2. Informa o valor de quitação antecipada (cotação do banco)
+//     e a data da última parcela
+//  3. O sistema calcula a taxa mensal implícita via Newton-Raphson
+//  4. Com a taxa + sobra mensal projetada, gera uma linha do tempo
+//     mostrando em qual mês o saldo cobre a quitação
 // ============================================================
-import { useState, useMemo, useCallback } from 'react';
+
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import {
-  Zap, CheckCircle2, Car, AlertTriangle,
-  ChevronDown, ChevronUp, Info, RefreshCw, DollarSign,
-  Target, Award, Settings2, ChevronsRight,
+  Zap, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp,
+  DollarSign, Target, Award, Settings2, RefreshCw,
+  TrendingDown, Info, PlusCircle, Trash2,
 } from 'lucide-react';
-import { formatCurrency } from '@/utils/format';
-import type { SimulationInput, PlanRow, LoanContract } from '@/types/settlement';
+import { commitmentService } from '@/services/commitmentService';
+import { formatCurrency }    from '@/utils/format';
+import type { Commitment }   from '@/types/commitment';
+import type {
+  SettlementConfig, ProjectionRow, ProjectionPremises,
+} from '@/types/settlement';
 import styles from './QuitacaoPage.module.scss';
 
-// ─── Contratos fixos (dados da planilha + prints) ───────────────────────────
-const LOAN_CONTRACTS: LoanContract[] = [
-  {
-    id               : 'bradesco',
-    name             : 'Bradesco',
-    bank             : 'Bradesco',
-    order            : 1,
-    installmentAmount: 649.23,
-    remainingInstallments: 31,
-    monthlyRate      : 0.058099,
-    settlementToday  : 9234.02,
-    calibrationFactor: 0.94509,
-    source           : 'Tela do Bradesco: 17/48 pagas, parcela R$649,23. Taxa estimada via RATE.',
-    category         : 'Empréstimos',
-  },
-  {
-    id               : 'nubank2',
-    name             : 'Nubank #2',
-    bank             : 'Nubank',
-    order            : 2,
-    installmentAmount: 680.43,
-    remainingInstallments: 30,
-    monthlyRate      : 0.0395,
-    settlementToday  : 12152.53,
-    calibrationFactor: 0.98758,
-    source           : 'Tela Quitar empréstimo: parcelas 19ª a 48ª.',
-    category         : 'Empréstimos',
-  },
-  {
-    id               : 'nubank1',
-    name             : 'Nubank #1',
-    bank             : 'Nubank',
-    order            : 3,
-    installmentAmount: 1216.42,
-    remainingInstallments: 23,
-    monthlyRate      : 0.0295,
-    settlementToday  : 20525.87,
-    calibrationFactor: 0.99159,
-    source           : 'Tela Quitar empréstimo: parcelas 26ª a 48ª.',
-    category         : 'Empréstimos',
-  },
-];
+// ─── Matemática financeira ────────────────────────────────────────────────────
 
-// ─── Mês de referência do plano ─────────────────────────────────────────────
-// Índice 0 = Nov/2026
-const PLAN_START_YEAR  = 2026;
-const PLAN_START_MONTH = 10; // 0-indexed (outubro = 10 → novembro)
+/**
+ * Calcula a taxa mensal implícita (i) dado:
+ *  - pmt : valor da parcela
+ *  - n   : número de parcelas restantes
+ *  - pv  : valor presente (cotação de quitação)
+ *
+ * Resolve PV = PMT × (1 − (1+i)^−n) / i  via Newton-Raphson.
+ * Retorna 0 se não convergir (ex: pv ≈ n×pmt, taxa ≈ 0).
+ */
+function calcImplicitRate(pmt: number, n: number, pv: number): number {
+  if (pmt <= 0 || n <= 0 || pv <= 0) return 0;
+  // Se pv >= n*pmt, não há juros (ou desconto é negativo)
+  if (pv >= n * pmt) return 0;
 
-function monthLabel(index: number): string {
-  const date = new Date(PLAN_START_YEAR, PLAN_START_MONTH + index, 1);
+  let rate = 0.02; // chute inicial: 2% a.m.
+  for (let iter = 0; iter < 200; iter++) {
+    const pow   = Math.pow(1 + rate, n);
+    const f     = pmt * (1 - 1 / pow) / rate - pv;
+    const df    = pmt * (
+      (rate * n / (pow * (1 + rate)) - (1 - 1 / pow)) / (rate * rate)
+    );
+    if (Math.abs(df) < 1e-12) break;
+    const next = rate - f / df;
+    if (next <= 0) { rate /= 2; continue; }
+    if (Math.abs(next - rate) < 1e-9) { rate = next; break; }
+    rate = next;
+  }
+  return rate;
+}
+
+/**
+ * Calcula o valor de quitação estimado daqui a `monthsAhead` meses.
+ * Aplica desconto à taxa implícita: PV = PMT × (1−(1+r)^−n) / r
+ */
+function calcSettlementInMonth(
+  pmt         : number,
+  remainingNow: number,
+  rate        : number,
+  monthsAhead : number,
+): number {
+  const remaining = remainingNow - monthsAhead;
+  if (remaining <= 0) return 0;
+  if (rate <= 0) return remaining * pmt; // sem desconto
+  const pv = pmt * (1 - Math.pow(1 + rate, -remaining)) / rate;
+  return Math.round(pv * 100) / 100;
+}
+
+/**
+ * Número de meses entre hoje e a data da última parcela.
+ */
+function monthsBetween(from: Date, to: Date): number {
+  return (to.getFullYear() - from.getFullYear()) * 12
+    + (to.getMonth() - from.getMonth());
+}
+
+/**
+ * Label de mês: "Nov/26"
+ */
+function fmtMonth(date: Date): string {
   return date.toLocaleDateString('pt-BR', { month: 'short', year: '2-digit' })
     .replace('.', '')
     .replace(/^\w/, c => c.toUpperCase());
 }
 
-// ─── Engine de cálculo do plano ─────────────────────────────────────────────
-/**
- * Calcula o valor presente de quitação de um empréstimo no mês `monthIndex`.
- * Usa a fórmula do valor presente de anuidade com desconto (PV),
- * aplicando o fator de calibração da planilha.
- */
-function calcSettlementValue(
-  loan      : LoanContract,
-  monthIndex: number,         // meses decorridos desde o início (0 = Nov/26)
-): number {
-  const remaining = loan.remainingInstallments - monthIndex;
-  if (remaining <= 0) return 0;
-  const r = loan.monthlyRate;
-  // PV de anuidade: PMT × (1 - (1+r)^-n) / r
-  const pv = loan.installmentAmount * (1 - Math.pow(1 + r, -remaining)) / r;
-  return Math.round(pv * loan.calibrationFactor * 100) / 100;
-}
+// ─── Engine de projeção ───────────────────────────────────────────────────────
 
-/**
- * Calcula a parcela PMT de um financiamento.
- */
-function calcPMT(pv: number, rate: number, nper: number): number {
-  if (rate === 0) return pv / nper;
-  return (pv * rate * Math.pow(1 + rate, nper)) / (Math.pow(1 + rate, nper) - 1);
-}
+const MAX_PROJ_MONTHS = 48;
 
-/**
- * Calcula o valor normal restante (sem desconto) de um empréstimo.
- */
-function calcRemainingNormal(loan: LoanContract, monthIndex: number): number {
-  const remaining = Math.max(0, loan.remainingInstallments - monthIndex);
-  return remaining * loan.installmentAmount;
-}
+function buildProjection(
+  premises : ProjectionPremises,
+  config   : SettlementConfig,
+  commitment: Commitment,
+): ProjectionRow[] {
+  const today  = new Date();
+  today.setDate(1); // normalizar para o 1º do mês atual
+  today.setHours(0, 0, 0, 0);
 
-const MAX_MONTHS = 30; // Limite de simulação
+  const { monthlyNetIncome, monthlyExpenses, cushion, currentCash, extraIncome } = premises;
+  const monthlySurplus = (monthlyNetIncome + extraIncome) - monthlyExpenses;
 
-function runSimulation(input: SimulationInput): PlanRow[] {
-  const {
-    monthlyNetIncome, monthlyAvgExpense, cushion, currentCash,
-    extraIncome, carValue, carMinDownPaymentPct,
-    carFinancingRate, carFinancingMonths, minMonthToBuyCar,
-  } = input;
+  const remainingInstallments =
+    commitment.total_installments - commitment.paid_installments;
 
-  // Despesa Unidas (cobrada na fatura Nubank, encerra em nov/26)
-  const UNIDAS_DEDUCTION = 2880;
-  // Parcela dívida pessoal (jan/27 a jun/27 = índices 2 a 7)
-  const PERSONAL_DEBT_INSTALLMENT = 1000;
+  const rows: ProjectionRow[] = [];
+  let cash = currentCash;
 
-  // Sobra base mensal após remoção da Unidas (a partir de dez/26)
-  const baseSurplus = (monthlyNetIncome + extraIncome) - (monthlyAvgExpense - UNIDAS_DEDUCTION);
+  for (let i = 0; i < Math.min(MAX_PROJ_MONTHS, remainingInstallments + 3); i++) {
+    const monthDate = new Date(today.getFullYear(), today.getMonth() + i, 1);
 
-  const minDownPayment = carValue * (carMinDownPaymentPct / 100);
-  const carInstallment = calcPMT(carValue - minDownPayment, carFinancingRate / 100, carFinancingMonths);
+    // Parcela mensal do compromisso (ainda é paga normalmente até quitar)
+    const installmentThisMonth = commitment.installment_amount;
 
-  const rows: PlanRow[] = [];
+    // Sobra real = renda − despesas − parcela (a parcela já está nas despesas
+    // se o usuário contabilizou, mas mantemos explícito para clareza)
+    const surplus = monthlySurplus;
 
-  let cash       = currentCash;
-  let bradescoOk = false;
-  let nubank2Ok  = false;
-  let nubank1Ok  = false;
-  let carOk      = false;
-  let cumulativeSavings = 0;
+    const cashEnd = cash + surplus;
 
-  // Ordem de quitação: Bradesco → Nubank #2 → Nubank #1
-  const settlementOrder = [
-    LOAN_CONTRACTS.find(l => l.id === 'bradesco')!,
-    LOAN_CONTRACTS.find(l => l.id === 'nubank2')!,
-    LOAN_CONTRACTS.find(l => l.id === 'nubank1')!,
-  ];
+    // Valor de quitação estimado neste mês (decresce com o tempo)
+    const settlementVal = calcSettlementInMonth(
+      commitment.installment_amount,
+      remainingInstallments,
+      config.monthlyRate,
+      i,
+    );
 
-  for (let i = 0; i < MAX_MONTHS; i++) {
-    const label = monthLabel(i);
+    // Pode quitar: caixa ao final do mês ≥ quitação + colchão
+    const canSettle = settlementVal > 0 && cashEnd >= settlementVal + cushion;
 
-    // Sobra do mês
-    // - No índice 0 (Nov/26): Unidas ainda cobrada → sobra negativa esperada
-    // - A partir de índice 1: sobra base
-    // - Índices 2–7 (Jan–Jun/27): desconta parcela dívida pessoal
-    let surplus: number;
-    if (i === 0) {
-      surplus = -500; // Nov/26 ainda tem Unidas na fatura
-    } else {
-      surplus = baseSurplus;
-      if (i >= 2 && i <= 7) surplus -= PERSONAL_DEBT_INSTALLMENT;
-      if (carOk) surplus -= carInstallment; // após comprar o carro
-    }
-
-    const cashBefore = cash + surplus;
-
-    // Determinar o próximo empréstimo alvo
-    let targetLoan: LoanContract | null = null;
-    for (const loan of settlementOrder) {
-      const alreadyDone =
-        (loan.id === 'bradesco' && bradescoOk) ||
-        (loan.id === 'nubank2'  && nubank2Ok)  ||
-        (loan.id === 'nubank1'  && nubank1Ok);
-      if (!alreadyDone) { targetLoan = loan; break; }
-    }
-
-    // Se todos os empréstimos estão quitados, não há mais alvo
-    const allLoansSettled = bradescoOk && nubank2Ok && nubank1Ok;
-
-    // Valor de quitação estimado para o mês atual
-    const settlementVal = targetLoan ? calcSettlementValue(targetLoan, i) : 0;
-    const cashGoal      = targetLoan ? cushion + settlementVal : 0;
-    const shortfall     = Math.max(0, cashGoal - cashBefore);
-
-    // ── Decisão do mês ────────────────────────────────────────────────────
-    let action        = 'Manter em caixa';
-    let settlementPaid = 0;
-    let carDownPayment = 0;
-    let monthlySavings = 0;
-
-    // Tentar quitar empréstimo
-    if (!allLoansSettled && targetLoan && cashBefore >= cashGoal && cashBefore - settlementVal >= cushion) {
-      // Pode quitar
-      action = `QUITAR ${targetLoan.name}`;
-      settlementPaid = settlementVal;
-
-      // Economia = valor normal restante - valor de quitação
-      const normalRemaining = calcRemainingNormal(targetLoan, i);
-      monthlySavings = normalRemaining - settlementVal;
-      cumulativeSavings += monthlySavings;
-
-      if (targetLoan.id === 'bradesco') bradescoOk = true;
-      if (targetLoan.id === 'nubank2')  nubank2Ok  = true;
-      if (targetLoan.id === 'nubank1')  nubank1Ok  = true;
-    }
-    // Tentar comprar carro (apenas após quitar Bradesco, no mês mínimo)
-    else if (
-      !carOk &&
-      bradescoOk &&
-      i >= minMonthToBuyCar &&
-      cashBefore >= minDownPayment + cushion &&
-      settlementPaid === 0
-    ) {
-      action = 'COMPRAR CARRO';
-      carDownPayment = minDownPayment;
-      carOk = true;
-    }
-    else if (allLoansSettled && carOk) {
-      action = 'Plano concluído';
-    }
-
-    const cashEnd = cashBefore - settlementPaid - carDownPayment;
-    cash = cashEnd;
-
-    // Parcelas pagas no mês (total de prestações em andamento)
-    let installmentsPaid = 0;
-    if (!bradescoOk) installmentsPaid += LOAN_CONTRACTS.find(l=>l.id==='bradesco')!.installmentAmount;
-    if (!nubank2Ok)  installmentsPaid += LOAN_CONTRACTS.find(l=>l.id==='nubank2')!.installmentAmount;
-    if (!nubank1Ok)  installmentsPaid += LOAN_CONTRACTS.find(l=>l.id==='nubank1')!.installmentAmount;
-    if (i >= 2 && i <= 7) installmentsPaid += PERSONAL_DEBT_INSTALLMENT;
+    // Economia = parcelas restantes × pmt − valor de quitação
+    const remainingAfter = remainingInstallments - i;
+    const normalTotal    = remainingAfter * commitment.installment_amount;
+    const savings        = normalTotal - settlementVal;
 
     rows.push({
-      index             : i,
-      month             : label,
+      monthIndex   : i,
+      monthLabel   : fmtMonth(monthDate),
+      monthDate,
+      cashStart    : cash,
       surplus,
-      cashStart         : cash - surplus + settlementPaid + carDownPayment,
-      cashBeforeDecision: cashBefore,
-      targetLoan        : targetLoan?.name ?? '—',
-      estimatedSettlement: settlementVal,
-      cashGoal,
-      shortfall,
-      action,
-      settlementPaid,
-      carDownPayment,
+      installments : installmentThisMonth,
       cashEnd,
-      bradescoSettled   : bradescoOk,
-      nubank2Settled    : nubank2Ok,
-      nubank1Settled    : nubank1Ok,
-      carBought         : carOk,
-      monthlySavings,
-      cumulativeSavings,
-      installmentsPaid,
+      canSettle,
+      settlementVal,
+      savings      : Math.max(0, savings),
     });
 
-    // Encerrar simulação se plano concluído há pelo menos 3 meses
-    if (allLoansSettled && carOk && i >= 3) {
-      break;
-    }
+    cash = cashEnd;
+
+    // Parar se já pode quitar (mostramos mais 2 meses de contexto)
+    if (canSettle && i >= 1) break;
   }
 
   return rows;
 }
 
-// ─── Defaults da simulação ──────────────────────────────────────────────────
-const DEFAULT_INPUT: SimulationInput = {
-  monthlyNetIncome    : 18500,
-  monthlyAvgExpense   : 19000,
-  cushion             : 4500,
-  currentCash         : 5000,
-  extraIncome         : 0,
-  carValue            : 35000,
-  carMinDownPaymentPct: 20,
-  carFinancingRate    : 2.5,
-  carFinancingMonths  : 48,
-  minMonthToBuyCar    : 5,
+// ─── Defaults ─────────────────────────────────────────────────────────────────
+
+const DEFAULT_PREMISES: ProjectionPremises = {
+  monthlyNetIncome : 18500,
+  monthlyExpenses  : 16500,
+  cushion          : 4500,
+  currentCash      : 5000,
+  extraIncome      : 0,
 };
 
-// ─── Sub-componentes ─────────────────────────────────────────────────────────
+// ─── Helpers de UI ───────────────────────────────────────────────────────────
 
-function ActionBadge({ action }: { action: string }) {
-  const isSettle = action.startsWith('QUITAR');
-  const isCar    = action.startsWith('COMPRAR');
-  const isDone   = action === 'Plano concluído';
+const inp: React.CSSProperties = {
+  width: '100%', padding: '10px 14px',
+  background: 'var(--color-bg-input)',
+  border: '1.5px solid var(--color-border-medium)',
+  borderRadius: 10, color: 'var(--color-text-primary)',
+  fontSize: '0.875rem', outline: 'none',
+  fontFamily: 'inherit',
+};
+const lbl: React.CSSProperties = {
+  fontSize: '0.68rem', fontWeight: 700,
+  textTransform: 'uppercase', letterSpacing: '0.08em',
+  color: 'var(--color-text-muted)', marginBottom: 4, display: 'block',
+};
 
-  const style: React.CSSProperties = isSettle
-    ? { background: 'rgba(0,194,170,0.12)', color: 'var(--color-income)', border: '1px solid var(--color-income-border)' }
-    : isCar
-    ? { background: 'rgba(59,130,246,0.12)', color: '#60A5FA', border: '1px solid rgba(59,130,246,0.25)' }
-    : isDone
-    ? { background: 'rgba(130,10,209,0.1)', color: 'var(--color-accent-light)', border: '1px solid rgba(130,10,209,0.2)' }
-    : { background: 'var(--color-bg-elevated)', color: 'var(--color-text-muted)', border: '1px solid var(--color-border)' };
-
+function Field({
+  label, children,
+}: { label: string; children: React.ReactNode }) {
   return (
-    <span style={{
-      ...style,
-      display: 'inline-flex', alignItems: 'center', gap: 4,
-      padding: '3px 10px', borderRadius: 99, fontSize: '0.72rem',
-      fontWeight: 700, whiteSpace: 'nowrap',
-    }}>
-      {isSettle && <Zap size={11} />}
-      {isCar    && <Car size={11} />}
-      {isDone   && <CheckCircle2 size={11} />}
-      {action}
-    </span>
+    <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <span style={lbl}>{label}</span>
+      {children}
+    </label>
   );
 }
 
-function KpiCard({
-  label, value, sub, color, bg, border, icon,
+function NumInput({
+  value, onChange, prefix, suffix, step = 1, min = 0, placeholder,
 }: {
-  label: string; value: string; sub: string;
-  color: string; bg: string; border: string;
-  icon: React.ReactNode;
+  value: number; onChange: (v: number) => void;
+  prefix?: string; suffix?: string;
+  step?: number; min?: number; placeholder?: string;
 }) {
   return (
-    <div style={{
-      background: bg, border: `1px solid ${border}`,
+    <div style={{ display: 'flex', alignItems: 'center',
+      background: 'var(--color-bg-input)', border: '1.5px solid var(--color-border-medium)',
+      borderRadius: 10, overflow: 'hidden' }}>
+      {prefix && <span style={{ padding: '0 6px 0 12px', color: 'var(--color-text-muted)',
+        fontSize: '0.82rem', userSelect: 'none' }}>{prefix}</span>}
+      <input
+        type="number" value={value || ''} min={min} step={step}
+        placeholder={placeholder}
+        onChange={e => onChange(Number(e.target.value))}
+        style={{ flex: 1, padding: '10px 8px', background: 'transparent',
+          border: 'none', color: 'var(--color-text-primary)', fontSize: '0.875rem',
+          outline: 'none', fontFamily: 'var(--font-mono, monospace)' }}
+      />
+      {suffix && <span style={{ padding: '0 12px 0 4px', color: 'var(--color-text-muted)',
+        fontSize: '0.82rem', userSelect: 'none' }}>{suffix}</span>}
+    </div>
+  );
+}
+
+// ─── Card de resumo KPI ───────────────────────────────────────────────────────
+
+function KpiCard({ label, value, sub, color, bg, border, icon }: {
+  label: string; value: string; sub: string;
+  color: string; bg: string; border: string; icon: React.ReactNode;
+}) {
+  return (
+    <div style={{ background: bg, border: `1px solid ${border}`,
       borderRadius: 16, padding: '18px 20px', display: 'flex',
-      flexDirection: 'column', gap: 4,
-    }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase',
-          letterSpacing: '0.08em', color: 'var(--color-text-muted)' }}>
-          {label}
-        </span>
+      flexDirection: 'column', gap: 6 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase',
+          letterSpacing: '0.08em', color: 'var(--color-text-muted)' }}>{label}</span>
         <span style={{ color, opacity: 0.7 }}>{icon}</span>
       </div>
-      <span style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: '1.35rem',
-        fontWeight: 800, color, lineHeight: 1.2 }}>
-        {value}
-      </span>
+      <span style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: '1.3rem',
+        fontWeight: 800, color, lineHeight: 1.2 }}>{value}</span>
       <span style={{ fontSize: '0.72rem', color: 'var(--color-text-secondary)' }}>{sub}</span>
     </div>
   );
 }
 
-function NumberInput({
-  label, name, value, onChange, prefix, suffix, step, min,
+// ─── Painel de seleção + configuração de um compromisso ───────────────────────
+
+function CommitmentConfigurator({
+  commitments,
+  config,
+  onUpdate,
+  onRemove,
 }: {
-  label: string; name: string; value: number;
-  onChange: (name: string, value: number) => void;
-  prefix?: string; suffix?: string; step?: number; min?: number;
+  commitments: Commitment[];
+  config     : SettlementConfig;
+  onUpdate   : (updated: SettlementConfig) => void;
+  onRemove   : () => void;
 }) {
-  return (
-    <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-      <span style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase',
-        letterSpacing: '0.08em', color: 'var(--color-text-muted)' }}>
-        {label}
-      </span>
-      <div style={{ display: 'flex', alignItems: 'center',
-        background: 'var(--color-bg-input)', border: '1.5px solid var(--color-border-medium)',
-        borderRadius: 10, overflow: 'hidden' }}>
-        {prefix && (
-          <span style={{ padding: '0 8px 0 12px', fontSize: '0.8rem',
-            color: 'var(--color-text-muted)', userSelect: 'none' }}>
-            {prefix}
-          </span>
-        )}
-        <input
-          type="number"
-          name={name}
-          value={value}
-          min={min ?? 0}
-          step={step ?? 1}
-          onChange={e => onChange(name, Number(e.target.value))}
-          style={{
-            flex: 1, padding: '9px 10px', background: 'transparent',
-            border: 'none', color: 'var(--color-text-primary)',
-            fontSize: '0.875rem', outline: 'none',
-            fontFamily: 'var(--font-mono, monospace)',
-          }}
-        />
-        {suffix && (
-          <span style={{ padding: '0 12px 0 4px', fontSize: '0.8rem',
-            color: 'var(--color-text-muted)', userSelect: 'none' }}>
-            {suffix}
-          </span>
-        )}
-      </div>
-    </label>
-  );
-}
+  const commitment = commitments.find(c => c.id === config.commitmentId);
+  const [open, setOpen] = useState(true);
 
-// ─── Painel de contratos ─────────────────────────────────────────────────────
-function ContractCard({ loan, rows }: { loan: LoanContract; rows: PlanRow[] }) {
-  const [open, setOpen] = useState(false);
+  const remaining = commitment
+    ? commitment.total_installments - commitment.paid_installments
+    : 0;
 
-  const settlementRow = rows.find(r =>
-    (loan.id === 'bradesco' && r.bradescoSettled && !rows[r.index - 1]?.bradescoSettled) ||
-    (loan.id === 'nubank2'  && r.nubank2Settled  && !rows[r.index - 1]?.nubank2Settled)  ||
-    (loan.id === 'nubank1'  && r.nubank1Settled  && !rows[r.index - 1]?.nubank1Settled)
-  );
+  // Recalcular taxa quando valor ou data mudar
+  function handleSettlementChange(value: number) {
+    const updated = { ...config, settlementValue: value };
+    if (updated.lastInstallmentDate && commitment) {
+      updated.monthlyRate = recalcRate(commitment, updated.settlementValue, updated.lastInstallmentDate);
+      updated.rateAutoCalculated = true;
+    }
+    onUpdate(updated);
+  }
 
-  const isSettled = rows[rows.length - 1] &&
-    ((loan.id === 'bradesco' && rows[rows.length - 1].bradescoSettled) ||
-     (loan.id === 'nubank2'  && rows[rows.length - 1].nubank2Settled)  ||
-     (loan.id === 'nubank1'  && rows[rows.length - 1].nubank1Settled));
+  function handleDateChange(date: string) {
+    const updated = { ...config, lastInstallmentDate: date };
+    if (commitment && updated.settlementValue > 0) {
+      updated.monthlyRate = recalcRate(commitment, updated.settlementValue, date);
+      updated.rateAutoCalculated = true;
+    }
+    onUpdate(updated);
+  }
 
-  const normalTotal  = loan.remainingInstallments * loan.installmentAmount;
-  const savings      = settlementRow ? (normalTotal - settlementRow.settlementPaid) : (normalTotal - loan.settlementToday);
-  const savingsPct   = Math.round((savings / normalTotal) * 100);
+  function recalcRate(c: Commitment, sv: number, lastDate: string): number {
+    const rem   = c.total_installments - c.paid_installments;
+    const today = new Date();
+    const last  = new Date(lastDate);
+    const n     = monthsBetween(today, last);
+    // Usa o mínimo entre parcelas restantes e meses até o fim
+    const nEff  = Math.min(rem, Math.max(n, rem));
+    return calcImplicitRate(c.installment_amount, nEff, sv);
+  }
+
+  function handleRateChange(rate: number) {
+    onUpdate({ ...config, monthlyRate: rate / 100, rateAutoCalculated: false });
+  }
+
+  const rateDisplay = config.monthlyRate > 0
+    ? (config.monthlyRate * 100).toFixed(4)
+    : '';
+
+  const normalRemaining = commitment
+    ? remaining * commitment.installment_amount
+    : 0;
+  const savings = config.settlementValue > 0
+    ? Math.max(0, normalRemaining - config.settlementValue)
+    : 0;
 
   return (
     <div style={{
       background: 'var(--color-bg-card)', border: '1px solid var(--color-border-medium)',
       borderRadius: 16, overflow: 'hidden',
     }}>
-      {/* Header */}
-      <button
+      {/* Header clicável */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 12,
+        padding: '14px 18px', cursor: 'pointer',
+        borderBottom: open ? '1px solid var(--color-border)' : 'none',
+      }}
         onClick={() => setOpen(o => !o)}
-        style={{
-          width: '100%', display: 'grid',
-          gridTemplateColumns: '1fr auto auto',
-          alignItems: 'center', gap: 12,
-          padding: '16px 20px', background: 'transparent',
-          border: 'none', cursor: 'pointer', textAlign: 'left',
-        }}
       >
-        {/* Info */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{
-            width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-            background: isSettled ? 'var(--color-income-bg)' : 'var(--color-accent-dim)',
-            border: `1px solid ${isSettled ? 'var(--color-income-border)' : 'rgba(130,10,209,0.2)'}`,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '0.75rem', fontWeight: 800,
-            color: isSettled ? 'var(--color-income)' : 'var(--color-accent-light)',
-          }}>
-            {isSettled ? '✓' : `#${loan.order}`}
-          </div>
-          <div>
-            <p style={{ margin: 0, fontWeight: 700, fontSize: '0.95rem',
-              color: 'var(--color-text-primary)' }}>
-              {loan.name}
-            </p>
-            <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
-              {loan.remainingInstallments} parcelas · {formatCurrency(loan.installmentAmount)}/mês
-            </p>
-          </div>
-        </div>
-
-        {/* Settlement value */}
-        <div style={{ textAlign: 'right' }}>
-          <p style={{ margin: 0, fontFamily: 'var(--font-mono, monospace)', fontWeight: 800,
-            fontSize: '1.05rem', color: isSettled ? 'var(--color-income)' : 'var(--color-expense)' }}>
-            {formatCurrency(settlementRow?.settlementPaid || loan.settlementToday)}
-          </p>
-          <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
-            {isSettled ? `quitado em ${settlementRow?.month}` : 'cotação atual'}
-          </p>
-        </div>
-
-        {/* Chevron */}
-        <span style={{ color: 'var(--color-text-muted)' }}>
-          {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </span>
-      </button>
-
-      {/* Expanded details */}
-      {open && (
         <div style={{
-          borderTop: '1px solid var(--color-border)',
-          padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 12,
+          width: 36, height: 36, borderRadius: 10, flexShrink: 0,
+          background: 'var(--color-accent-dim)', border: '1px solid rgba(130,10,209,0.2)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          color: 'var(--color-accent-light)', fontWeight: 800, fontSize: '0.8rem',
         }}>
-          {/* Metrics row */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-            {[
-              { label: 'Total sem desconto', value: formatCurrency(normalTotal), color: 'var(--color-text-secondary)' },
-              { label: 'Economia estimada',  value: formatCurrency(savings),     color: 'var(--color-income)' },
-              { label: 'Desconto',           value: `${savingsPct}%`,            color: 'var(--color-income)' },
-            ].map(m => (
-              <div key={m.label} style={{
-                background: 'var(--color-bg-elevated)', borderRadius: 10,
-                padding: '10px 12px', textAlign: 'center',
-              }}>
-                <p style={{ margin: 0, fontSize: '0.65rem', color: 'var(--color-text-muted)',
-                  textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700 }}>
-                  {m.label}
-                </p>
-                <p style={{ margin: '4px 0 0', fontFamily: 'var(--font-mono, monospace)',
-                  fontWeight: 800, fontSize: '0.9rem', color: m.color }}>
-                  {m.value}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Installment projection */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--color-text-muted)',
-              textTransform: 'uppercase', letterSpacing: '0.07em', fontWeight: 700 }}>
-              Parcelas antecipadas (cotação estimada por mês)
+          <Zap size={16} />
+        </div>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <p style={{ margin: 0, fontWeight: 700, fontSize: '0.95rem',
+            color: 'var(--color-text-primary)' }}>
+            {commitment?.name ?? 'Compromisso'}
+          </p>
+          {commitment && (
+            <p style={{ margin: 0, fontSize: '0.73rem', color: 'var(--color-text-muted)' }}>
+              {remaining} parcelas restantes · {formatCurrency(commitment.installment_amount)}/mês
+              {config.monthlyRate > 0 && ` · ${(config.monthlyRate * 100).toFixed(2)}% a.m.`}
             </p>
-            <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-              {Array.from({ length: Math.min(loan.remainingInstallments, 12) }, (_, idx) => {
-                const val = calcSettlementValue(loan, idx);
-                const isTarget = rows.find(r => r.settlementPaid > 0 && r.index === idx);
-                return (
-                  <div key={idx} style={{
-                    background: isTarget ? 'var(--color-income-bg)' : 'var(--color-bg-input)',
-                    border: `1px solid ${isTarget ? 'var(--color-income-border)' : 'var(--color-border)'}`,
-                    borderRadius: 8, padding: '4px 8px', fontSize: '0.68rem',
-                    color: isTarget ? 'var(--color-income)' : 'var(--color-text-secondary)',
-                    fontFamily: 'var(--font-mono, monospace)', fontWeight: 600,
-                  }}>
-                    {monthLabel(idx)}: {formatCurrency(val)}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Source */}
-          <div style={{
-            display: 'flex', alignItems: 'flex-start', gap: 6,
-            background: 'var(--color-bg-elevated)', borderRadius: 8, padding: '8px 12px',
+          )}
+        </div>
+        {savings > 0 && (
+          <span style={{
+            fontFamily: 'var(--font-mono, monospace)', fontWeight: 800,
+            fontSize: '0.9rem', color: 'var(--color-income)', flexShrink: 0,
           }}>
-            <Info size={13} style={{ color: 'var(--color-text-muted)', flexShrink: 0, marginTop: 1 }} />
-            <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--color-text-muted)', lineHeight: 1.5 }}>
-              {loan.source} Taxa implícita: {(loan.monthlyRate * 100).toFixed(3)}% a.m.
-            </p>
-          </div>
+            economia: {formatCurrency(savings)}
+          </span>
+        )}
+        <div style={{ display: 'flex', gap: 4, flexShrink: 0 }}>
+          <button
+            onClick={e => { e.stopPropagation(); onRemove(); }}
+            style={{ padding: 6, background: 'transparent', border: 'none',
+              color: 'var(--color-text-muted)', cursor: 'pointer', borderRadius: 8,
+              display: 'flex', alignItems: 'center' }}
+            title="Remover"
+          >
+            <Trash2 size={15} />
+          </button>
+          <span style={{ color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center' }}>
+            {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </span>
+        </div>
+      </div>
+
+      {/* Corpo */}
+      {open && (
+        <div style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Seletor de compromisso */}
+          <Field label="Compromisso">
+            <select
+              value={config.commitmentId}
+              onChange={e => onUpdate({ ...config, commitmentId: e.target.value })}
+              style={{ ...inp, appearance: 'none', cursor: 'pointer' }}
+            >
+              <option value="">— Selecione —</option>
+              {commitments
+                .filter(c => c.status === 'active')
+                .map(c => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.total_installments - c.paid_installments} parcelas restantes)
+                  </option>
+                ))}
+            </select>
+          </Field>
+
+          {commitment && (
+            <>
+              {/* Info do compromisso selecionado */}
+              <div style={{
+                display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 8,
+                background: 'var(--color-bg-elevated)', borderRadius: 10, padding: '12px',
+              }}>
+                {[
+                  { label: 'Parcela',          value: formatCurrency(commitment.installment_amount) },
+                  { label: 'Pagas',            value: `${commitment.paid_installments} / ${commitment.total_installments}` },
+                  { label: 'Restantes',        value: `${remaining} parcelas` },
+                  { label: 'Total sem desconto', value: formatCurrency(normalRemaining) },
+                ].map(m => (
+                  <div key={m.label}>
+                    <p style={{ margin: 0, fontSize: '0.62rem', fontWeight: 700,
+                      textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--color-text-muted)' }}>
+                      {m.label}
+                    </p>
+                    <p style={{ margin: '3px 0 0', fontSize: '0.875rem', fontWeight: 700,
+                      color: 'var(--color-text-primary)', fontFamily: 'var(--font-mono, monospace)' }}>
+                      {m.value}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Cotação de quitação + data da última parcela */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <Field label="Valor de quitação antecipada (cotação do banco) *">
+                  <NumInput
+                    value={config.settlementValue}
+                    onChange={handleSettlementChange}
+                    prefix="R$" step={0.01} min={0}
+                    placeholder="Ex: 12.152,53"
+                  />
+                </Field>
+                <Field label="Data da última parcela *">
+                  <input
+                    type="date"
+                    value={config.lastInstallmentDate}
+                    onChange={e => handleDateChange(e.target.value)}
+                    style={inp}
+                  />
+                </Field>
+              </div>
+
+              {/* Taxa calculada */}
+              <div style={{
+                display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, alignItems: 'end',
+              }}>
+                <Field label={`Taxa mensal implícita${config.rateAutoCalculated ? ' (calculada automaticamente)' : ' (ajuste manual)'}`}>
+                  <NumInput
+                    value={Number(rateDisplay) || 0}
+                    onChange={handleRateChange}
+                    suffix="% a.m." step={0.001} min={0}
+                    placeholder="Ex: 3.95"
+                  />
+                </Field>
+                {config.settlementValue > 0 && savings > 0 && (
+                  <div style={{
+                    background: 'var(--color-income-bg)', border: '1px solid var(--color-income-border)',
+                    borderRadius: 10, padding: '10px 14px',
+                  }}>
+                    <p style={{ margin: 0, fontSize: '0.62rem', fontWeight: 700,
+                      textTransform: 'uppercase', letterSpacing: '0.07em', color: 'var(--color-income)' }}>
+                      Economia imediata
+                    </p>
+                    <p style={{ margin: '4px 0 0', fontSize: '1.1rem', fontWeight: 800,
+                      color: 'var(--color-income)', fontFamily: 'var(--font-mono, monospace)' }}>
+                      {formatCurrency(savings)}
+                    </p>
+                    <p style={{ margin: '2px 0 0', fontSize: '0.7rem', color: 'var(--color-text-secondary)' }}>
+                      vs pagar todas as {remaining} parcelas
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Aviso taxa */}
+              {config.rateAutoCalculated && config.monthlyRate > 0 && (
+                <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start',
+                  background: 'var(--color-accent-dim)', border: '1px solid rgba(130,10,209,0.15)',
+                  borderRadius: 8, padding: '8px 12px' }}>
+                  <Info size={13} style={{ color: 'var(--color-accent-light)', marginTop: 1, flexShrink: 0 }} />
+                  <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+                    Taxa calculada via Newton-Raphson a partir do valor de quitação e das parcelas restantes.
+                    Você pode ajustá-la manualmente se o banco informar a taxa real.
+                  </p>
+                </div>
+              )}
+            </>
+          )}
         </div>
       )}
     </div>
   );
 }
 
-// ─── Tabela do plano ─────────────────────────────────────────────────────────
-function PlanTable({ rows }: { rows: PlanRow[] }) {
-  return (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{
-        width: '100%', borderCollapse: 'separate', borderSpacing: 0,
-        fontSize: '0.8rem',
-      }}>
-        <thead>
-          <tr>
-            {['Mês', 'Sobra', 'Caixa início', 'Caixa disponível', 'Alvo', 'Quitação estimada',
-              'Falta', 'Ação', 'Caixa fim', 'Economia acum.'].map((h, i) => (
-              <th key={i} style={{
-                padding: '10px 12px', textAlign: i <= 1 ? 'left' : 'right',
-                background: 'var(--color-bg-elevated)',
-                borderBottom: '1px solid var(--color-border-medium)',
-                color: 'var(--color-text-muted)', fontWeight: 700,
-                fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.07em',
-                whiteSpace: 'nowrap',
-                ...(i === 0 ? { borderRadius: '8px 0 0 0' } : {}),
-                ...(i === 9 ? { borderRadius: '0 8px 0 0' } : {}),
-              }}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, idx) => {
-            const isSettle = row.action.startsWith('QUITAR');
-            const isCar    = row.action.startsWith('COMPRAR');
-            const rowBg    = isSettle
-              ? 'rgba(0,194,170,0.04)'
-              : isCar
-              ? 'rgba(59,130,246,0.04)'
-              : 'transparent';
+// ─── Projeção de saldo ────────────────────────────────────────────────────────
 
-            return (
-              <tr key={idx} style={{ background: rowBg }}>
-                <td style={{ padding: '10px 12px', fontWeight: 700,
-                  color: 'var(--color-text-primary)', whiteSpace: 'nowrap',
-                  borderBottom: '1px solid var(--color-border)' }}>
-                  {row.month}
-                </td>
-                <td style={{ padding: '10px 12px', textAlign: 'right',
-                  fontFamily: 'var(--font-mono, monospace)',
-                  color: row.surplus >= 0 ? 'var(--color-income)' : 'var(--color-expense)',
-                  borderBottom: '1px solid var(--color-border)' }}>
-                  {formatCurrency(row.surplus)}
-                </td>
-                <td style={{ padding: '10px 12px', textAlign: 'right',
-                  fontFamily: 'var(--font-mono, monospace)', color: 'var(--color-text-secondary)',
-                  borderBottom: '1px solid var(--color-border)' }}>
-                  {formatCurrency(row.cashStart)}
-                </td>
-                <td style={{ padding: '10px 12px', textAlign: 'right',
-                  fontFamily: 'var(--font-mono, monospace)', color: 'var(--color-text-primary)',
-                  fontWeight: 600, borderBottom: '1px solid var(--color-border)' }}>
-                  {formatCurrency(row.cashBeforeDecision)}
-                </td>
-                <td style={{ padding: '10px 12px', textAlign: 'right',
-                  color: 'var(--color-text-secondary)', whiteSpace: 'nowrap',
-                  borderBottom: '1px solid var(--color-border)' }}>
-                  {row.targetLoan}
-                </td>
-                <td style={{ padding: '10px 12px', textAlign: 'right',
-                  fontFamily: 'var(--font-mono, monospace)',
-                  color: row.estimatedSettlement > 0 ? 'var(--color-expense)' : 'var(--color-text-muted)',
-                  borderBottom: '1px solid var(--color-border)' }}>
-                  {row.estimatedSettlement > 0 ? formatCurrency(row.estimatedSettlement) : '—'}
-                </td>
-                <td style={{ padding: '10px 12px', textAlign: 'right',
-                  fontFamily: 'var(--font-mono, monospace)',
-                  color: row.shortfall > 0 ? 'var(--color-expense)' : 'var(--color-income)',
-                  borderBottom: '1px solid var(--color-border)' }}>
-                  {row.shortfall > 0 ? formatCurrency(row.shortfall) : '✓'}
-                </td>
-                <td style={{ padding: '10px 12px', textAlign: 'right',
-                  borderBottom: '1px solid var(--color-border)' }}>
-                  <ActionBadge action={row.action} />
-                </td>
-                <td style={{ padding: '10px 12px', textAlign: 'right',
-                  fontFamily: 'var(--font-mono, monospace)', fontWeight: 700,
-                  color: row.cashEnd >= 4500 ? 'var(--color-text-primary)' : 'var(--color-expense)',
-                  borderBottom: '1px solid var(--color-border)' }}>
-                  {formatCurrency(row.cashEnd)}
-                </td>
-                <td style={{ padding: '10px 12px', textAlign: 'right',
-                  fontFamily: 'var(--font-mono, monospace)',
-                  color: row.cumulativeSavings > 0 ? 'var(--color-income)' : 'var(--color-text-muted)',
-                  borderBottom: '1px solid var(--color-border)' }}>
-                  {row.cumulativeSavings > 0 ? formatCurrency(row.cumulativeSavings) : '—'}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+function ProjectionTimeline({
+  rows,
+  cushion,
+}: {
+  rows   : ProjectionRow[];
+  cushion: number;
+}) {
+  if (rows.length === 0) return null;
 
-// ─── Timeline visual ─────────────────────────────────────────────────────────
-function Timeline({ rows }: { rows: PlanRow[] }) {
-  const milestones = rows.filter(r =>
-    r.action.startsWith('QUITAR') || r.action.startsWith('COMPRAR')
-  );
-
-  if (milestones.length === 0) return null;
+  const settleRow = rows.find(r => r.canSettle);
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-      {milestones.map((r, i) => {
-        const isSettle = r.action.startsWith('QUITAR');
-        const color    = isSettle ? 'var(--color-income)' : '#60A5FA';
-        const bg       = isSettle ? 'var(--color-income-bg)' : 'rgba(59,130,246,0.08)';
-        const border   = isSettle ? 'var(--color-income-border)' : 'rgba(59,130,246,0.2)';
-        const isLast   = i === milestones.length - 1;
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      {rows.map((row, i) => {
+        const isSettle = row.canSettle;
+        const isCurrent = i === 0;
+        const barMax = Math.max(...rows.map(r => r.cashEnd), 1);
+        const barPct = Math.min(100, Math.max(0, (row.cashEnd / barMax) * 100));
+        const needPct= Math.min(100, (row.settlementVal + cushion) / barMax * 100);
 
         return (
-          <div key={i} style={{ display: 'flex', gap: 12 }}>
-            {/* Linha vertical + dot */}
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-              <div style={{
-                width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
-                background: bg, border: `2px solid ${color}`,
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color,
-              }}>
-                {isSettle ? <Zap size={14} /> : <Car size={14} />}
-              </div>
-              {!isLast && (
-                <div style={{ width: 2, flex: 1, minHeight: 24, background: 'var(--color-border)', margin: '4px 0' }} />
+          <div key={i} style={{
+            display: 'flex', alignItems: 'center', gap: 12,
+            padding: '10px 14px',
+            background: isSettle
+              ? 'rgba(0,194,170,0.06)'
+              : isCurrent
+              ? 'var(--color-bg-elevated)'
+              : 'transparent',
+            border: `1px solid ${isSettle ? 'var(--color-income-border)' : 'var(--color-border)'}`,
+            borderRadius: 12,
+            transition: 'background 0.2s',
+          }}>
+            {/* Mês */}
+            <div style={{ width: 52, flexShrink: 0 }}>
+              <p style={{ margin: 0, fontWeight: isSettle || isCurrent ? 800 : 600,
+                fontSize: '0.8rem',
+                color: isSettle ? 'var(--color-income)' : isCurrent ? 'var(--color-text-primary)' : 'var(--color-text-secondary)' }}>
+                {row.monthLabel}
+              </p>
+              {isCurrent && (
+                <p style={{ margin: 0, fontSize: '0.6rem', color: 'var(--color-text-muted)' }}>hoje</p>
               )}
             </div>
-            {/* Conteúdo */}
-            <div style={{
-              flex: 1, paddingBottom: isLast ? 0 : 20,
-              background: bg, border: `1px solid ${border}`,
-              borderRadius: 12, padding: '12px 16px', marginBottom: isLast ? 0 : 8,
-            }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div>
-                  <p style={{ margin: 0, fontWeight: 800, color, fontSize: '0.9rem' }}>
-                    {r.action}
-                  </p>
-                  <p style={{ margin: '2px 0 0', fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
-                    {r.month}
-                  </p>
-                </div>
-                {r.settlementPaid > 0 && (
-                  <div style={{ textAlign: 'right' }}>
-                    <p style={{ margin: 0, fontFamily: 'var(--font-mono, monospace)',
-                      fontWeight: 800, color, fontSize: '1rem' }}>
-                      {formatCurrency(r.settlementPaid)}
-                    </p>
-                    {r.monthlySavings > 0 && (
-                      <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--color-income)' }}>
-                        economia: {formatCurrency(r.monthlySavings)}
-                      </p>
-                    )}
-                  </div>
+
+            {/* Barra de saldo */}
+            <div style={{ flex: 1, position: 'relative' }}>
+              <div style={{ height: 20, background: 'var(--color-bg-elevated)',
+                borderRadius: 4, overflow: 'visible', position: 'relative' }}>
+                {/* Barra de saldo */}
+                <div style={{
+                  position: 'absolute', left: 0, top: 0, bottom: 0,
+                  width: `${barPct}%`,
+                  background: isSettle
+                    ? 'var(--color-income)'
+                    : row.cashEnd >= row.settlementVal + cushion
+                    ? 'var(--color-income)'
+                    : 'var(--color-accent)',
+                  borderRadius: 4,
+                  opacity: 0.7,
+                  transition: 'width 0.4s ease',
+                }} />
+                {/* Linha de meta (quitação + colchão) */}
+                {row.settlementVal > 0 && (
+                  <div style={{
+                    position: 'absolute', left: `${needPct}%`, top: -2, bottom: -2,
+                    width: 2, background: 'var(--color-expense)',
+                    borderRadius: 1, zIndex: 1,
+                  }} />
                 )}
               </div>
+            </div>
+
+            {/* Saldo */}
+            <div style={{ width: 100, textAlign: 'right', flexShrink: 0 }}>
+              <p style={{ margin: 0, fontFamily: 'var(--font-mono, monospace)', fontWeight: 700,
+                fontSize: '0.82rem',
+                color: isSettle ? 'var(--color-income)'
+                  : row.cashEnd < cushion ? 'var(--color-expense)'
+                  : 'var(--color-text-primary)' }}>
+                {formatCurrency(row.cashEnd)}
+              </p>
+              <p style={{ margin: 0, fontSize: '0.62rem', color: 'var(--color-text-muted)' }}>
+                sobra: {formatCurrency(row.surplus)}
+              </p>
+            </div>
+
+            {/* Status */}
+            <div style={{ width: 90, textAlign: 'right', flexShrink: 0 }}>
+              {isSettle ? (
+                <span style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 4,
+                  background: 'var(--color-income-bg)', color: 'var(--color-income)',
+                  border: '1px solid var(--color-income-border)',
+                  borderRadius: 99, padding: '3px 8px', fontSize: '0.68rem', fontWeight: 800,
+                }}>
+                  <Zap size={10} /> QUITAR
+                </span>
+              ) : row.settlementVal > 0 ? (
+                <span style={{ fontSize: '0.68rem', color: 'var(--color-expense)',
+                  fontFamily: 'var(--font-mono, monospace)' }}>
+                  falta {formatCurrency(Math.max(0, row.settlementVal + cushion - row.cashEnd))}
+                </span>
+              ) : (
+                <span style={{ fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>—</span>
+              )}
             </div>
           </div>
         );
       })}
+
+      {/* Resultado final */}
+      {settleRow && (
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          padding: '14px 18px', marginTop: 4,
+          background: 'var(--color-income-bg)', border: '1px solid var(--color-income-border)',
+          borderRadius: 12,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <CheckCircle2 size={20} style={{ color: 'var(--color-income)' }} />
+            <div>
+              <p style={{ margin: 0, fontWeight: 800, color: 'var(--color-income)' }}>
+                Quitação possível em {settleRow.monthLabel}
+              </p>
+              <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
+                Saldo projetado {formatCurrency(settleRow.cashEnd)} · Meta {formatCurrency(settleRow.settlementVal + cushion)}
+              </p>
+            </div>
+          </div>
+          <div style={{ textAlign: 'right' }}>
+            <p style={{ margin: 0, fontFamily: 'var(--font-mono, monospace)', fontWeight: 900,
+              fontSize: '1.2rem', color: 'var(--color-income)' }}>
+              {formatCurrency(settleRow.settlementVal)}
+            </p>
+            <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--color-income)' }}>
+              economia {formatCurrency(settleRow.savings)}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {!settleRow && rows.length > 0 && (
+        <div style={{
+          display: 'flex', alignItems: 'center', gap: 10,
+          padding: '14px 18px', marginTop: 4,
+          background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)',
+          borderRadius: 12,
+        }}>
+          <AlertTriangle size={18} style={{ color: '#F59E0B', flexShrink: 0 }} />
+          <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--color-text-secondary)' }}>
+            O saldo projetado não cobre a quitação dentro do horizonte simulado.
+            Tente aumentar a renda, reduzir despesas ou o colchão mínimo.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
 
-// ─── Painel de premissas (colapsável) ────────────────────────────────────────
+// ─── Painel de premissas ──────────────────────────────────────────────────────
+
 function PremisesPanel({
-  input, onChange, onReset,
+  premises, onChange, onReset,
 }: {
-  input   : SimulationInput;
-  onChange: (name: string, value: number) => void;
-  onReset : () => void;
+  premises: ProjectionPremises;
+  onChange : (p: ProjectionPremises) => void;
+  onReset  : () => void;
 }) {
   const [open, setOpen] = useState(false);
+
+  function set(key: keyof ProjectionPremises, value: number) {
+    onChange({ ...premises, [key]: value });
+  }
+
+  const surplus = premises.monthlyNetIncome + premises.extraIncome - premises.monthlyExpenses;
 
   return (
     <div style={{
@@ -706,91 +674,67 @@ function PremisesPanel({
     }}>
       <button
         onClick={() => setOpen(o => !o)}
-        style={{
-          width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          padding: '16px 20px', background: 'transparent', border: 'none',
-          cursor: 'pointer', color: 'var(--color-text-primary)',
-        }}
+        style={{ width: '100%', display: 'flex', alignItems: 'center',
+          justifyContent: 'space-between', padding: '14px 18px',
+          background: 'transparent', border: 'none', cursor: 'pointer',
+          color: 'var(--color-text-primary)' }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Settings2 size={16} style={{ color: 'var(--color-accent-light)' }} />
-          <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Ajustar premissas do plano</span>
+          <Settings2 size={15} style={{ color: 'var(--color-accent-light)' }} />
+          <span style={{ fontWeight: 700, fontSize: '0.875rem' }}>Premissas financeiras</span>
+          <span style={{
+            padding: '2px 8px', borderRadius: 99,
+            background: surplus >= 0 ? 'var(--color-income-bg)' : 'var(--color-expense-bg)',
+            color: surplus >= 0 ? 'var(--color-income)' : 'var(--color-expense)',
+            fontSize: '0.72rem', fontWeight: 700,
+            fontFamily: 'var(--font-mono, monospace)',
+          }}>
+            sobra {formatCurrency(surplus)}/mês
+          </span>
         </div>
         <span style={{ color: 'var(--color-text-muted)' }}>
-          {open ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          {open ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
         </span>
       </button>
 
       {open && (
-        <div style={{
-          borderTop: '1px solid var(--color-border)', padding: '20px',
-          display: 'flex', flexDirection: 'column', gap: 20,
-        }}>
-          {/* Financeiro */}
-          <div>
-            <p style={{ margin: '0 0 12px', fontSize: '0.75rem', fontWeight: 700,
-              textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-accent-light)' }}>
-              Finanças mensais
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
-              <NumberInput label="Renda líquida" name="monthlyNetIncome" value={input.monthlyNetIncome}
-                onChange={onChange} prefix="R$" step={100} />
-              <NumberInput label="Despesa média" name="monthlyAvgExpense" value={input.monthlyAvgExpense}
-                onChange={onChange} prefix="R$" step={100} />
-              <NumberInput label="Colchão mínimo" name="cushion" value={input.cushion}
-                onChange={onChange} prefix="R$" step={500} />
-              <NumberInput label="Caixa atual" name="currentCash" value={input.currentCash}
-                onChange={onChange} prefix="R$" step={500} />
-              <NumberInput label="Renda extra/mês" name="extraIncome" value={input.extraIncome}
-                onChange={onChange} prefix="R$" step={100} />
-            </div>
+        <div style={{ borderTop: '1px solid var(--color-border)', padding: 20,
+          display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(185px, 1fr))', gap: 12 }}>
+            <Field label="Renda líquida/mês">
+              <NumInput value={premises.monthlyNetIncome} onChange={v => set('monthlyNetIncome', v)}
+                prefix="R$" step={100} />
+            </Field>
+            <Field label="Despesas médias/mês">
+              <NumInput value={premises.monthlyExpenses} onChange={v => set('monthlyExpenses', v)}
+                prefix="R$" step={100} />
+            </Field>
+            <Field label="Colchão mínimo">
+              <NumInput value={premises.cushion} onChange={v => set('cushion', v)}
+                prefix="R$" step={500} />
+            </Field>
+            <Field label="Saldo atual em conta">
+              <NumInput value={premises.currentCash} onChange={v => set('currentCash', v)}
+                prefix="R$" step={500} />
+            </Field>
+            <Field label="Renda extra/mês">
+              <NumInput value={premises.extraIncome} onChange={v => set('extraIncome', v)}
+                prefix="R$" step={100} />
+            </Field>
           </div>
 
-          {/* Carro */}
-          <div>
-            <p style={{ margin: '0 0 12px', fontSize: '0.75rem', fontWeight: 700,
-              textTransform: 'uppercase', letterSpacing: '0.08em', color: '#60A5FA' }}>
-              Carro
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
+              As despesas já devem incluir as parcelas mensais dos compromissos selecionados
+              se você quiser que a projeção reflita o cenário atual.
             </p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
-              <NumberInput label="Valor do carro" name="carValue" value={input.carValue}
-                onChange={onChange} prefix="R$" step={1000} />
-              <NumberInput label="Entrada mínima" name="carMinDownPaymentPct" value={input.carMinDownPaymentPct}
-                onChange={onChange} suffix="%" step={5} min={0} />
-              <NumberInput label="Taxa financiamento" name="carFinancingRate" value={input.carFinancingRate}
-                onChange={onChange} suffix="% a.m." step={0.1} min={0.1} />
-              <NumberInput label="Prazo (meses)" name="carFinancingMonths" value={input.carFinancingMonths}
-                onChange={onChange} step={12} min={12} />
-              <NumberInput label="Mês mínimo (0 = Nov/26)" name="minMonthToBuyCar" value={input.minMonthToBuyCar}
-                onChange={onChange} step={1} min={0} />
-            </div>
-          </div>
-
-          {/* Aviso */}
-          <div style={{
-            display: 'flex', alignItems: 'flex-start', gap: 8,
-            background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)',
-            borderRadius: 10, padding: '10px 14px',
-          }}>
-            <AlertTriangle size={14} style={{ color: '#F59E0B', flexShrink: 0, marginTop: 1 }} />
-            <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-              Os valores de quitação são <strong>estimativas</strong> — sempre simule no app do banco antes de confirmar.
-              As taxas implícitas foram calculadas a partir dos dados da tela de quitação em 02/11/2026.
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-            <button
-              onClick={onReset}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6,
-                padding: '9px 18px', background: 'var(--color-bg-elevated)',
-                border: '1px solid var(--color-border-medium)', borderRadius: 99,
-                color: 'var(--color-text-secondary)', fontSize: '0.8rem',
-                cursor: 'pointer', fontWeight: 600,
-              }}
-            >
-              <RefreshCw size={13} /> Restaurar padrões
+            <button onClick={onReset} style={{
+              display: 'flex', alignItems: 'center', gap: 5, padding: '8px 14px',
+              background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border-medium)',
+              borderRadius: 99, color: 'var(--color-text-secondary)', fontSize: '0.78rem',
+              cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap', marginLeft: 16,
+            }}>
+              <RefreshCw size={12} /> Restaurar
             </button>
           </div>
         </div>
@@ -799,338 +743,219 @@ function PremisesPanel({
   );
 }
 
-// ─── Página principal ────────────────────────────────────────────────────────
-export function QuitacaoPage() {
-  const [input, setInput] = useState<SimulationInput>(DEFAULT_INPUT);
-  const [activeTab, setActiveTab] = useState<'timeline' | 'plano' | 'contratos'>('timeline');
+// ─── Página principal ─────────────────────────────────────────────────────────
 
-  const handleChange = useCallback((name: string, value: number) => {
-    setInput(prev => ({ ...prev, [name]: value }));
+const EMPTY_CONFIG = (id = ''): SettlementConfig => ({
+  commitmentId      : id,
+  settlementValue   : 0,
+  lastInstallmentDate: '',
+  monthlyRate       : 0,
+  rateAutoCalculated: false,
+});
+
+export function QuitacaoPage() {
+  const [commitments, setCommitments] = useState<Commitment[]>([]);
+  const [loading, setLoading]         = useState(true);
+  const [premises, setPremises]       = useState<ProjectionPremises>(DEFAULT_PREMISES);
+  const [configs, setConfigs]         = useState<SettlementConfig[]>([EMPTY_CONFIG()]);
+
+  useEffect(() => {
+    commitmentService.getAll()
+      .then(data => setCommitments(data.filter(c => c.status === 'active')))
+      .finally(() => setLoading(false));
   }, []);
 
-  const handleReset = useCallback(() => setInput(DEFAULT_INPUT), []);
+  const handleAddConfig = useCallback(() => {
+    setConfigs(prev => [...prev, EMPTY_CONFIG()]);
+  }, []);
 
-  const rows = useMemo(() => runSimulation(input), [input]);
+  const handleUpdateConfig = useCallback((index: number, updated: SettlementConfig) => {
+    setConfigs(prev => prev.map((c, i) => i === index ? updated : c));
+  }, []);
 
-  // KPIs resumo
-  const totalSettlementPaid = rows.reduce((s, r) => s + r.settlementPaid, 0);
-  const totalSavings        = rows[rows.length - 1]?.cumulativeSavings ?? 0;
-  const bradescoRow  = rows.find(r => r.action.startsWith('QUITAR Bradesco'));
-  const nubank2Row   = rows.find(r => r.action.startsWith('QUITAR Nubank #2'));
-  const nubank1Row   = rows.find(r => r.action.startsWith('QUITAR Nubank #1'));
-  const carRow       = rows.find(r => r.action.startsWith('COMPRAR'));
-  const allDoneRow   = rows.find(r => r.action === 'Plano concluído');
-  const carInstallment = useMemo(() =>
-    calcPMT(
-      input.carValue * (1 - input.carMinDownPaymentPct / 100),
-      input.carFinancingRate / 100,
-      input.carFinancingMonths,
-    ),
-  [input]);
+  const handleRemoveConfig = useCallback((index: number) => {
+    setConfigs(prev => prev.length > 1 ? prev.filter((_, i) => i !== index) : prev);
+  }, []);
 
-  const totalDebt = LOAN_CONTRACTS.reduce((s, l) => s + l.settlementToday, 0);
+  // Projetos por config
+  const projections = useMemo(() =>
+    configs.map(cfg => {
+      const c = commitments.find(c => c.id === cfg.commitmentId);
+      if (!c || cfg.settlementValue <= 0 || cfg.monthlyRate <= 0) return [];
+      return buildProjection(premises, cfg, c);
+    }),
+  [configs, commitments, premises]);
 
-  const tabs = [
-    { id: 'timeline' as const, label: 'Linha do tempo' },
-    { id: 'plano'    as const, label: 'Plano mensal' },
-    { id: 'contratos'as const, label: 'Contratos' },
-  ];
+  // KPIs globais
+  const totalSettlement = configs.reduce((s, c) => s + (c.settlementValue || 0), 0);
+  const totalNormal     = configs.reduce((s, cfg) => {
+    const c = commitments.find(c => c.id === cfg.commitmentId);
+    if (!c) return s;
+    return s + (c.total_installments - c.paid_installments) * c.installment_amount;
+  }, 0);
+  const totalSavings    = Math.max(0, totalNormal - totalSettlement);
+  const readyCount      = projections.filter(p => p.some(r => r.canSettle)).length;
+  const configuredCount = configs.filter(c => c.commitmentId && c.settlementValue > 0).length;
 
   return (
     <div className={styles.page}>
-      {/* ── Header ─────────────────────────────────────────────────────── */}
+      {/* ── Header ── */}
       <header className={styles.header}>
         <div>
           <h1 className={styles.title}>Quitação Antecipada</h1>
           <p className={styles.subtitle}>
-            Simulação de quitação dos empréstimos por antecipação de parcelas.
-            Valores estimados — confirme sempre no app do banco.
+            Selecione um compromisso, informe a cotação de quitação do banco e
+            veja em qual mês seu saldo projetado cobre o valor.
           </p>
         </div>
       </header>
 
-      {/* ── KPI grid ───────────────────────────────────────────────────── */}
-      <div className={styles.kpiGrid}>
-        <KpiCard
-          label="Dívida total hoje"
-          value={formatCurrency(totalDebt)}
-          sub={`${LOAN_CONTRACTS.length} contratos`}
-          color="var(--color-expense)"
-          bg="var(--color-expense-bg)"
-          border="var(--color-expense-border)"
-          icon={<DollarSign size={16} />}
-        />
-        <KpiCard
-          label="Total a quitar"
-          value={formatCurrency(totalSettlementPaid)}
-          sub="soma das quitações"
-          color="#F59E0B"
-          bg="rgba(245,158,11,0.08)"
-          border="rgba(245,158,11,0.2)"
-          icon={<Zap size={16} />}
-        />
-        <KpiCard
-          label="Economia estimada"
-          value={formatCurrency(totalSavings)}
-          sub="vs pagar normalmente"
-          color="var(--color-income)"
-          bg="var(--color-income-bg)"
-          border="var(--color-income-border)"
-          icon={<Award size={16} />}
-        />
-        <KpiCard
-          label="Plano concluído"
-          value={allDoneRow?.month ?? '—'}
-          sub={allDoneRow ? `índice ${allDoneRow.index} meses` : 'ajuste as premissas'}
-          color="var(--color-accent-light)"
-          bg="var(--color-accent-dim)"
-          border="rgba(130,10,209,0.2)"
-          icon={<Target size={16} />}
-        />
-      </div>
-
-      {/* ── Milestones rápidos ─────────────────────────────────────────── */}
-      <div className={styles.milestonesRow}>
-        {[
-          { label: 'Bradesco',   row: bradescoRow, color: '#F87171' },
-          { label: 'Nubank #2',  row: nubank2Row,  color: '#A78BFA' },
-          { label: 'Nubank #1',  row: nubank1Row,  color: '#818CF8' },
-          { label: 'Carro',      row: carRow,      color: '#60A5FA' },
-        ].map(m => (
-          <div key={m.label} className={styles.milestoneCard}
-            style={{ borderColor: m.row ? `${m.color}44` : 'var(--color-border)' }}>
-            <span style={{ fontSize: '0.68rem', fontWeight: 700,
-              textTransform: 'uppercase', letterSpacing: '0.08em',
-              color: 'var(--color-text-muted)' }}>
-              {m.label}
-            </span>
-            {m.row ? (
-              <>
-                <span style={{ fontWeight: 800, fontSize: '1rem', color: m.color }}>
-                  {m.row.month}
-                </span>
-                <span style={{ fontSize: '0.72rem', color: 'var(--color-text-secondary)',
-                  fontFamily: 'var(--font-mono, monospace)' }}>
-                  {m.label !== 'Carro'
-                    ? formatCurrency(m.row.settlementPaid)
-                    : formatCurrency(m.row.carDownPayment) + ' entrada'}
-                </span>
-              </>
-            ) : (
-              <span style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)' }}>
-                —
-              </span>
-            )}
-          </div>
-        ))}
-
-        {/* Parcela do financiamento estimada */}
-        <div className={styles.milestoneCard}
-          style={{ borderColor: 'rgba(59,130,246,0.25)' }}>
-          <span style={{ fontSize: '0.68rem', fontWeight: 700,
-            textTransform: 'uppercase', letterSpacing: '0.08em',
-            color: 'var(--color-text-muted)' }}>
-            Parcela carro est.
-          </span>
-          <span style={{ fontWeight: 800, fontSize: '1rem', color: '#60A5FA' }}>
-            {formatCurrency(carInstallment)}
-          </span>
-          <span style={{ fontSize: '0.72rem', color: 'var(--color-text-secondary)' }}>
-            {input.carFinancingMonths}x · {input.carFinancingRate}% a.m.
-          </span>
+      {/* ── KPIs ── */}
+      {configuredCount > 0 && (
+        <div className={styles.kpiGrid}>
+          <KpiCard
+            label="Total a quitar"
+            value={formatCurrency(totalSettlement)}
+            sub={`${configuredCount} compromisso${configuredCount !== 1 ? 's' : ''} configurado${configuredCount !== 1 ? 's' : ''}`}
+            color="var(--color-expense)"
+            bg="var(--color-expense-bg)"
+            border="var(--color-expense-border)"
+            icon={<DollarSign size={16} />}
+          />
+          <KpiCard
+            label="Economia estimada"
+            value={formatCurrency(totalSavings)}
+            sub="vs pagar normalmente"
+            color="var(--color-income)"
+            bg="var(--color-income-bg)"
+            border="var(--color-income-border)"
+            icon={<Award size={16} />}
+          />
+          <KpiCard
+            label="Sobra mensal"
+            value={formatCurrency(premises.monthlyNetIncome + premises.extraIncome - premises.monthlyExpenses)}
+            sub="renda − despesas"
+            color={premises.monthlyNetIncome - premises.monthlyExpenses >= 0 ? 'var(--color-income)' : 'var(--color-expense)'}
+            bg={premises.monthlyNetIncome - premises.monthlyExpenses >= 0 ? 'var(--color-income-bg)' : 'var(--color-expense-bg)'}
+            border={premises.monthlyNetIncome - premises.monthlyExpenses >= 0 ? 'var(--color-income-border)' : 'var(--color-expense-border)'}
+            icon={<TrendingDown size={16} />}
+          />
+          <KpiCard
+            label="Prontos para quitar"
+            value={`${readyCount} / ${configuredCount}`}
+            sub={readyCount > 0 ? 'dentro do horizonte simulado' : 'aumente a sobra mensal'}
+            color="var(--color-accent-light)"
+            bg="var(--color-accent-dim)"
+            border="rgba(130,10,209,0.2)"
+            icon={<Target size={16} />}
+          />
         </div>
-      </div>
+      )}
 
-      {/* ── Premissas ──────────────────────────────────────────────────── */}
-      <PremisesPanel input={input} onChange={handleChange} onReset={handleReset} />
+      {/* ── Premissas ── */}
+      <PremisesPanel
+        premises={premises}
+        onChange={setPremises}
+        onReset={() => setPremises(DEFAULT_PREMISES)}
+      />
 
-      {/* ── Conteúdo com abas ──────────────────────────────────────────── */}
-      <div className={styles.tabsContainer}>
-        <div className={styles.tabBar}>
-          {tabs.map(t => (
-            <button
-              key={t.id}
-              className={`${styles.tab} ${activeTab === t.id ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab(t.id)}
-            >
-              {t.label}
-            </button>
+      {/* ── Configuradores + Projeções ── */}
+      {loading ? (
+        <div style={{ padding: 40, textAlign: 'center', color: 'var(--color-text-muted)', fontSize: '0.875rem' }}>
+          Carregando compromissos...
+        </div>
+      ) : commitments.length === 0 ? (
+        <div style={{
+          padding: 40, textAlign: 'center', display: 'flex', flexDirection: 'column',
+          alignItems: 'center', gap: 12, color: 'var(--color-text-muted)',
+        }}>
+          <AlertTriangle size={32} />
+          <p style={{ margin: 0 }}>Nenhum compromisso ativo encontrado.</p>
+          <p style={{ margin: 0, fontSize: '0.8rem' }}>
+            Cadastre compromissos na tela de Compromissos primeiro.
+          </p>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+          {configs.map((cfg, i) => (
+            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {/* Configurador */}
+              <CommitmentConfigurator
+                commitments={commitments}
+                config={cfg}
+                onUpdate={updated => handleUpdateConfig(i, updated)}
+                onRemove={() => handleRemoveConfig(i)}
+              />
+
+              {/* Projeção */}
+              {cfg.commitmentId && cfg.settlementValue > 0 && cfg.monthlyRate > 0 && (
+                <div style={{
+                  background: 'var(--color-bg-card)', border: '1px solid var(--color-border-medium)',
+                  borderRadius: 16, padding: 20, display: 'flex', flexDirection: 'column', gap: 12,
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <h3 style={{ margin: 0, fontSize: '0.82rem', fontWeight: 700,
+                      textTransform: 'uppercase', letterSpacing: '0.07em',
+                      color: 'var(--color-text-secondary)' }}>
+                      Projeção de saldo — {commitments.find(c => c.id === cfg.commitmentId)?.name}
+                    </h3>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10,
+                      fontSize: '0.72rem', color: 'var(--color-text-muted)' }}>
+                      <div style={{ width: 10, height: 3, borderRadius: 2,
+                        background: 'var(--color-expense)' }} />
+                      meta (quitação + colchão)
+                      <div style={{ width: 10, height: 10, borderRadius: 2,
+                        background: 'var(--color-income)', opacity: 0.7 }} />
+                      saldo projetado
+                    </div>
+                  </div>
+                  <ProjectionTimeline rows={projections[i]} cushion={premises.cushion} />
+                </div>
+              )}
+
+              {/* Hint se incompleto */}
+              {cfg.commitmentId && (cfg.settlementValue <= 0 || cfg.monthlyRate <= 0) && (
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center',
+                  padding: '10px 14px',
+                  background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)',
+                  borderRadius: 10 }}>
+                  <Info size={14} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
+                  <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
+                    Informe o valor de quitação e a data da última parcela para ver a projeção.
+                  </p>
+                </div>
+              )}
+            </div>
           ))}
+
+          {/* Botão adicionar */}
+          <button
+            onClick={handleAddConfig}
+            style={{
+              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+              padding: '12px', borderRadius: 12, cursor: 'pointer', fontWeight: 600,
+              fontSize: '0.875rem', color: 'var(--color-accent-light)',
+              background: 'var(--color-accent-dim)', border: '1px dashed rgba(130,10,209,0.35)',
+              transition: 'background 0.15s',
+            }}
+          >
+            <PlusCircle size={16} /> Adicionar outro compromisso à simulação
+          </button>
         </div>
+      )}
 
-        <div className={styles.tabContent}>
-          {/* ─ Linha do tempo ─ */}
-          {activeTab === 'timeline' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-              {/* Progresso dos contratos */}
-              <div>
-                <h3 style={{ margin: '0 0 12px', fontSize: '0.85rem', fontWeight: 700,
-                  color: 'var(--color-text-secondary)',
-                  textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                  Status dos contratos
-                </h3>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {LOAN_CONTRACTS.map(loan => {
-                    const lastRow = rows[rows.length - 1];
-                    const settled =
-                      (loan.id === 'bradesco' && lastRow?.bradescoSettled) ||
-                      (loan.id === 'nubank2'  && lastRow?.nubank2Settled)  ||
-                      (loan.id === 'nubank1'  && lastRow?.nubank1Settled);
-                    const sRow = rows.find(r =>
-                      (loan.id === 'bradesco' && r.bradescoSettled && !rows[r.index - 1]?.bradescoSettled) ||
-                      (loan.id === 'nubank2'  && r.nubank2Settled  && !rows[r.index - 1]?.nubank2Settled)  ||
-                      (loan.id === 'nubank1'  && r.nubank1Settled  && !rows[r.index - 1]?.nubank1Settled)
-                    );
-                    const normalTotal = loan.remainingInstallments * loan.installmentAmount;
-                    const paidSoFar   = settled ? (sRow?.settlementPaid ?? 0) : 0;
-                    const progress    = settled ? 100 : 0;
-
-                    return (
-                      <div key={loan.id} style={{
-                        display: 'flex', alignItems: 'center', gap: 12,
-                        padding: '12px 16px',
-                        background: 'var(--color-bg-card)',
-                        border: `1px solid ${settled ? 'var(--color-income-border)' : 'var(--color-border-medium)'}`,
-                        borderRadius: 12,
-                      }}>
-                        <div style={{
-                          width: 32, height: 32, borderRadius: '50%', flexShrink: 0,
-                          background: settled ? 'var(--color-income-bg)' : 'var(--color-bg-elevated)',
-                          border: `2px solid ${settled ? 'var(--color-income)' : 'var(--color-border-medium)'}`,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                          color: settled ? 'var(--color-income)' : 'var(--color-text-muted)',
-                          fontSize: '0.75rem', fontWeight: 800,
-                        }}>
-                          {settled ? '✓' : `#${loan.order}`}
-                        </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                            <span style={{ fontWeight: 700, fontSize: '0.875rem',
-                              color: 'var(--color-text-primary)' }}>
-                              {loan.name}
-                            </span>
-                            <span style={{ fontSize: '0.75rem',
-                              color: settled ? 'var(--color-income)' : 'var(--color-text-muted)',
-                              fontWeight: 600 }}>
-                              {settled ? `Quitado em ${sRow?.month}` : `Previsto: ${rows.find(r => r.targetLoan === loan.name && r.shortfall === 0 && !r.action.includes('QUITAR'))?.month ?? '—'}`}
-                            </span>
-                          </div>
-                          <div style={{
-                            height: 6, background: 'var(--color-bg-elevated)',
-                            borderRadius: 3, overflow: 'hidden',
-                          }}>
-                            <div style={{
-                              height: '100%', width: `${progress}%`,
-                              background: settled ? 'var(--color-income)' : 'var(--color-accent)',
-                              borderRadius: 3,
-                              transition: 'width 0.5s ease',
-                            }} />
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
-                            <span style={{ fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
-                              Cotação: {formatCurrency(loan.settlementToday)}
-                            </span>
-                            <span style={{ fontSize: '0.68rem', color: 'var(--color-text-muted)',
-                              fontFamily: 'var(--font-mono, monospace)' }}>
-                              Normal: {formatCurrency(normalTotal)}
-                            </span>
-                          </div>
-                        </div>
-                        <ChevronsRight size={14} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
-                        <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                          <p style={{ margin: 0, fontFamily: 'var(--font-mono, monospace)',
-                            fontWeight: 800, fontSize: '0.9rem',
-                            color: settled ? 'var(--color-income)' : 'var(--color-expense)' }}>
-                            {formatCurrency(paidSoFar || loan.settlementToday)}
-                          </p>
-                          <p style={{ margin: 0, fontSize: '0.68rem', color: 'var(--color-text-muted)' }}>
-                            {settled ? 'pago' : 'a pagar'}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Timeline de eventos */}
-              <div>
-                <h3 style={{ margin: '0 0 12px', fontSize: '0.85rem', fontWeight: 700,
-                  color: 'var(--color-text-secondary)',
-                  textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-                  Eventos do plano
-                </h3>
-                <Timeline rows={rows} />
-              </div>
-
-              {/* Aviso importante */}
-              <div style={{
-                display: 'flex', alignItems: 'flex-start', gap: 10,
-                background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)',
-                borderRadius: 12, padding: '14px 16px',
-              }}>
-                <AlertTriangle size={15} style={{ color: '#F59E0B', flexShrink: 0, marginTop: 1 }} />
-                <div>
-                  <p style={{ margin: '0 0 4px', fontWeight: 700, fontSize: '0.82rem', color: '#F59E0B' }}>
-                    Pontos de atenção
-                  </p>
-                  <ul style={{ margin: 0, paddingLeft: 16, fontSize: '0.78rem',
-                    color: 'var(--color-text-secondary)', lineHeight: 1.7 }}>
-                    <li>O valor <strong>R$ 9.234,02</strong> do Bradesco pode ser saldo devedor, não cotação de quitação. Simule no app.</li>
-                    <li>A Unidas era cobrada na fatura Nubank — a primeira fatura sem ela deve ficar em torno de R$ 1.200–1.400.</li>
-                    <li>Só quite se <strong>caixa disponível − quitação ≥ colchão mínimo</strong>. Se o valor real for maior, aguarde o mês seguinte.</li>
-                    <li>A taxa do financiamento do carro de {input.carFinancingRate}% a.m. é estimativa de mercado. Use a taxa real do CET da simulação bancária.</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* ─ Plano mensal ─ */}
-          {activeTab === 'plano' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8,
-                fontSize: '0.78rem', color: 'var(--color-text-muted)' }}>
-                <div style={{ width: 12, height: 12, borderRadius: 3, background: 'rgba(0,194,170,0.12)' }} />
-                <span>Quitação</span>
-                <div style={{ width: 12, height: 12, borderRadius: 3, background: 'rgba(59,130,246,0.08)', marginLeft: 8 }} />
-                <span>Compra do carro</span>
-              </div>
-              <PlanTable rows={rows} />
-            </div>
-          )}
-
-          {/* ─ Contratos ─ */}
-          {activeTab === 'contratos' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {LOAN_CONTRACTS.map(loan => (
-                <ContractCard key={loan.id} loan={loan} rows={rows} />
-              ))}
-
-              {/* Resumo economia */}
-              <div style={{
-                background: 'var(--color-income-bg)', border: '1px solid var(--color-income-border)',
-                borderRadius: 16, padding: '16px 20px',
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              }}>
-                <div>
-                  <p style={{ margin: 0, fontSize: '0.75rem', fontWeight: 700,
-                    textTransform: 'uppercase', letterSpacing: '0.08em',
-                    color: 'var(--color-income)' }}>
-                    Economia total estimada
-                  </p>
-                  <p style={{ margin: '2px 0 0', fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-                    vs pagar todas as parcelas normalmente
-                  </p>
-                </div>
-                <span style={{ fontFamily: 'var(--font-mono, monospace)', fontSize: '1.5rem',
-                  fontWeight: 900, color: 'var(--color-income)' }}>
-                  {formatCurrency(totalSavings)}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
+      {/* ── Aviso global ── */}
+      <div style={{
+        display: 'flex', gap: 10, alignItems: 'flex-start',
+        background: 'rgba(245,158,11,0.05)', border: '1px solid rgba(245,158,11,0.18)',
+        borderRadius: 12, padding: '12px 16px',
+      }}>
+        <AlertTriangle size={14} style={{ color: '#F59E0B', marginTop: 1, flexShrink: 0 }} />
+        <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
+          Os valores de quitação e a taxa calculada são <strong>estimativas</strong>.
+          Antes de confirmar, simule no app do banco e use o valor real da cotação de antecipação.
+          A projeção não considera variações de renda, despesas extras ou reajustes de parcela.
+        </p>
       </div>
     </div>
   );
