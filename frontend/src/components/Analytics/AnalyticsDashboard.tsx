@@ -71,13 +71,13 @@ function levelIcon(level: AttentionPoint['level']) {
 
 // ---- Subcomponentes ----
 
-function ProjectionCard({ proj, monthsUsed }: { proj: BalanceProjection; monthsUsed: number }) {
+function ProjectionCard({ proj }: { proj: BalanceProjection }) {
   const isPositive = proj.trend === 'positive';
   const isNegative = proj.trend === 'negative';
 
-  // Exibe quantos meses foram de fato usados na média, limitado a 12.
-  const displayMonths = Math.min(monthsUsed, 12);
-  const subtitleMonths = displayMonths > 1 ? `${displayMonths} meses` : '1 mês';
+  // months_used vem do backend: número de meses completos do ano atual usados na média.
+  const n = proj.months_used ?? 0;
+  const subtitleMonths = n > 1 ? `${n} meses de ${new Date().getFullYear()}` : n === 1 ? `1 mês de ${new Date().getFullYear()}` : 'dados insuficientes';
 
   return (
     <div className={`${styles.projCard} ${isNegative ? styles.projNegative : isPositive ? styles.projPositive : ''}`}>
@@ -433,7 +433,7 @@ export function AnalyticsDashboard() {
 
         {/* Projeção — destaque */}
         <div className={styles.spanFull}>
-          <ProjectionCard proj={data.projection} monthsUsed={data.monthly_evolution.length} />
+          <ProjectionCard proj={data.projection} />
         </div>
 
         {/* Metas financeiras — destaque logo apos a projecao, com

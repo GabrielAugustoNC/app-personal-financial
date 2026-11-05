@@ -11,6 +11,7 @@ type AnalyticsRepository interface {
 	GetMonthComparison(ctx context.Context, userID primitive.ObjectID) ([]models.TransactionComparison, error)
 	GetCategoryBreakdown(ctx context.Context, userID primitive.ObjectID, months int) ([]models.CategoryBreakdown, error)
 	GetMonthlyEvolution(ctx context.Context, userID primitive.ObjectID, months int) ([]models.MonthlyEvolution, error)
+	GetYearEvolution(ctx context.Context, userID primitive.ObjectID, year int) ([]models.MonthlyEvolution, error)
 	GetTopExpenses(ctx context.Context, userID primitive.ObjectID, months int, limit int) ([]models.AttentionPoint, error)
 }
 

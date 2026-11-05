@@ -41,14 +41,16 @@ export interface MonthlyEvolution {
 // BalanceProjection estima o saldo do próximo mês com base
 // na média dos últimos N meses completos de receitas e despesas.
 // Inclui a tendência em relação ao mês atual para sinalizar melhora ou piora.
+// A base são os meses completos do ano corrente (Jan até mês anterior).
 export interface BalanceProjection {
   estimated_income   : number;  // Receita estimada para o próximo mês
   estimated_expenses : number;  // Despesa estimada para o próximo mês
   estimated_balance  : number;  // Saldo estimado (income - expenses)
-  avg_income_3m      : number;  // Média de receitas dos últimos N meses
-  avg_expenses_3m    : number;  // Média de despesas dos últimos N meses
+  avg_income_3m      : number;  // Média de receitas dos meses do ano atual
+  avg_expenses_3m    : number;  // Média de despesas dos meses do ano atual
   trend              : 'positive' | 'negative' | 'neutral'; // Direção da projeção
-  trend_pct          : number;  // Variação percentual vs mês atual
+  trend_pct          : number;  // Variação percentual vs mês mais recente
+  months_used        : number;  // Número de meses completos usados na média
 }
 
 // AttentionPoint representa uma despesa que merece atenção especial —

@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"math"
+	"time"
 
 	"github.com/user/financas-api/interfaces"
 	"github.com/user/financas-api/models"
@@ -45,28 +46,30 @@ func (s *analyticsService) GetOverview(ctx context.Context, userID primitive.Obj
 		AttentionPoints:   attention,
 	}
 
-	if len(evolution) >= 2 {
-		n := len(evolution)
-		// Usa até 12 meses disponíveis para a média — quanto mais histórico,
-		// mais estável e confiável a projeção. Se houver menos de 12 meses,
-		// usa tudo o que existe.
-		last := 12
-		if last > n {
-			last = n
-		}
+	// A projeção usa os meses COMPLETOS do ano corrente (Jan até mês anterior).
+	// Isso garante que: em Nov/2026 a base é Jan–Out/2026 (10 meses); quando
+	// virar Jan/2027 a base zera e recomeça só com os meses do novo ano.
+	// É uma busca separada e independente do filtro de período da tela.
+	now := time.Now()
+	projEvolution, err := s.repository.GetYearEvolution(ctx, userID, now.Year())
+	if err != nil {
+		return nil, err
+	}
+
+	if len(projEvolution) >= 1 {
+		n := len(projEvolution)
 		var sumIncome, sumExpense float64
-		for _, m := range evolution[n-last:] {
+		for _, m := range projEvolution {
 			sumIncome += m.Income
 			sumExpense += m.Expenses
 		}
-		fl := float64(last)
+		fl := float64(n)
 		avgIncome := sumIncome / fl
 		avgExpenses := sumExpense / fl
 		estBalance := avgIncome - avgExpenses
 
-		// Calcula a tendência comparando o saldo estimado com o saldo
-		// do mês mais recente da evolução (último elemento).
-		currentBalance := evolution[n-1].Balance
+		// Compara o saldo estimado com o saldo do mês mais recente disponível.
+		currentBalance := projEvolution[n-1].Balance
 		trend := "neutral"
 		trendPct := 0.0
 		if currentBalance != 0 {
@@ -86,6 +89,7 @@ func (s *analyticsService) GetOverview(ctx context.Context, userID primitive.Obj
 			AvgExpenses3m:     math.Round(avgExpenses*100) / 100,
 			Trend:             trend,
 			TrendPct:          trendPct,
+			MonthsUsed:        n,
 		}
 	}
 

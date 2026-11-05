@@ -60,6 +60,7 @@ type BalanceProjection struct {
 	AvgExpenses3m     float64 `json:"avg_expenses_3m"`    // Média histórica de despesas
 	Trend             string  `json:"trend"`              // "positive", "negative" ou "neutral"
 	TrendPct          float64 `json:"trend_pct"`          // Variação % vs mês atual
+	MonthsUsed        int     `json:"months_used"`        // Número de meses efetivamente usados na média
 }
 
 // AttentionPoint sinaliza uma despesa de destaque — pelo valor alto ou pelo

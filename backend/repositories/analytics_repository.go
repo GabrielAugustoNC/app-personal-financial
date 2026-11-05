@@ -364,6 +364,101 @@ func (r *MongoAnalyticsRepository) GetMonthlyEvolution(ctx context.Context, user
 	return evolution, nil
 }
 
+// GetYearEvolution retorna receitas e despesas de cada mês do ano informado,
+// excluindo o mês atual (em andamento) para não distorcer a média da projeção.
+// Em Jan/2027 retorna vazio (nenhum mês completo ainda no ano); em Nov/2026
+// retorna Jan–Out/2026 (10 meses completos).
+func (r *MongoAnalyticsRepository) GetYearEvolution(ctx context.Context, userID primitive.ObjectID, year int) ([]models.MonthlyEvolution, error) {
+	now := time.Now()
+
+	// Início do ano solicitado
+	yearStart := time.Date(year, time.January, 1, 0, 0, 0, 0, time.UTC)
+	// Início do mês atual — exclui o mês corrente (dados incompletos)
+	currentMonthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+
+	// Se o ano pedido é futuro ou ainda estamos em jan do próprio ano,
+	// não há meses completos para calcular média — retorna vazio.
+	if yearStart.Equal(currentMonthStart) || yearStart.After(currentMonthStart) {
+		return []models.MonthlyEvolution{}, nil
+	}
+
+	pipeline := mongo.Pipeline{
+		{{Key: "$match", Value: bson.D{
+			{Key: "user_id", Value: userID},
+			{Key: "date", Value: bson.D{
+				{Key: "$gte", Value: yearStart},
+				{Key: "$lt", Value: currentMonthStart},
+			}},
+		}}},
+		{{Key: "$group", Value: bson.D{
+			{Key: "_id", Value: bson.D{
+				{Key: "year", Value: bson.D{{Key: "$year", Value: "$date"}}},
+				{Key: "month", Value: bson.D{{Key: "$month", Value: "$date"}}},
+				{Key: "type", Value: "$type"},
+			}},
+			{Key: "total", Value: bson.D{{Key: "$sum", Value: "$amount"}}},
+		}}},
+		{{Key: "$sort", Value: bson.D{
+			{Key: "_id.year", Value: 1},
+			{Key: "_id.month", Value: 1},
+		}}},
+	}
+
+	cursor, err := r.collection.Aggregate(ctx, pipeline)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	type rawResult struct {
+		ID struct {
+			Year  int    `bson:"year"`
+			Month int    `bson:"month"`
+			Type  string `bson:"type"`
+		} `bson:"_id"`
+		Total float64 `bson:"total"`
+	}
+
+	var rawResults []rawResult
+	if err := cursor.All(ctx, &rawResults); err != nil {
+		return nil, err
+	}
+
+	monthMap := make(map[string]*models.MonthlyEvolution)
+	monthNames := []string{"", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+
+	for _, r := range rawResults {
+		key := fmt.Sprintf("%d-%02d", r.ID.Year, r.ID.Month)
+		if _, ok := monthMap[key]; !ok {
+			monthMap[key] = &models.MonthlyEvolution{
+				Month: monthNames[r.ID.Month],
+				Year:  r.ID.Year,
+			}
+		}
+		if r.ID.Type == "income" {
+			monthMap[key].Income += r.Total
+		} else {
+			monthMap[key].Expenses += r.Total
+		}
+	}
+
+	// Monta a lista em ordem cronológica (Jan até mês anterior), apenas meses com dados.
+	evolution := make([]models.MonthlyEvolution, 0, 12)
+	for m := time.January; m < now.Month(); m++ {
+		key := fmt.Sprintf("%d-%02d", year, int(m))
+		if entry, ok := monthMap[key]; ok {
+			if entry.Income > 0 || entry.Expenses > 0 {
+				entry.Balance = math.Round((entry.Income-entry.Expenses)*100) / 100
+				entry.Income = math.Round(entry.Income*100) / 100
+				entry.Expenses = math.Round(entry.Expenses*100) / 100
+				evolution = append(evolution, *entry)
+			}
+		}
+	}
+
+	return evolution, nil
+}
+
 // GetTopExpenses retorna as N maiores despesas do mês atual com variação vs mês anterior.
 func (r *MongoAnalyticsRepository) GetTopExpenses(ctx context.Context, userID primitive.ObjectID, months int, limit int) ([]models.AttentionPoint, error) {
 	now := time.Now()
