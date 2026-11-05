@@ -15,12 +15,28 @@ const STATUS_COLOR: Record<string, string> = {
 // para renderizar varias instancias por card sem custo de bibliotecas
 // de grafico. Mesma linguagem visual do RadialBarChart usado em
 // "Taxa de poupanca", criando coesao entre os cards do dashboard.
-function CircularProgress({ percentage, color, size = 72 }: { percentage: number; color: string; size?: number }) {
+//
+// Quando a meta esta dentro do limite, exibe o percentual usado (ex: "87%").
+// Quando excedida, o anel fica cheio e o texto mostra apenas o excedente
+// como "+X%" para deixar claro que o limite foi ultrapassado.
+function CircularProgress({ percentage, status, color, size = 72 }: {
+  percentage: number;
+  status    : string;
+  color     : string;
+  size?     : number;
+}) {
   const strokeWidth   = 7;
   const radius        = (size - strokeWidth) / 2;
   const circumference  = 2 * Math.PI * radius;
   const clamped        = Math.min(100, Math.max(0, percentage));
   const offset         = circumference - (clamped / 100) * circumference;
+
+  // Se excedido, mostra apenas o quanto ultrapassou (ex: "+6%").
+  // Caso contrario, mostra o percentual utilizado normalmente.
+  const isExceeded = status === 'exceeded' || status === 'warning';
+  const label = isExceeded
+    ? `+${Math.round(percentage - 100)}%`
+    : `${Math.round(percentage)}%`;
 
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className={styles.ring}>
@@ -40,7 +56,7 @@ function CircularProgress({ percentage, color, size = 72 }: { percentage: number
         x="50%" y="50%" textAnchor="middle" dominantBaseline="central"
         fontSize="14" fontWeight="800" fill={color}
       >
-        {Math.round(percentage)}%
+        {label}
       </text>
     </svg>
   );
@@ -136,7 +152,7 @@ export function GoalProgressPanel() {
               </button>
             </div>
 
-            <CircularProgress percentage={goal.percentage} color={color} />
+            <CircularProgress percentage={goal.percentage} status={goal.status} color={color} />
 
             <span className={styles.goalCategory}>{goal.category}</span>
 
@@ -148,12 +164,12 @@ export function GoalProgressPanel() {
 
             {goal.status === 'exceeded' && (
               <span className={styles.goalBadge}>
-                <AlertTriangle size={10} /> Excedido
+                <AlertTriangle size={10} /> +{Math.round(goal.percentage - 100)}% excedido
               </span>
             )}
             {goal.status === 'warning' && (
               <span className={`${styles.goalBadge} ${styles.goalBadgeWarning}`}>
-                Atencao
+                <AlertTriangle size={10} /> +{Math.round(goal.percentage - 100)}% excedido
               </span>
             )}
             {goal.status === 'ok' && (

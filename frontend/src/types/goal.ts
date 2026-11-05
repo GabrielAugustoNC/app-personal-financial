@@ -12,7 +12,7 @@ export interface Goal {
 }
 
 // GoalProgress enriquece a meta com o progresso do mês atual.
-// status: "ok" (< 80%), "warning" (80–99%), "exceeded" (≥ 100%)
+// status: "ok" (≤ 100%), "warning" (excedido 1–5%), "exceeded" (excedido > 5%)
 export interface GoalProgress extends Goal {
   spent_amount: number;
   percentage  : number;

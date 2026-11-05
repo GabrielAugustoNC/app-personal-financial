@@ -59,10 +59,14 @@ func (s *goalService) GetAll(ctx context.Context, userID primitive.ObjectID) ([]
 			pct = math.Round((spent/g.LimitAmount)*1000) / 10
 		}
 
+		// status reflete apenas o excesso sobre o limite:
+		// ok      → dentro do limite (≤ 100%)
+		// warning → excedido entre 1% e 5% (100 < pct ≤ 105)
+		// exceeded → excedido mais de 5% (pct > 105)
 		status := "ok"
-		if pct >= 100 {
+		if pct > 105 {
 			status = "exceeded"
-		} else if pct >= 80 {
+		} else if pct > 100 {
 			status = "warning"
 		}
 

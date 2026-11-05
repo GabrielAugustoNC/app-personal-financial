@@ -37,24 +37,26 @@ export function NotificationBanner() {
   // Constrói a lista de notificações a partir de metas e projeção
   const notifications: Notification[] = [];
 
-  // Metas excedidas
+  // Metas excedidas (> 5% acima do limite) — nível crítico (vermelho)
   goals.filter(g => g.status === 'exceeded').forEach(g => {
+    const excess = Math.round(g.percentage - 100);
     notifications.push({
       id     : `exceeded-${g.id}`,
       level  : 'critical',
       title  : `Limite excedido: ${g.category}`,
-      message: `Você gastou ${formatCurrency(g.spent_amount)} de ${formatCurrency(g.limit_amount)} (${g.percentage}%)`,
+      message: `Você gastou ${formatCurrency(g.spent_amount)} de ${formatCurrency(g.limit_amount)} — excedeu em ${excess}%`,
       icon   : <AlertCircle size={16} />,
     });
   });
 
-  // Metas em alerta (80–99%)
+  // Metas levemente excedidas (1–5% acima do limite) — nível warning (amarelo)
   goals.filter(g => g.status === 'warning').forEach(g => {
+    const excess = Math.round(g.percentage - 100);
     notifications.push({
       id     : `warning-${g.id}`,
       level  : 'warning',
-      title  : `Atenção: ${g.category} em ${g.percentage}%`,
-      message: `Restam apenas ${formatCurrency(g.remaining)} do limite de ${formatCurrency(g.limit_amount)}`,
+      title  : `Atenção: ${g.category} excedeu em ${excess}%`,
+      message: `Você gastou ${formatCurrency(g.spent_amount)} de ${formatCurrency(g.limit_amount)}`,
       icon   : <AlertTriangle size={16} />,
     });
   });
