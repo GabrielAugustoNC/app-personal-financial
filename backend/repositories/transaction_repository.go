@@ -143,13 +143,20 @@ func (r *MongoTransactionRepository) Delete(ctx context.Context, id primitive.Ob
 	return err
 }
 
-// GetSummary calcula o resumo financeiro usando Aggregation Pipeline do MongoDB.
-// Filtra primeiro pelo userID e depois agrupa por tipo (income/expense), soma os valores e conta os documentos.
-// Analogia .NET: _context.Transactions.Where(t => t.UserID == userID).GroupBy(t => t.Type).Select(g => new { Total = g.Sum(t => t.Amount) })
+// GetSummary calcula o resumo financeiro do mês atual usando Aggregation Pipeline do MongoDB.
+// Filtra pelo userID e pelo mês corrente (do dia 1 até o dia atual), agrupa por tipo,
+// soma os valores e conta os documentos — assim o balance reflete apenas o período em tela.
+// Analogia .NET: _context.Transactions.Where(t => t.UserID == userID && t.Date >= monthStart).GroupBy(...)
 func (r *MongoTransactionRepository) GetSummary(ctx context.Context, userID primitive.ObjectID) (*models.TransactionSummary, error) {
+	now := time.Now()
+	monthStart := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, time.UTC)
+
 	pipeline := mongo.Pipeline{
-		// FIRST: filter to only this user's transactions
-		{{Key: "$match", Value: bson.D{{Key: "user_id", Value: userID}}}},
+		// FIRST: filter to only this user's transactions in the current month
+		{{Key: "$match", Value: bson.D{
+			{Key: "user_id", Value: userID},
+			{Key: "date", Value: bson.D{{Key: "$gte", Value: monthStart}}},
+		}}},
 		// THEN: group and sum
 		{{Key: "$group", Value: bson.D{
 			{Key: "_id", Value: "$type"},

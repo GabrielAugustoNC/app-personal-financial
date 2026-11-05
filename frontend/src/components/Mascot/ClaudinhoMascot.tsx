@@ -53,7 +53,7 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
           if (cancelled) return;
           setMessage(getDashboardMessage(summary.balance, summary.count));
         } else if (activeView === 'analytics') {
-          const overview = await analyticsService.getOverview(3);
+          const overview = await analyticsService.getOverview(12);
           if (cancelled) return;
           const critical = overview.attention_points.find(p => p.level === 'critical');
           setMessage(getAnalyticsMessage(!!critical, critical?.title, overview.projection?.trend));

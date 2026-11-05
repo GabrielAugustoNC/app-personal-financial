@@ -29,7 +29,7 @@ export function NotificationBanner() {
 
   // Busca a projeção de saldo para notificar se for negativa
   useEffect(() => {
-    analyticsService.getOverview(3)
+    analyticsService.getOverview(12)
       .then(data => setProjBalance(data.projection.estimated_balance))
       .catch(() => {});
   }, []);
