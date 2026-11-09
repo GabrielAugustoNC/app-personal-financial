@@ -1,10 +1,14 @@
 // ============================================================
-// TransacoesPage — página dedicada ao histórico de transações
-// e ao comparativo mensal vs mês anterior.
-// Ocupa toda a área disponível, sem divisão de grid com outros cards.
+// TransacoesPage — histórico de transações redesenhado.
+//
+// Layout:
+//   1. Seletor de ano + meses (todos os 12 meses visíveis)
+//   2. KPI strip: Receitas / Despesas / Saldo / Total
+//   3. Grade 2 colunas: Receitas (esq) | Despesas (dir)
+//   4. Comparativo vs mês anterior (full width)
 // ============================================================
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type {
   Transaction,
   CreateTransactionInput,
@@ -14,25 +18,52 @@ import type {
 } from '@/types';
 import type { TransactionComparison } from '@/types/analytics';
 import type { MonthSelection }    from '@/types/wallet';
-import { useTransactions, PAGE_SIZE } from '@/hooks/useTransactions';
+import { useTransactions } from '@/hooks/useTransactions';
 import { useCategories }          from '@/hooks/useCategories';
 import { useAnalytics }           from '@/hooks/useAnalytics';
-import { TransactionGroup }       from '@/components/Dashboard/TransactionGroup';
 import { TransactionForm }        from '@/components/TransactionForm/TransactionForm';
 import { CardDetailModal }        from '@/components/CardDetailModal/CardDetailModal';
-import { Paginator }              from '@/components/Paginator/Paginator';
-import { MonthSelector }          from '@/components/MonthSelector/MonthSelector';
 import { formatCurrency }         from '@/utils/format';
 import {
-  getDefaultMonthSelection,
   filterByMonthSelection,
 } from '@/utils/financialCalculations';
+import {
+  ShoppingCart, Car, Home, Heart, BookOpen, Gamepad2,
+  Shirt, Tv, CreditCard, Landmark, DollarSign, Briefcase,
+  Gift, TrendingUp, HelpCircle, Receipt,
+} from 'lucide-react';
 import styles from './TransacoesPage.module.scss';
 import {
   Plus, SlidersHorizontal, X, RotateCcw,
-  ArrowDownCircle, ArrowUpCircle, List,
   ArrowUpRight, ArrowDownRight, Minus,
+  ChevronLeft, ChevronRight,
 } from 'lucide-react';
+
+// ── Ícones de categoria ────────────────────────────────────
+const CATEGORY_ICON: Record<string, React.ReactNode> = {
+  'Alimentação'       : <ShoppingCart size={14} />,
+  'Transporte'        : <Car size={14} />,
+  'Moradia'           : <Home size={14} />,
+  'Saúde'             : <Heart size={14} />,
+  'Educação'          : <BookOpen size={14} />,
+  'Lazer'             : <Gamepad2 size={14} />,
+  'Vestuário'         : <Shirt size={14} />,
+  'Assinaturas'       : <Tv size={14} />,
+  'Cartão de Crédito' : <CreditCard size={14} />,
+  'Empréstimos'       : <Landmark size={14} />,
+  'Salário'           : <DollarSign size={14} />,
+  'Freelance'         : <Briefcase size={14} />,
+  'Presente'          : <Gift size={14} />,
+  'Investimentos'     : <TrendingUp size={14} />,
+};
+const isCardCategory = (c: string) =>
+  c.toLowerCase().startsWith('cartão de crédito') ||
+  c.toLowerCase().startsWith('cartao de credito');
+
+// ── Constantes ─────────────────────────────────────────────
+const MONTH_NAMES  = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MONTH_FULL   = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+                      'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 
 type ModalMode = 'create' | 'edit' | null;
 
@@ -42,7 +73,9 @@ interface FilterDraft {
   start_date: string; end_date: string;
   tag: string;
 }
-const EMPTY_DRAFT: FilterDraft = { type: '', category: '', title: '', start_date: '', end_date: '', tag: '' };
+const EMPTY_DRAFT: FilterDraft = {
+  type: '', category: '', title: '', start_date: '', end_date: '', tag: '',
+};
 
 function draftToFilter(d: FilterDraft): TransactionFilter {
   const f: TransactionFilter = {};
@@ -54,94 +87,177 @@ function draftToFilter(d: FilterDraft): TransactionFilter {
   if (d.tag)        f.tag        = d.tag;
   return f;
 }
-
 function countActiveFilters(d: FilterDraft): number {
   return [d.type, d.category, d.title, d.start_date, d.end_date, d.tag].filter(Boolean).length;
 }
 
-// TrendIcon — seta direcional para o comparativo.
-// A cor depende do tipo: para receita, subida é boa (verde); para despesa, subida é ruim (vermelho).
+// ── TrendIcon ──────────────────────────────────────────────
 function TrendIcon({ trend, type }: { trend: string; type: string }) {
-  const isGood =
-    (type === 'income'  && trend === 'up') ||
-    (type === 'expense' && trend === 'down');
+  const isGood    = (type === 'income' && trend === 'up') || (type === 'expense' && trend === 'down');
   const isNeutral = trend === 'stable';
-
-  const color = isNeutral
-    ? '#8888AA'
-    : isGood
-    ? '#10B981'
-    : '#FF5C4D';
-
-  if (trend === 'up')   return <ArrowUpRight  size={14} style={{ color }} />;
-  if (trend === 'down') return <ArrowDownRight size={14} style={{ color }} />;
-  return <Minus size={14} style={{ color: '#8888AA' }} />;
+  const color     = isNeutral ? '#8888AA' : isGood ? '#10B981' : '#FF5C4D';
+  if (trend === 'up')   return <ArrowUpRight  size={13} style={{ color }} />;
+  if (trend === 'down') return <ArrowDownRight size={13} style={{ color }} />;
+  return <Minus size={13} style={{ color: '#8888AA' }} />;
 }
 
+// ── TransactionRow ─────────────────────────────────────────
+function TransactionRow({
+  tx, onEdit, onCardDetail,
+}: {
+  tx: Transaction;
+  onEdit?: (t: Transaction) => void;
+  onCardDetail?: (t: Transaction) => void;
+}) {
+  const d   = new Date(tx.date);
+  const day = String(d.getDate()).padStart(2, '0');
+  const mon = MONTH_NAMES[d.getMonth()];
+
+  return (
+    <div className={styles.txRow} onClick={() => onEdit?.(tx)}>
+      <div className={styles.txIconWrap}>
+        {CATEGORY_ICON[tx.category] ?? <HelpCircle size={14} />}
+      </div>
+      <div className={styles.txInfo}>
+        <span className={styles.txTitle}>{tx.title}</span>
+        <span className={styles.txCat}>{tx.category}</span>
+      </div>
+      <div className={styles.txRight}>
+        <span
+          className={`${styles.txAmount} mono`}
+          style={{ color: tx.type === 'income' ? 'var(--color-income)' : 'var(--color-expense)' }}
+        >
+          {tx.type === 'income' ? '+' : '-'}{formatCurrency(tx.amount)}
+        </span>
+        <span className={styles.txDate}>{day}/{mon}</span>
+        {onCardDetail && isCardCategory(tx.category) && (
+          <button
+            className={styles.cardBtn}
+            onClick={e => { e.stopPropagation(); onCardDetail(tx); }}
+          >
+            <Receipt size={10} /> fatura
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Coluna de transações (receitas OU despesas) ────────────
+function TransactionColumn({
+  type, transactions, total, onEdit, onCardDetail,
+}: {
+  type: 'income' | 'expense';
+  transactions: Transaction[];
+  total: number;
+  onEdit?: (t: Transaction) => void;
+  onCardDetail?: (t: Transaction) => void;
+}) {
+  const isIncome = type === 'income';
+  const label    = isIncome ? 'Receitas' : 'Despesas';
+  const color    = isIncome ? 'var(--color-income)' : 'var(--color-expense)';
+  const bgColor  = isIncome ? 'rgba(16,185,129,0.06)' : 'rgba(255,92,77,0.06)';
+  const border   = isIncome ? 'rgba(16,185,129,0.18)' : 'rgba(255,92,77,0.18)';
+
+  return (
+    <div className={styles.txCol} style={{ borderColor: border }}>
+      {/* Cabeçalho da coluna */}
+      <div className={styles.colHeader} style={{ background: bgColor }}>
+        <div className={styles.colHeaderLeft}>
+          <span className={styles.colLabel} style={{ color }}>{label}</span>
+          <span className={styles.colCount}>{transactions.length} {transactions.length === 1 ? 'item' : 'itens'}</span>
+        </div>
+        <span className={`${styles.colTotal} mono`} style={{ color }}>
+          {isIncome ? '+' : '-'}{formatCurrency(total)}
+        </span>
+      </div>
+
+      {/* Lista */}
+      <div className={styles.colList}>
+        {transactions.length === 0 ? (
+          <div className={styles.colEmpty}>
+            Nenhuma {label.toLowerCase()} no período
+          </div>
+        ) : (
+          transactions.map(tx => (
+            <TransactionRow
+              key={tx.id}
+              tx={tx}
+              onEdit={onEdit}
+              onCardDetail={onCardDetail}
+            />
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Componente principal ───────────────────────────────────
 export function TransacoesPage() {
-  // ---- Transações ----
   const {
     allTransactions, status,
     createTransaction, updateTransaction,
     setFilter, refetch,
   } = useTransactions();
 
-  const [modalMode, setModalMode]             = useState<ModalMode>(null);
-  const [editTarget, setEditTarget]           = useState<Transaction | null>(null);
-  const [filterOpen, setFilterOpen]           = useState(false);
-  const [draft, setDraft]                     = useState<FilterDraft>(EMPTY_DRAFT);
-  const [quickFilter, setQuickFilter]         = useState<TransactionFilter>({});
-  const [monthSelection, setMonthSelection]   = useState<MonthSelection>(
-    () => getDefaultMonthSelection([])
-  );
-  const [currentPage, setCurrentPage]         = useState(1);
+  const [modalMode, setModalMode]               = useState<ModalMode>(null);
+  const [editTarget, setEditTarget]             = useState<Transaction | null>(null);
+  const [filterOpen, setFilterOpen]             = useState(false);
+  const [draft, setDraft]                       = useState<FilterDraft>(EMPTY_DRAFT);
   const [cardDetailTarget, setCardDetailTarget] = useState<Transaction | null>(null);
-  const [activeChipCategory, setActiveChipCategory] = useState<string>('');
 
-  useEffect(() => {
-    if (allTransactions.length > 0 && monthSelection.months.length === 0) {
-      setMonthSelection(getDefaultMonthSelection(allTransactions));
-    }
-  }, [allTransactions]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ano e mês selecionados independentemente (sem MonthSelector antigo)
+  const now = new Date();
+  const [selectedYear,  setSelectedYear]  = useState(now.getFullYear());
+  const [selectedMonth, setSelectedMonth] = useState(now.getMonth()); // 0-11
 
-  const { categories, expenseCategories, incomeCategories } = useCategories();
+  const activeCount = countActiveFilters(draft);
+  const isLoading   = status === 'loading' || status === 'idle';
+
+  const { expenseCategories, incomeCategories } = useCategories();
   const categoryOptions =
     draft.type === 'income'  ? incomeCategories  :
     draft.type === 'expense' ? expenseCategories :
     [...incomeCategories, ...expenseCategories];
 
-  const activeCount  = countActiveFilters(draft);
-  const isLoading    = status === 'loading' || status === 'idle';
+  // Filtrar transações pelo mês/ano selecionado
+  const monthSelection: MonthSelection = useMemo(
+    () => ({ year: selectedYear, months: [selectedMonth] }),
+    [selectedYear, selectedMonth]
+  );
 
   const periodFiltered = useMemo(
     () => filterByMonthSelection(allTransactions, monthSelection),
     [allTransactions, monthSelection]
   );
 
-  const totalItems  = periodFiltered.length;
-  const totalPages  = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
-  const paginatedItems = useMemo(() => {
-    let filtered = periodFiltered;
-    if (activeChipCategory) {
-      filtered = filtered.filter(t => t.category === activeChipCategory);
+  // Separar em receitas e despesas
+  const incomes   = useMemo(() => periodFiltered.filter(t => t.type === 'income')
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [periodFiltered]);
+  const expenses  = useMemo(() => periodFiltered.filter(t => t.type === 'expense')
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [periodFiltered]);
+
+  const totalIncome   = useMemo(() => incomes.reduce((s, t) => s + t.amount, 0),  [incomes]);
+  const totalExpenses = useMemo(() => expenses.reduce((s, t) => s + t.amount, 0), [expenses]);
+  const balance       = totalIncome - totalExpenses;
+
+  // Anos disponíveis para o seletor
+  const availableYears = useMemo(() => {
+    const years = new Set(allTransactions.map(t => new Date(t.date).getFullYear()));
+    years.add(now.getFullYear());
+    return [...years].sort((a, b) => b - a);
+  }, [allTransactions]);
+
+  // Meses com dados (para destacar no seletor)
+  const monthsWithData = useMemo(() => {
+    const set = new Set<number>();
+    for (const t of allTransactions) {
+      const d = new Date(t.date);
+      if (d.getFullYear() === selectedYear) set.add(d.getMonth());
     }
-    const start = (currentPage - 1) * PAGE_SIZE;
-    return filtered.slice(start, start + PAGE_SIZE);
-  }, [periodFiltered, currentPage, activeChipCategory]);
-
-  // Mini-indicadores do período
-  const periodIncome   = periodFiltered.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
-  const periodExpenses = periodFiltered.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
-  const periodBalance  = periodIncome - periodExpenses;
-
-  function handleQuickFilter(filter: TransactionFilter): void {
-    setQuickFilter(filter); setDraft(EMPTY_DRAFT);
-    setFilterOpen(false); setFilter(filter); setCurrentPage(1);
-  }
-
-  function isQuickActive(filter: TransactionFilter): boolean {
-    return JSON.stringify(filter) === JSON.stringify(quickFilter);
-  }
+    return set;
+  }, [allTransactions, selectedYear]);
 
   function handleDraftChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>): void {
     const { name, value } = e.target;
@@ -150,18 +266,16 @@ export function TransacoesPage() {
   }
 
   function applyFilters(): void {
-    setQuickFilter({}); setFilter(draftToFilter(draft));
-    setFilterOpen(false); setCurrentPage(1);
+    setFilter(draftToFilter(draft)); setFilterOpen(false);
   }
 
   function clearFilters(): void {
-    setDraft(EMPTY_DRAFT); setQuickFilter({});
-    setFilter({}); setCurrentPage(1);
+    setDraft(EMPTY_DRAFT); setFilter({});
   }
 
-  function openCreate(): void  { setEditTarget(null); setModalMode('create'); }
+  function openCreate(): void { setEditTarget(null); setModalMode('create'); }
   function openEdit(t: Transaction): void { setEditTarget(t); setModalMode('edit'); }
-  function closeModal(): void  { setModalMode(null); setEditTarget(null); }
+  function closeModal(): void { setModalMode(null); setEditTarget(null); }
 
   async function handleSubmit(input: CreateTransactionInput | UpdateTransactionInput): Promise<void> {
     if (modalMode === 'edit' && editTarget)
@@ -170,68 +284,26 @@ export function TransacoesPage() {
       await createTransaction(input as CreateTransactionInput);
   }
 
-  // ---- Comparativo ----
+  // Comparativo
   const { overview } = useAnalytics();
   const comparison: TransactionComparison[] = overview.data?.month_comparison ?? [];
-
   const expenseComparisons = comparison.filter(c => c.type === 'expense');
   const incomeComparisons  = comparison.filter(c => c.type === 'income');
 
   return (
     <div className={styles.page}>
-      {/* ---- Header ---- */}
+
+      {/* ── Header ─────────────────────────────────────────── */}
       <header className={styles.header}>
-        <div>
+        <div className={styles.headerLeft}>
           <h1 className={styles.title}>Transações</h1>
           <p className={styles.subtitle}>
-            {isLoading ? 'Carregando...' : `${totalItems} transações no período`}
+            {isLoading
+              ? 'Carregando...'
+              : `${periodFiltered.length} transações em ${MONTH_FULL[selectedMonth]} ${selectedYear}`}
           </p>
-          {/* Mini-indicadores do período */}
-          <div className={styles.miniIndicators}>
-            <span className={styles.miniInd}>
-              <span className={styles.miniIndLabel}>Receitas</span>
-              <span className={`${styles.miniIndValue} mono`} style={{ color: 'var(--color-income)' }}>
-                +{formatCurrency(periodIncome)}
-              </span>
-            </span>
-            <span className={styles.miniIndSep} />
-            <span className={styles.miniInd}>
-              <span className={styles.miniIndLabel}>Despesas</span>
-              <span className={`${styles.miniIndValue} mono`} style={{ color: 'var(--color-expense)' }}>
-                -{formatCurrency(periodExpenses)}
-              </span>
-            </span>
-            <span className={styles.miniIndSep} />
-            <span className={styles.miniInd}>
-              <span className={styles.miniIndLabel}>Saldo</span>
-              <span className={`${styles.miniIndValue} mono`} style={{ color: periodBalance >= 0 ? 'var(--color-income)' : 'var(--color-expense)' }}>
-                {formatCurrency(periodBalance)}
-              </span>
-            </span>
-            <span className={styles.miniIndSep} />
-            <span className={styles.miniInd}>
-              <span className={styles.miniIndLabel}>Total</span>
-              <span className={`${styles.miniIndValue} mono`}>{totalItems} itens</span>
-            </span>
-          </div>
         </div>
         <div className={styles.actions}>
-          {/* Quick filters */}
-          <div className={styles.quickFilters}>
-            {[
-              { label: 'Todas',    filter: {},                                     icon: <List size={13} /> },
-              { label: 'Receitas', filter: { type: 'income'  as TransactionType }, icon: <ArrowDownCircle size={13} /> },
-              { label: 'Despesas', filter: { type: 'expense' as TransactionType }, icon: <ArrowUpCircle size={13} /> },
-            ].map(q => (
-              <button
-                key={q.label}
-                className={`${styles.quickBtn} ${isQuickActive(q.filter) ? styles.quickActive : ''}`}
-                onClick={() => handleQuickFilter(q.filter)}
-              >
-                {q.icon}{q.label}
-              </button>
-            ))}
-          </div>
           <button
             className={`${styles.filterBtn} ${filterOpen ? styles.filterBtnActive : ''}`}
             onClick={() => setFilterOpen(v => !v)}
@@ -251,7 +323,7 @@ export function TransacoesPage() {
         </div>
       </header>
 
-      {/* ---- Filtros avançados ---- */}
+      {/* ── Filtros avançados ──────────────────────────────── */}
       {filterOpen && (
         <div className={styles.filterPanel}>
           <div className={styles.filterGrid}>
@@ -272,8 +344,8 @@ export function TransacoesPage() {
             </div>
             <div className={styles.filterField}>
               <label className={styles.filterLabel}>Título</label>
-              <input name="title" type="text" className={styles.filterInput} value={draft.title}
-                onChange={handleDraftChange} placeholder="Buscar..." />
+              <input name="title" type="text" className={styles.filterInput}
+                value={draft.title} onChange={handleDraftChange} placeholder="Buscar..." />
             </div>
             <div className={styles.filterField}>
               <label className={styles.filterLabel}>Data inicial</label>
@@ -300,69 +372,94 @@ export function TransacoesPage() {
         </div>
       )}
 
-      {/* Chips de filtro rápido por categoria */}
-      <div className={styles.chipRow}>
-        <button
-          className={`chip ${!activeChipCategory ? 'active' : ''}`}
-          onClick={() => { setActiveChipCategory(''); setCurrentPage(1); }}
-        >
-          Todas
-        </button>
-        {categories.map(c => (
+      {/* ── Seletor de ano + 12 meses ──────────────────────── */}
+      <div className={styles.periodSelector}>
+        <div className={styles.yearNav}>
           <button
-            key={c.name}
-            className={`chip ${activeChipCategory === c.name ? 'active' : ''}`}
-            onClick={() => { setActiveChipCategory(c.name); setCurrentPage(1); }}
+            className={styles.yearBtn}
+            onClick={() => setSelectedYear(y => y - 1)}
+            disabled={availableYears.length > 0 && selectedYear <= Math.min(...availableYears)}
           >
-            {c.name}
+            <ChevronLeft size={15} />
           </button>
-        ))}
+          <span className={styles.yearLabel}>{selectedYear}</span>
+          <button
+            className={styles.yearBtn}
+            onClick={() => setSelectedYear(y => y + 1)}
+            disabled={selectedYear >= now.getFullYear()}
+          >
+            <ChevronRight size={15} />
+          </button>
+        </div>
+
+        <div className={styles.monthGrid}>
+          {MONTH_NAMES.map((name, i) => {
+            const hasData   = monthsWithData.has(i);
+            const isActive  = i === selectedMonth;
+            const isFuture  = selectedYear === now.getFullYear() && i > now.getMonth();
+            return (
+              <button
+                key={i}
+                className={[
+                  styles.monthBtn,
+                  isActive  ? styles.monthActive  : '',
+                  hasData   ? styles.monthHasData : '',
+                  isFuture  ? styles.monthFuture  : '',
+                ].filter(Boolean).join(' ')}
+                onClick={() => setSelectedMonth(i)}
+                disabled={isFuture}
+              >
+                {name}
+                {hasData && !isActive && <span className={styles.monthDot} />}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {activeChipCategory && paginatedItems.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '24px', color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
-          Nenhuma transação em "{activeChipCategory}" no período.{' '}
-          <button style={{ color: 'var(--color-accent-light)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}
-            onClick={() => setActiveChipCategory('')}>
-            Limpar filtro
-          </button>
+      {/* ── KPI Strip ──────────────────────────────────────── */}
+      <div className={styles.kpiStrip}>
+        <div className={`${styles.kpiCard} ${styles.kpiIncome}`}>
+          <span className={styles.kpiLabel}>Receitas</span>
+          <span className={`${styles.kpiValue} mono`}>{formatCurrency(totalIncome)}</span>
+          <span className={styles.kpiSub}>{incomes.length} lançamentos</span>
         </div>
-      )}
-
-      {/* ---- Lista de transações ---- */}
-      <div className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>Histórico</h2>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <span className={styles.count}>
-              {totalItems} {totalItems === 1 ? 'item' : 'itens'}
-            </span>
-            <MonthSelector
-              selection={monthSelection}
-              onChange={(s) => { setMonthSelection(s); setCurrentPage(1); }}
-              transactions={allTransactions}
-            />
-          </div>
+        <div className={`${styles.kpiCard} ${styles.kpiExpense}`}>
+          <span className={styles.kpiLabel}>Despesas</span>
+          <span className={`${styles.kpiValue} mono`}>{formatCurrency(totalExpenses)}</span>
+          <span className={styles.kpiSub}>{expenses.length} lançamentos</span>
         </div>
+        <div className={`${styles.kpiCard} ${balance >= 0 ? styles.kpiBalance : styles.kpiNegative}`}>
+          <span className={styles.kpiLabel}>Saldo do Mês</span>
+          <span className={`${styles.kpiValue} mono`}>{formatCurrency(balance)}</span>
+          <span className={styles.kpiSub}>{balance >= 0 ? 'Positivo' : 'Negativo'}</span>
+        </div>
+        <div className={styles.kpiCard}>
+          <span className={styles.kpiLabel}>Total de Lançamentos</span>
+          <span className={`${styles.kpiValue} mono`}>{periodFiltered.length}</span>
+          <span className={styles.kpiSub}>{MONTH_FULL[selectedMonth]}</span>
+        </div>
+      </div>
 
-        <TransactionGroup
-          transactions={paginatedItems}
-          maxItems={PAGE_SIZE}
+      {/* ── Grade 2 colunas: Receitas | Despesas ───────────── */}
+      <div className={styles.txGrid}>
+        <TransactionColumn
+          type="income"
+          transactions={incomes}
+          total={totalIncome}
           onEdit={openEdit}
-          onOpenCardDetails={t => setCardDetailTarget(t)}
-          onViewAll={undefined}
+          onCardDetail={t => setCardDetailTarget(t)}
         />
-
-        <Paginator
-          page={currentPage}
-          totalPages={totalPages}
-          total={totalItems}
-          limit={PAGE_SIZE}
-          onChange={setCurrentPage}
+        <TransactionColumn
+          type="expense"
+          transactions={expenses}
+          total={totalExpenses}
+          onEdit={openEdit}
+          onCardDetail={t => setCardDetailTarget(t)}
         />
       </div>
 
-      {/* ---- Comparativo vs mês anterior ---- */}
+      {/* ── Comparativo vs mês anterior ────────────────────── */}
       <div className={styles.card}>
         <div className={styles.cardHeader}>
           <h2 className={styles.cardTitle}>Comparativo vs mês anterior</h2>
@@ -428,7 +525,7 @@ export function TransacoesPage() {
         )}
       </div>
 
-      {/* Modais */}
+      {/* ── Modais ─────────────────────────────────────────── */}
       {modalMode && (
         <TransactionForm
           onSubmit={handleSubmit}

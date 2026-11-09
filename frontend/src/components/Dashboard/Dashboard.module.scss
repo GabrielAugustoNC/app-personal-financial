@@ -226,7 +226,14 @@
 // Coluna lateral — metas + compromissos
 .sidePanel {
   @include flex-col;
-  gap: 20px;
+  gap           : 20px;
+  position      : sticky;
+  top           : 24px;
+  max-height    : calc(100vh - 80px);
+  overflow-y    : auto;
+  // scrollbar oculta mas funcional
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
 // ============================================================

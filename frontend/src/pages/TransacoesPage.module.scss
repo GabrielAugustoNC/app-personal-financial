@@ -1,13 +1,19 @@
+// ============================================================
+// TransacoesPage — layout redesenhado
+// ============================================================
+
 .page {
   @include flex-col;
   flex   : 1;
   gap    : $space-6;
-  padding: $space-8;
+  padding: $space-8 $space-8;
   width  : 100%;
 
-  @include tablet { padding: $space-5; }
-  @include mobile { padding: $space-4; }
+  @include tablet { padding: $space-5; gap: $space-5; }
+  @include mobile { padding: $space-4; gap: $space-4; }
 }
+
+// ── Header ──────────────────────────────────────────────────
 
 .header {
   @include flex-between;
@@ -15,37 +21,14 @@
   gap      : $space-4;
 }
 
-.title    { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; color: $color-text-primary; margin: 0; }
-.subtitle { font-size: 0.8rem; color: $color-text-muted; margin-top: 4px; }
+.headerLeft { @include flex-col; gap: 3px; }
+
+.title    { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; color: $color-text-primary; margin: 0; line-height: 1.1; }
+.subtitle { font-size: 0.82rem; color: $color-text-muted; margin: 0; }
 
 .actions  { display: flex; align-items: center; gap: $space-2; flex-wrap: wrap; }
 
-.quickFilters {
-  display      : flex;
-  align-items  : center;
-  gap          : 3px;
-  background   : $color-bg-elevated;
-  border       : 1px solid $color-border;
-  border-radius: $radius-full;
-  padding      : 3px;
-}
-
-.quickBtn {
-  display      : inline-flex;
-  align-items  : center;
-  gap          : $space-1;
-  padding      : $space-1 $space-3;
-  border-radius: $radius-full;
-  font-size    : 0.78rem;
-  font-weight  : 500;
-  color        : $color-text-muted;
-  border       : 1px solid transparent;
-  cursor       : pointer;
-  transition   : all $transition-fast;
-  background   : transparent;
-  &:hover { color: $color-text-secondary; }
-  &.quickActive { background: var(--color-accent-dim); border-color: var(--color-border-active); color: var(--color-accent-light); }
-}
+// ── Botões de ação ──────────────────────────────────────────
 
 .filterBtn {
   @include btn-base;
@@ -92,7 +75,8 @@
   &:hover { filter: brightness(1.1); }
 }
 
-// Filter panel
+// ── Painel de filtros ───────────────────────────────────────
+
 .filterPanel  { @include card; @include flex-col; gap: $space-5; padding: $space-6; }
 .filterGrid   { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: $space-4; }
 .filterField  { @include flex-col; gap: $space-2; }
@@ -110,7 +94,6 @@
   color        : $color-text-muted;
   border-radius: $radius-full;
 }
-
 .applyBtn {
   @include btn-base;
   font-size    : 0.78rem;
@@ -120,19 +103,328 @@
   &:hover { filter: brightness(1.1); }
 }
 
-// Chip row — filtro rápido por categoria
-.chipRow {
-  display    : flex;
-  flex-wrap  : wrap;
-  gap        : $space-2;
-  align-items: center;
+// ── Seletor de período ──────────────────────────────────────
+
+.periodSelector {
+  display        : flex;
+  align-items    : center;
+  gap            : $space-5;
+  background     : var(--color-bg-card);
+  border         : 1px solid var(--color-border-medium);
+  border-radius  : $radius-xl;
+  padding        : 14px 20px;
+  box-shadow     : var(--shadow-card);
+  flex-wrap      : wrap;
 }
 
-// Cards
+// Navegação de ano
+.yearNav {
+  display    : flex;
+  align-items: center;
+  gap        : $space-2;
+  flex-shrink: 0;
+}
+
+.yearLabel {
+  font-size     : 1rem;
+  font-weight   : 800;
+  color         : $color-text-primary;
+  letter-spacing: -0.02em;
+  min-width     : 50px;
+  text-align    : center;
+}
+
+.yearBtn {
+  @include flex-center;
+  width        : 28px;
+  height       : 28px;
+  border-radius: $radius-md;
+  border       : 1px solid $color-border-medium;
+  background   : $color-bg-elevated;
+  color        : $color-text-secondary;
+  cursor       : pointer;
+  transition   : all $transition-fast;
+
+  &:hover:not(:disabled) {
+    background  : $color-accent-dim;
+    border-color: $color-accent;
+    color       : $color-accent-light;
+  }
+  &:disabled { opacity: 0.35; cursor: not-allowed; }
+}
+
+// Grade dos 12 meses
+.monthGrid {
+  display  : flex;
+  flex-wrap: wrap;
+  gap      : 4px;
+  flex     : 1;
+}
+
+.monthBtn {
+  position     : relative;
+  padding      : 6px 12px;
+  border-radius: $radius-full;
+  border       : 1px solid transparent;
+  background   : transparent;
+  color        : $color-text-muted;
+  font-size    : 0.8rem;
+  font-weight  : 500;
+  cursor       : pointer;
+  transition   : all $transition-fast;
+  white-space  : nowrap;
+
+  &:hover:not(:disabled) {
+    background  : $color-bg-elevated;
+    color       : $color-text-primary;
+  }
+
+  &:disabled { opacity: 0.35; cursor: not-allowed; }
+}
+
+// Mês ativo — destaque com a cor de accent
+.monthActive {
+  background   : $color-accent !important;
+  color        : #fff !important;
+  font-weight  : 700 !important;
+  box-shadow   : $shadow-accent;
+  border-color : transparent !important;
+}
+
+// Mês que tem dados — texto mais claro + ponto indicador
+.monthHasData {
+  color: $color-text-secondary;
+}
+
+// Mês futuro (sem dados ainda)
+.monthFuture { opacity: 0.3; }
+
+// Ponto indicador de dados
+.monthDot {
+  position     : absolute;
+  bottom       : 3px;
+  left         : 50%;
+  transform    : translateX(-50%);
+  width        : 4px;
+  height       : 4px;
+  border-radius: $radius-full;
+  background   : $color-accent-light;
+}
+
+// ── KPI Strip ───────────────────────────────────────────────
+
+.kpiStrip {
+  display              : grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap                  : 14px;
+
+  @media (max-width: 1100px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 560px)  { grid-template-columns: 1fr; }
+}
+
+.kpiCard {
+  background        : var(--color-bg-card);
+  background-image  : var(--card-overlay);
+  background-repeat : no-repeat;
+  background-size   : 100% 100%;
+  border            : 1px solid var(--color-border-medium);
+  border-radius     : $radius-xl;
+  padding           : 20px 22px;
+  @include flex-col;
+  gap               : 4px;
+  box-shadow        : var(--shadow-card);
+  transition        : border-color $transition-base, box-shadow $transition-lift;
+
+  &:hover { box-shadow: var(--shadow-card-hover); border-color: var(--color-border-strong); }
+}
+
+.kpiLabel {
+  font-size     : 0.68rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color         : $color-text-muted;
+}
+
+.kpiValue {
+  font-size     : 1.65rem;
+  font-weight   : 800;
+  letter-spacing: -0.03em;
+  line-height   : 1.1;
+  color         : $color-text-primary;
+}
+
+.kpiSub {
+  font-size: 0.72rem;
+  color    : $color-text-muted;
+  margin-top: 2px;
+}
+
+// Variantes de cor do KPI
+.kpiIncome  { border-left: 3px solid var(--color-income);  .kpiValue { color: var(--color-income);  } }
+.kpiExpense { border-left: 3px solid var(--color-expense); .kpiValue { color: var(--color-expense); } }
+.kpiBalance { border-left: 3px solid var(--color-balance); .kpiValue { color: var(--color-income);  } }
+.kpiNegative{ border-left: 3px solid var(--color-expense); .kpiValue { color: var(--color-expense); } }
+
+// ── Grade de transações (2 colunas) ─────────────────────────
+
+.txGrid {
+  display              : grid;
+  grid-template-columns: 1fr 1fr;
+  gap                  : 16px;
+  align-items          : start;
+
+  @include tablet { grid-template-columns: 1fr; }
+}
+
+// Coluna individual (Receitas ou Despesas)
+.txCol {
+  background    : var(--color-bg-card);
+  background-image: var(--card-overlay);
+  background-repeat: no-repeat;
+  background-size  : 100% 100%;
+  border        : 1px solid;   // cor vem do inline style (verde/vermelho)
+  border-radius : $radius-xl;
+  overflow      : hidden;
+  box-shadow    : var(--shadow-card);
+}
+
+// Cabeçalho da coluna
+.colHeader {
+  @include flex-between;
+  padding : 14px 18px;
+  gap     : $space-3;
+}
+
+.colHeaderLeft {
+  @include flex-col;
+  gap: 2px;
+}
+
+.colLabel {
+  font-size     : 0.72rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.colCount {
+  font-size: 0.7rem;
+  color    : $color-text-muted;
+}
+
+.colTotal {
+  font-size     : 1.1rem;
+  font-weight   : 800;
+  letter-spacing: -0.02em;
+}
+
+// Lista de itens da coluna
+.colList {
+  @include flex-col;
+  max-height: 560px;
+  overflow-y: auto;
+  @include scrollbar;
+}
+
+.colEmpty {
+  padding   : $space-10;
+  text-align: center;
+  font-size : 0.82rem;
+  color     : $color-text-muted;
+}
+
+// ── Linha de transação ──────────────────────────────────────
+
+.txRow {
+  display    : flex;
+  align-items: center;
+  gap        : $space-3;
+  padding    : 12px 18px;
+  cursor     : pointer;
+  transition : background $transition-fast;
+  border-top : 1px solid var(--color-border);
+
+  &:hover { background: var(--color-bg-elevated); }
+}
+
+.txIconWrap {
+  @include flex-center;
+  width        : 32px;
+  height       : 32px;
+  border-radius: $radius-md;
+  background   : var(--color-bg-elevated);
+  color        : var(--color-text-muted);
+  flex-shrink  : 0;
+}
+
+.txInfo {
+  @include flex-col;
+  gap    : 2px;
+  flex   : 1;
+  min-width: 0;
+}
+
+.txTitle {
+  font-size    : 0.875rem;
+  font-weight  : 600;
+  color        : $color-text-primary;
+  white-space  : nowrap;
+  overflow     : hidden;
+  text-overflow: ellipsis;
+}
+
+.txCat {
+  font-size: 0.7rem;
+  color    : $color-text-muted;
+}
+
+.txRight {
+  @include flex-col;
+  align-items: flex-end;
+  gap        : 2px;
+  flex-shrink: 0;
+}
+
+.txAmount {
+  font-size  : 0.9rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.txDate {
+  font-size: 0.7rem;
+  color    : $color-text-muted;
+}
+
+.cardBtn {
+  display      : inline-flex;
+  align-items  : center;
+  gap          : 3px;
+  padding      : 2px 7px;
+  border-radius: $radius-full;
+  border       : 1px solid var(--color-accent);
+  background   : var(--color-accent-dim);
+  color        : var(--color-accent-light);
+  font-size    : 0.6rem;
+  font-weight  : 700;
+  cursor       : pointer;
+  transition   : all $transition-fast;
+  margin-top   : 2px;
+
+  &:hover {
+    background: var(--color-accent);
+    color     : #fff;
+  }
+}
+
+// ── Cards genéricos ─────────────────────────────────────────
+
 .card {
   @include card;
   @include flex-col;
-  gap    : $space-4;
+  gap    : $space-5;
   padding: $space-6;
 }
 
@@ -147,20 +439,14 @@
   margin        : 0;
 }
 
-.count {
-  font-size    : 0.72rem;
-  color        : $color-text-muted;
-  font-family  : $font-mono;
-  background   : $color-bg-elevated;
-  padding      : 3px $space-3;
-  border-radius: $radius-full;
-  border       : 1px solid $color-border;
-}
+.empty { font-size: 0.82rem; color: $color-text-muted; text-align: center; padding: $space-8; margin: 0; }
 
-// Comparativo
+// ── Comparativo ─────────────────────────────────────────────
+
 .compGroup     { @include flex-col; gap: $space-3; }
 .compGroupLabel { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: $color-text-muted; }
 .compTable     { @include flex-col; gap: $space-1; }
+
 .compHead {
   display              : grid;
   grid-template-columns: 1fr 130px 130px 100px;
@@ -194,58 +480,3 @@
 .compVal   { font-size: 0.82rem; color: $color-text-secondary; text-align: right; font-family: $font-mono; }
 .compTrend { display: flex; align-items: center; gap: 3px; justify-content: flex-end; }
 .compPct   { font-size: 0.8rem; font-weight: 700; font-family: $font-mono; }
-.empty     { font-size: 0.82rem; color: $color-text-muted; text-align: center; padding: $space-8; }
-
-// ---- Mini indicadores do período ----
-.miniIndicators {
-  display    : flex;
-  align-items: center;
-  gap        : $space-3;
-  flex-wrap  : wrap;
-  margin-top : $space-2;
-}
-
-.miniInd {
-  display      : flex;
-  flex-direction: column;
-  gap          : 2px;
-}
-
-.miniIndLabel {
-  font-size     : 0.62rem;
-  font-weight   : 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color         : $color-text-muted;
-}
-
-.miniIndValue {
-  font-size  : 0.88rem;
-  font-weight: 700;
-  color      : $color-text-primary;
-}
-
-.miniIndSep {
-  width     : 1px;
-  height    : 28px;
-  background: $color-border;
-  flex-shrink: 0;
-  align-self: center;
-
-  @include mobile { display: none; }
-}
-
-// ---- Chips de filtro rápido ----
-.chipRow {
-  display   : flex;
-  gap       : $space-2;
-  overflow-x: auto;
-  padding-bottom: 2px;
-
-  // Scrollbar fina
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.1) transparent;
-  &::-webkit-scrollbar       { height: 3px; }
-  &::-webkit-scrollbar-track { background: transparent; }
-  &::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
-}
