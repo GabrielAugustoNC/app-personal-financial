@@ -390,8 +390,15 @@ export function AnalyticsDashboard() {
 
   return (
     <div className={styles.dashboard}>
-      {/* KPI Strip — faixa de indicadores rápidos */}
-      <AnalyticsKpiStrip overview={data} isLoading={false} />
+      {/* KPI Strip — faixa de indicadores rápidos, baseada nas transações filtradas pelo MonthSelector */}
+      <AnalyticsKpiStrip
+        totalIncome={localTotalIncome}
+        totalExpenses={localTotalExpenses}
+        netBalance={localBalance}
+        categoryBreakdown={localCategoryBreakdown}
+        monthCount={localEvolution.length}
+        isLoading={false}
+      />
       <header className={styles.header}>
         <div>
           <h1 className={styles.pageTitle}>Analytics</h1>

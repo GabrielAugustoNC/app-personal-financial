@@ -2,15 +2,21 @@
 // AnalyticsKpiStrip — Faixa de 6 KPIs compactos no topo do Analytics.
 // Exibe: Receita Total, Despesa Total, Saldo Líquido, Taxa de Poupança,
 // Maior Categoria, Média Mensal de Despesas.
+//
+// Os valores recebidos já vêm filtrados pelo MonthSelector do AnalyticsDashboard,
+// garantindo que os cards reflitam exatamente o período/meses selecionados.
 // ============================================================
 
-import type { AnalyticsOverview } from '@/types/analytics';
 import { formatCurrency } from '@/utils/format';
 import styles from './AnalyticsKpiStrip.module.scss';
 
 interface AnalyticsKpiStripProps {
-  overview : AnalyticsOverview;
-  isLoading: boolean;
+  totalIncome      : number;
+  totalExpenses    : number;
+  netBalance       : number;
+  categoryBreakdown: { category: string; amount: number }[];
+  monthCount       : number;   // Número de meses no período — para calcular a média mensal
+  isLoading        : boolean;
 }
 
 interface MiniKpi {
@@ -19,7 +25,14 @@ interface MiniKpi {
   color ?: string;
 }
 
-export function AnalyticsKpiStrip({ overview, isLoading }: AnalyticsKpiStripProps) {
+export function AnalyticsKpiStrip({
+  totalIncome,
+  totalExpenses,
+  netBalance,
+  categoryBreakdown,
+  monthCount,
+  isLoading,
+}: AnalyticsKpiStripProps) {
   if (isLoading) {
     return (
       <div className={styles.strip}>
@@ -34,15 +47,9 @@ export function AnalyticsKpiStrip({ overview, isLoading }: AnalyticsKpiStripProp
     );
   }
 
-  const evolution = overview.monthly_evolution;
-  const breakdown = overview.category_breakdown;
-
-  const totalIncome   = evolution.reduce((s, m) => s + m.income,   0);
-  const totalExpenses = evolution.reduce((s, m) => s + m.expenses, 0);
-  const netBalance    = totalIncome - totalExpenses;
   const savingsRate   = totalIncome > 0 ? Math.round((netBalance / totalIncome) * 100) : 0;
-  const topCategory   = breakdown[0]?.category ?? '—';
-  const avgMonthlyExp = evolution.length > 0 ? totalExpenses / evolution.length : 0;
+  const topCategory   = categoryBreakdown[0]?.category ?? '—';
+  const avgMonthlyExp = monthCount > 0 ? totalExpenses / monthCount : totalExpenses;
 
   const kpis: MiniKpi[] = [
     {
