@@ -196,7 +196,7 @@
   &.cardComplete {
     opacity     : 0.8;
     border-color: var(--color-income-border);
-    background  : linear-gradient(135deg, var(--color-bg-card) 0%, rgba(0,194,170,0.03) 100%);
+    background  : linear-gradient(135deg, var(--color-bg-card) 0%, rgba(16,185,129,0.03) 100%);
   }
 }
 
@@ -460,5 +460,5 @@
   cursor       : pointer;
   transition   : background $transition-fast;
 
-  &:hover { background: rgba(0,191,179,0.2); }
+  &:hover { background: rgba(130,10,209,0.2); }
 }

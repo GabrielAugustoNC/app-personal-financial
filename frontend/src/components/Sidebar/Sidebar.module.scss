@@ -101,9 +101,9 @@ $sidebar-width: 220px;
     color     : var(--color-text-primary);
   }
 
-  // Estilo Optio: item ativo com fundo branco semitransparente + cor de destaque ciano
+  // Item ativo com fundo roxo semitransparente — destaque Nubank
   &.active {
-    background : rgba(0,212,200,0.10);
+    background : rgba(130,10,209,0.12);
     color      : var(--color-accent-light);
     font-weight: 600;
 
@@ -114,7 +114,7 @@ $sidebar-width: 220px;
 [data-theme="light"] .navItem {
   &:hover { background: rgba(0,0,0,0.05); }
   &.active {
-    background: rgba(0,148,140,0.10);
+    background: rgba(130,10,209,0.08);
     color     : var(--color-accent);
     .navIcon { color: var(--color-accent); }
   }

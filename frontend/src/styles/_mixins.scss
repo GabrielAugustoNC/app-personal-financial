@@ -10,22 +10,22 @@
 @mixin flex-col      { display: flex; flex-direction: column; }
 
 // ---- Card — estilo Optio: flat, borda quase invisível ----
-// Borda quase invisível, fundo profundo, sem sombra excessiva.
-// O overlay adiciona uma camada de profundidade sutil (luz vinda de cima)
-// sem alterar padding, raios ou qualquer dimensão.
+// A borda visível + sombra com outline cria o efeito "delineado com profundidade"
+// das imagens de referência. O overlay adiciona brilho sutil no topo do card.
 @mixin card {
   background        : $color-bg-card;
   background-image  : $card-overlay;
   background-repeat : no-repeat;
   background-size   : 100% 100%;
-  border            : 1px solid $color-border;
+  border            : 1px solid $color-border-medium;
   border-radius     : $radius-xl;
+  box-shadow        : $shadow-card;
   transition        : border-color $transition-base, box-shadow $transition-lift, transform $transition-lift;
 }
 
 @mixin card-hover {
   &:hover {
-    border-color : $color-border-medium;
+    border-color : $color-border-strong;
     box-shadow   : $shadow-card-hover;
     transform    : translateY(-2px);
   }

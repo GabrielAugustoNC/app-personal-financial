@@ -321,8 +321,8 @@ export function RelatorioPage() {
                   formatter={(v: number) => formatCurrency(v)}
                 />
                 <Legend wrapperStyle={{ fontSize: 12, color: 'var(--color-text-muted)' }} />
-                <Bar dataKey="income"   name="Receitas" fill="#00D9A3" radius={[4,4,0,0]} />
-                <Bar dataKey="expenses" name="Despesas" fill="#FF5B7F" radius={[4,4,0,0]} />
+                <Bar dataKey="income"   name="Receitas" fill="#10B981" radius={[4,4,0,0]} />
+                <Bar dataKey="expenses" name="Despesas" fill="#FF5C4D" radius={[4,4,0,0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -361,7 +361,7 @@ export function RelatorioPage() {
                   {(report.monthly_breakdown ?? []).map((m, i) => (
                     <Cell
                       key={`cell-${i}`}
-                      fill={m.balance >= 0 ? '#00C2AA' : '#E84D3D'}
+                      fill={m.balance >= 0 ? '#10B981' : '#FF5C4D'}
                     />
                   ))}
                 </Bar>
@@ -374,7 +374,7 @@ export function RelatorioPage() {
             <h2 className={styles.cardTitle}>Ranking de Categorias de Despesa</h2>
             <div className={styles.rankingList}>
               {(report.top_categories ?? []).map((cat, i) => {
-                const COLORS = ['#7C6AF7','#FF5B7F','#F59E0B','#60A5FA','#10B981','#EC4899','#8888AA'];
+                const COLORS = ['#A855F7','#FF5C4D','#F59E0B','#4D9EFF','#10B981','#EC4899','#8888AA'];
                 const color = COLORS[i % COLORS.length];
                 const maxAmount = Math.max(...(report.top_categories ?? []).map(c => c.amount));
                 const pctWidth = maxAmount > 0 ? Math.round((cat.amount / maxAmount) * 100) : 0;

@@ -520,7 +520,7 @@ function ProjectionTimeline({
             display: 'flex', alignItems: 'center', gap: 12,
             padding: '10px 14px',
             background: isSettle
-              ? 'rgba(0,194,170,0.06)'
+              ? 'rgba(16,185,129,0.06)'
               : isCurrent
               ? 'var(--color-bg-elevated)'
               : 'transparent',

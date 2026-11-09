@@ -132,12 +132,12 @@ export function CashFlowChart({ transactions, selection }: CashFlowChartProps) {
           <ComposedChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="gradIncome" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%"  stopColor="#00C2AA" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="#00C2AA" stopOpacity={0} />
+                <stop offset="5%"  stopColor="#10B981" stopOpacity={0.25} />
+                <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="gradExpense" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%"  stopColor="#E84D3D" stopOpacity={0.25} />
-                <stop offset="95%" stopColor="#E84D3D" stopOpacity={0} />
+                <stop offset="5%"  stopColor="#FF5C4D" stopOpacity={0.25} />
+                <stop offset="95%" stopColor="#FF5C4D" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
@@ -187,28 +187,28 @@ export function CashFlowChart({ transactions, selection }: CashFlowChartProps) {
             <Area
               type="monotone"
               dataKey="income"
-              stroke="#00C2AA"
+              stroke="#10B981"
               strokeWidth={2}
               fill="url(#gradIncome)"
               dot={false}
-              activeDot={{ r: 4, fill: '#00C2AA' }}
+              activeDot={{ r: 4, fill: '#10B981' }}
             />
             <Area
               type="monotone"
               dataKey="expense"
-              stroke="#E84D3D"
+              stroke="#FF5C4D"
               strokeWidth={2}
               fill="url(#gradExpense)"
               dot={false}
-              activeDot={{ r: 4, fill: '#E84D3D' }}
+              activeDot={{ r: 4, fill: '#FF5C4D' }}
             />
             <Line
               type="monotone"
               dataKey="balance"
-              stroke="#3B82F6"
+              stroke="#4D9EFF"
               strokeWidth={2.5}
               dot={false}
-              activeDot={{ r: 4, fill: '#3B82F6' }}
+              activeDot={{ r: 4, fill: '#4D9EFF' }}
             />
           </ComposedChart>
         </ResponsiveContainer>

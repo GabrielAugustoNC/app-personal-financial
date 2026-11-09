@@ -8,8 +8,8 @@ interface CategoryOverviewProps {
 }
 
 const PALETTE = [
-  '#7C6AF7','#00D9A3','#FF5B7F','#60A5FA',
-  '#F59E0B','#EC4899','#10B981','#8B5CF6',
+  '#A855F7','#10B981','#FF5C4D','#4D9EFF',
+  '#F59E0B','#EC4899','#34D399','#8B5CF6',
   '#F97316','#06B6D4',
 ];
 

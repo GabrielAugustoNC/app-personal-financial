@@ -325,7 +325,7 @@
   &:hover { border-color: var(--color-accent); background: $color-accent-dim; }
 
   &.dropzoneLoaded {
-    border-color: rgba(0,194,170,0.4);
+    border-color: rgba(16,185,129,0.4);
     background  : $color-income-bg;
     padding     : $space-5;
   }
@@ -498,7 +498,7 @@
   padding      : 4px 12px;
   cursor       : pointer;
   transition   : background $transition-fast;
-  &:hover { background: rgba(0,191,179,0.2); }
+  &:hover { background: rgba(130,10,209,0.2); }
 }
 
 .sugList {

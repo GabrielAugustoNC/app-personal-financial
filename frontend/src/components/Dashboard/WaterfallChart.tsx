@@ -16,10 +16,10 @@ interface WaterfallChartProps {
 
 export function WaterfallChart({ income, expenses, balance }: WaterfallChartProps) {
   const data = [
-    { name: 'Receitas',  invisible: 0,       visible: income,   color: '#00C2AA' },
-    { name: 'Despesas',  invisible: income,   visible: expenses, color: '#E84D3D' },
+    { name: 'Receitas',  invisible: 0,       visible: income,   color: '#10B981' },
+    { name: 'Despesas',  invisible: income,   visible: expenses, color: '#FF5C4D' },
     { name: 'Saldo',     invisible: 0,        visible: Math.abs(balance),
-      color: balance >= 0 ? '#3B82F6' : '#E84D3D' },
+      color: balance >= 0 ? '#4D9EFF' : '#FF5C4D' },
   ];
 
   function formatY(v: number): string {

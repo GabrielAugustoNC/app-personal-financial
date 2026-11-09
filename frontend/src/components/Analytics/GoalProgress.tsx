@@ -6,9 +6,9 @@ import styles from './GoalProgress.module.scss';
 import { Plus, Check, X, AlertTriangle, Pencil } from 'lucide-react';
 
 const STATUS_COLOR: Record<string, string> = {
-  ok      : '#00D9A3',
+  ok      : '#10B981',
   warning : '#F59E0B',
-  exceeded: '#FF5B7F',
+  exceeded: '#FF5C4D',
 };
 
 // CircularProgress -- anel de progresso em SVG puro, leve o suficiente

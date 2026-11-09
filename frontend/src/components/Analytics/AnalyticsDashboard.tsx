@@ -40,8 +40,8 @@ import {
 
 // ---- Paleta de cores para gráficos ----
 const CATEGORY_COLORS = [
-  '#7C6AF7', '#00D9A3', '#FF5B7F', '#60A5FA',
-  '#F59E0B', '#EC4899', '#10B981', '#8B5CF6',
+  '#A855F7', '#10B981', '#FF5C4D', '#4D9EFF',
+  '#F59E0B', '#EC4899', '#34D399', '#8B5CF6',
   '#F97316', '#06B6D4',
 ];
 
@@ -457,8 +457,8 @@ export function AnalyticsDashboard() {
               <YAxis tickFormatter={(v: number) => `R$${(v/1000).toFixed(0)}k`} tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} width={48} />
               <Tooltip content={customTooltip as React.FC} />
               <Legend wrapperStyle={{ fontSize: 11, color: 'var(--color-text-muted)', paddingTop: 8 }} />
-              <Bar dataKey="income"   name="Receitas" fill="#00D9A3" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="expenses" name="Despesas" fill="#FF5B7F" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="income"   name="Receitas" fill="#10B981" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="expenses" name="Despesas" fill="#FF5C4D" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>}
         </div>

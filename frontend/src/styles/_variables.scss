@@ -1,95 +1,102 @@
 // ============================================================
 // Design System — Finanças App
-// Paleta inspirada no Optio: grafite escuro, destaque ciano/teal,
-// cards flat com borda quase invisível, sidebar integrada ao fundo.
+// Paleta: grafite escuro estilo Optio, destaque roxo Nubank,
+// cards com borda visível + sombra delineada para profundidade.
 // ============================================================
 
 $font-primary : 'Inter', 'Plus Jakarta Sans', sans-serif;
 $font-mono    : 'JetBrains Mono', 'Fira Code', monospace;
 
-// ---- Tema Dark (padrão) — estilo Optio ----
-// Inspirado no design do Optio: fundos profundos grafite, destaque ciano/teal,
-// cards sem borda aparente, sidebar integrada ao background.
+// ---- Tema Dark (padrão) ----
 :root,
 [data-theme="dark"] {
-  // Fundos em escala de profundidade — grafite escuro como no Optio
-  --color-bg-deep        : #0C0C14;
-  --color-bg-base        : #0F0F1A;
-  --color-bg-card        : #181824;
-  --color-bg-card-hover  : #1E1E2C;
-  --color-bg-sidebar     : #141420;
-  --color-bg-modal       : #161622;
-  --color-bg-input       : #1A1A28;
-  --color-bg-elevated    : #1E1E2E;
+  // Fundos em escala de profundidade — grafite como no Optio/screenshot
+  --color-bg-deep        : #0D0D16;
+  --color-bg-base        : #11111C;
+  --color-bg-card        : #1A1A28;
+  --color-bg-card-hover  : #1F1F30;
+  --color-bg-sidebar     : #13131E;
+  --color-bg-modal       : #181826;
+  --color-bg-input       : #1C1C2A;
+  --color-bg-elevated    : #222232;
 
-  // Bordas ultra-sutis — quase invisíveis (estilo flat do Optio)
-  --color-border         : rgba(255,255,255,0.04);
-  --color-border-medium  : rgba(255,255,255,0.07);
-  --color-border-strong  : rgba(255,255,255,0.13);
-  --color-border-active  : rgba(0,212,200,0.5);
+  // Bordas — visíveis mas sutis (efeito delineado)
+  --color-border         : rgba(255,255,255,0.08);
+  --color-border-medium  : rgba(255,255,255,0.12);
+  --color-border-strong  : rgba(255,255,255,0.20);
+  --color-border-active  : rgba(168,85,247,0.55);
 
-  // Ciano/Teal — cor de destaque primária (Optio style)
-  --color-accent         : #00BFB3;
-  --color-accent-light   : #00D4C8;
-  --color-accent-bright  : #33DDD3;
-  --color-accent-dim     : rgba(0,191,179,0.12);
-  --color-accent-glow    : rgba(0,191,179,0.28);
+  // Roxo Nubank — cor de destaque primária
+  --color-accent         : #820AD1;
+  --color-accent-light   : #A855F7;
+  --color-accent-bright  : #C084FC;
+  --color-accent-dim     : rgba(130,10,209,0.13);
+  --color-accent-glow    : rgba(130,10,209,0.30);
 
   // Verde esmeralda — valores positivos/receitas
-  --color-income         : #00C2AA;
-  --color-income-bg      : rgba(0,194,170,0.08);
-  --color-income-border  : rgba(0,194,170,0.16);
+  --color-income         : #10B981;
+  --color-income-bg      : rgba(16,185,129,0.09);
+  --color-income-border  : rgba(16,185,129,0.22);
 
   // Vermelho coral — valores negativos/despesas
   --color-expense        : #FF5C4D;
-  --color-expense-bg     : rgba(255,92,77,0.08);
-  --color-expense-border : rgba(255,92,77,0.18);
+  --color-expense-bg     : rgba(255,92,77,0.09);
+  --color-expense-border : rgba(255,92,77,0.22);
 
   // Azul — saldo
   --color-balance        : #4D9EFF;
-  --color-balance-bg     : rgba(77,158,255,0.08);
-  --color-balance-border : rgba(77,158,255,0.18);
+  --color-balance-bg     : rgba(77,158,255,0.09);
+  --color-balance-border : rgba(77,158,255,0.22);
 
-  // Hierarquia de texto — branco levemente quente como no Optio
+  // Hierarquia de texto
   --color-text-primary   : #EEEEFF;
   --color-text-secondary : #8888AA;
   --color-text-muted     : #44445A;
 
-  // Sombras — mais profundas para separar os cards do fundo
-  --shadow-card   : 0 2px 4px rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.25);
-  --shadow-modal  : 0 24px 80px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.04);
-  --shadow-accent : 0 0 28px rgba(0,191,179,0.35);
-  --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.4), 0 16px 40px rgba(0,0,0,0.3);
+  // Sombras com efeito delineado — outline sutil + profundidade real
+  --shadow-card      : 0 0 0 1px rgba(255,255,255,0.07),
+                       0 2px 6px rgba(0,0,0,0.55),
+                       0 8px 28px rgba(0,0,0,0.35);
+  --shadow-card-hover: 0 0 0 1px rgba(255,255,255,0.12),
+                       0 4px 12px rgba(0,0,0,0.5),
+                       0 16px 44px rgba(0,0,0,0.40);
+  --shadow-modal     : 0 0 0 1px rgba(255,255,255,0.08),
+                       0 24px 80px rgba(0,0,0,0.85);
+  --shadow-accent    : 0 0 0 1px rgba(130,10,209,0.35),
+                       0 0 28px rgba(130,10,209,0.30);
 
-  // Overlay de profundidade — gradiente sutil ciano no topo dos cards
-  --card-overlay  : linear-gradient(180deg, rgba(0,191,179,0.03) 0%, rgba(255,255,255,0) 40%);
+  // Overlay: brilho na borda superior do card (delineado interno)
+  --card-overlay  : linear-gradient(
+    180deg,
+    rgba(255,255,255,0.06) 0%,
+    rgba(255,255,255,0.01) 18%,
+    rgba(255,255,255,0)    45%
+  );
 }
 
-// ---- Tema Light — estilo Optio claro ----
-// Fundo off-white levemente acinzentado/frio, destaque ciano mais escuro,
-// cards brancos com sombra sutil, sidebar cinza clara.
+// ---- Tema Light ----
 [data-theme="light"] {
   // Fundos frios, quase brancos — tom cinza azulado leve
-  --color-bg-deep        : #E8E8F4;
-  --color-bg-base        : #EFF0F8;
-  --color-bg-card        : #FAFBFF;
-  --color-bg-card-hover  : #F5F5FE;
-  --color-bg-sidebar     : #E2E3F0;
-  --color-bg-modal       : #FAFBFF;
-  --color-bg-input       : #ECECF6;
-  --color-bg-elevated    : #EEF0F9;
+  --color-bg-deep        : #ECEBF5;
+  --color-bg-base        : #F1F0F9;
+  --color-bg-card        : #FAF9FF;
+  --color-bg-card-hover  : #F4F3FB;
+  --color-bg-sidebar     : #E7E6F1;
+  --color-bg-modal       : #FBFAFF;
+  --color-bg-input       : #EEEDF6;
+  --color-bg-elevated    : #F0EFF8;
 
-  --color-border         : rgba(0,0,0,0.05);
-  --color-border-medium  : rgba(0,0,0,0.09);
-  --color-border-strong  : rgba(0,0,0,0.15);
-  --color-border-active  : rgba(0,148,140,0.45);
+  --color-border         : rgba(0,0,0,0.06);
+  --color-border-medium  : rgba(0,0,0,0.10);
+  --color-border-strong  : rgba(0,0,0,0.16);
+  --color-border-active  : rgba(130,10,209,0.40);
 
-  // Ciano mais escuro para contraste no fundo claro
-  --color-accent         : #00948C;
-  --color-accent-light   : #00A89F;
-  --color-accent-bright  : #00BDB5;
-  --color-accent-dim     : rgba(0,148,140,0.09);
-  --color-accent-glow    : rgba(0,148,140,0.2);
+  // Roxo — versão mais escura para contraste no fundo claro
+  --color-accent         : #820AD1;
+  --color-accent-light   : #6B21A8;
+  --color-accent-bright  : #7C3AED;
+  --color-accent-dim     : rgba(130,10,209,0.08);
+  --color-accent-glow    : rgba(130,10,209,0.18);
 
   --color-income         : #059669;
   --color-income-bg      : rgba(5,150,105,0.07);
@@ -103,17 +110,29 @@ $font-mono    : 'JetBrains Mono', 'Fira Code', monospace;
   --color-balance-bg     : rgba(37,99,235,0.07);
   --color-balance-border : rgba(37,99,235,0.18);
 
-  --color-text-primary   : #0D0D20;
-  --color-text-secondary : #52527A;
-  --color-text-muted     : #9090B0;
+  --color-text-primary   : #0F0F1A;
+  --color-text-secondary : #5B5B7A;
+  --color-text-muted     : #9B9BB0;
 
-  --shadow-card   : 0 1px 3px rgba(0,0,0,0.05), 0 4px 14px rgba(0,0,0,0.05);
-  --shadow-modal  : 0 16px 64px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.05);
-  --shadow-accent : 0 0 24px rgba(0,148,140,0.22);
-  --shadow-card-hover: 0 4px 12px rgba(0,0,0,0.07), 0 12px 32px rgba(0,0,0,0.07);
+  // Sombras com delineado sutil no tema claro
+  --shadow-card      : 0 0 0 1px rgba(0,0,0,0.06),
+                       0 1px 4px rgba(0,0,0,0.07),
+                       0 6px 20px rgba(0,0,0,0.07);
+  --shadow-card-hover: 0 0 0 1px rgba(0,0,0,0.10),
+                       0 4px 12px rgba(0,0,0,0.09),
+                       0 14px 36px rgba(0,0,0,0.09);
+  --shadow-modal     : 0 0 0 1px rgba(0,0,0,0.07),
+                       0 16px 64px rgba(0,0,0,0.14);
+  --shadow-accent    : 0 0 0 1px rgba(130,10,209,0.25),
+                       0 0 24px rgba(130,10,209,0.18);
 
-  // Overlay de profundidade para o tema claro — leve brilho branco no topo do card.
-  --card-overlay  : linear-gradient(180deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 42%);
+  // Overlay de profundidade para o tema claro — brilho suave no topo
+  --card-overlay  : linear-gradient(
+    180deg,
+    rgba(255,255,255,0.75) 0%,
+    rgba(255,255,255,0.15) 25%,
+    rgba(255,255,255,0)    55%
+  );
 }
 
 // ---- Mapeamento SCSS ↔ CSS vars ----

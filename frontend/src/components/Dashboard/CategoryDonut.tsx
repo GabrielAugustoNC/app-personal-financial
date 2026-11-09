@@ -10,7 +10,7 @@ import type { Transaction } from '@/types/index';
 import { formatCurrency } from '@/utils/format';
 import styles from './CategoryDonut.module.scss';
 
-const COLORS = ['#7C6AF7','#00D9A3','#FF5B7F','#60A5FA','#F59E0B','#EC4899','#8888AA'];
+const COLORS = ['#A855F7','#10B981','#FF5C4D','#4D9EFF','#F59E0B','#EC4899','#8888AA'];
 
 interface CategoryDonutProps {
   transactions: Transaction[];   // filtered transactions (respects MonthSelector)

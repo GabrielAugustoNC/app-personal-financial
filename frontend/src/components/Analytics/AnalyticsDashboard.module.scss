@@ -115,16 +115,11 @@
 }
 
 .projBalance {
-  font-size     : 2.5rem;
-  font-weight   : 800;
-  letter-spacing: -0.04em;
-  line-height   : 1;
-  font-family   : $font-mono;
-  margin-top    : $space-3;
-
-  &.positive { color: $color-income;  }
-  &.negative { color: $color-expense; }
-  &.neutral  { color: $color-text-primary; }
+  display    : flex;
+  align-items: center;
+  gap        : $space-3;
+  flex-wrap  : wrap;
+  margin-top : $space-3;
 }
 
 .projSubtitle {

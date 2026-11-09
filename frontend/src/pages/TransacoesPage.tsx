@@ -61,8 +61,8 @@ function countActiveFilters(d: FilterDraft): number {
 
 // TrendIcon — seta direcional para o comparativo
 function TrendIcon({ trend }: { trend: string }) {
-  if (trend === 'up')   return <ArrowUpRight   size={14} style={{ color: '#FF5B7F' }} />;
-  if (trend === 'down') return <ArrowDownRight  size={14} style={{ color: '#00D9A3' }} />;
+  if (trend === 'up')   return <ArrowUpRight   size={14} style={{ color: '#FF5C4D' }} />;
+  if (trend === 'down') return <ArrowDownRight  size={14} style={{ color: '#10B981' }} />;
   return <Minus size={14} style={{ color: '#8888AA' }} />;
 }
 
