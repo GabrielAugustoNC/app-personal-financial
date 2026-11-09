@@ -270,10 +270,9 @@
 
 .txGrid {
   display              : grid;
-  // Receitas tipicamente têm poucos itens → coluna menor
   grid-template-columns: 1fr 1.6fr 1.2fr;
   gap                  : 16px;
-  align-items          : start;
+  align-items          : stretch;   // todas as colunas com mesma altura
 
   @media (max-width: 1100px) { grid-template-columns: 1fr 1fr; }
   @include tablet { grid-template-columns: 1fr; }
@@ -281,21 +280,25 @@
 
 // Coluna individual (Receitas ou Despesas)
 .txCol {
-  background    : var(--color-bg-card);
-  background-image: var(--card-overlay);
-  background-repeat: no-repeat;
-  background-size  : 100% 100%;
-  border        : 1px solid;   // cor vem do inline style (verde/vermelho)
-  border-radius : $radius-xl;
-  overflow      : hidden;
-  box-shadow    : var(--shadow-card);
+  display           : flex;
+  flex-direction    : column;
+  background        : var(--color-bg-card);
+  background-image  : var(--card-overlay);
+  background-repeat : no-repeat;
+  background-size   : 100% 100%;
+  border            : 1px solid;   // cor vem do inline style (verde/vermelho)
+  border-radius     : $radius-xl;
+  overflow          : hidden;
+  box-shadow        : var(--shadow-card);
 }
 
-// Cabeçalho da coluna
+// Cabeçalho da coluna — altura fixa igual em todas
 .colHeader {
   @include flex-between;
-  padding : 14px 18px;
-  gap     : $space-3;
+  padding    : 16px 18px;
+  gap        : $space-3;
+  flex-shrink: 0;         // nunca comprime
+  min-height : 64px;      // garante mesma altura que compColHeader
 }
 
 .colHeaderLeft {
@@ -321,19 +324,23 @@
   letter-spacing: -0.02em;
 }
 
-// Lista de itens da coluna
+// Lista de itens — cresce para preencher a altura disponível
 .colList {
   @include flex-col;
-  max-height: 560px;
+  flex      : 1;           // ocupa todo o espaço vertical restante
   overflow-y: auto;
   @include scrollbar;
 }
 
 .colEmpty {
-  padding   : $space-10;
-  text-align: center;
-  font-size : 0.82rem;
-  color     : $color-text-muted;
+  flex           : 1;
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  padding        : $space-10;
+  text-align     : center;
+  font-size      : 0.82rem;
+  color          : $color-text-muted;
 }
 
 // ── Linha de transação ──────────────────────────────────────
@@ -424,23 +431,26 @@
 // ── Card de comparativo (coluna azul) ──────────────────────
 
 .compCol {
+  display           : flex;
+  flex-direction    : column;
   background        : var(--color-bg-card);
   background-image  : var(--card-overlay);
   background-repeat : no-repeat;
   background-size   : 100% 100%;
   border            : 1px solid rgba(77,158,255,0.20);
+  border-top        : 3px solid var(--color-balance);
   border-radius     : $radius-xl;
   overflow          : hidden;
   box-shadow        : var(--shadow-card);
-  // Topo azul — mesma linguagem do verde/vermelho das outras colunas
-  border-top        : 3px solid var(--color-balance);
 }
 
 .compColHeader {
   display    : flex;
   align-items: center;
   justify-content: space-between;
-  padding    : 14px 18px;
+  padding    : 16px 18px;
+  min-height : 64px;       // mesma altura que colHeader
+  flex-shrink: 0;
   background : rgba(77,158,255,0.06);
   border-bottom: 1px solid rgba(77,158,255,0.12);
 }
@@ -455,17 +465,21 @@
 
 .compColBody {
   @include flex-col;
-  max-height: 560px;
+  flex      : 1;           // cresce para preencher
   overflow-y: auto;
   @include scrollbar;
 }
 
 .compColEmpty {
-  padding   : $space-10 $space-6;
-  text-align: center;
-  font-size : 0.8rem;
-  color     : $color-text-muted;
-  line-height: 1.5;
+  flex           : 1;
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  padding        : $space-10 $space-6;
+  text-align     : center;
+  font-size      : 0.8rem;
+  color          : $color-text-muted;
+  line-height    : 1.5;
 }
 
 // Item individual de comparativo

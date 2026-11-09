@@ -17,6 +17,9 @@
   flex-direction: column;
   gap           : 14px;
   box-shadow    : var(--shadow-card);
+  // cresce para preencher o espaço disponível no sidePanel
+  flex          : 1;
+  min-height    : 0;
 }
 
 // ---- Título ----
@@ -44,8 +47,9 @@
   flex-direction : column;
   gap            : 10px;
   overflow-y     : auto;
-  // deixa a lista rolar sem estourar o card pai
-  max-height     : 420px;
+  // ocupa o espaço restante do card
+  flex           : 1;
+  min-height     : 0;
   padding-right  : 2px;
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-medium) transparent;

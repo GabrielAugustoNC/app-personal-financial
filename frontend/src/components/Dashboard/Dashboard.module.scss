@@ -218,7 +218,7 @@
   display              : grid;
   grid-template-columns: 62fr 38fr;
   gap                  : 20px;
-  align-items          : start;
+  align-items          : stretch;
 
   @include tablet { grid-template-columns: 1fr; }
 }
@@ -226,14 +226,13 @@
 // Coluna lateral — metas + compromissos
 .sidePanel {
   @include flex-col;
-  gap           : 20px;
-  position      : sticky;
-  top           : 24px;
-  max-height    : calc(100vh - 80px);
-  overflow-y    : auto;
-  // scrollbar oculta mas funcional
-  scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  gap      : 20px;
+
+  // UpcomingCommitments (último filho) preenche o restante
+  > *:last-child {
+    flex      : 1;
+    min-height: 0;
+  }
 }
 
 // ============================================================
@@ -318,4 +317,12 @@
   display       : flex;
   flex-direction: column;
   gap           : 20px;
+  // faz a col crescer junto com a col direita
+  align-self    : stretch;
+
+  // último filho (InsightCard) preenche o espaço restante
+  > *:last-child {
+    flex: 1;
+    min-height: 0;
+  }
 }

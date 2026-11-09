@@ -13,6 +13,9 @@
   flex-direction: column;
   gap          : 14px;
   box-shadow   : var(--shadow-card);
+  // cresce para preencher o espaço disponível na leftCol
+  flex         : 1;
+  min-height   : 0;
 }
 
 // ---- Header ----
@@ -59,7 +62,10 @@
 .grid {
   display              : grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows   : 1fr 1fr;
   gap                  : 10px;
+  flex                 : 1;
+  min-height           : 0;
 }
 
 // ---- Mini-card ----
@@ -73,6 +79,7 @@
   flex-direction: column;
   gap          : 4px;
   transition   : border-color $transition-base;
+  min-height   : 0;
 
   &:hover {
     border-color: var(--color-border-medium);
