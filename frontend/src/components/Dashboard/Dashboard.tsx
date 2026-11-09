@@ -227,14 +227,13 @@ export function Dashboard() {
 
   return (
     <div className={styles.dashboard}>
-      {/* Header */}
+
+      {/* ── Header ─────────────────────────────────────────── */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
           <h1 className={styles.pageTitle}>Dashboard</h1>
           <p className={styles.pageSubtitle}>
-            {isLoading
-              ? 'Carregando...'
-              : `${totalItems} transações no período`}
+            {isLoading ? 'Carregando...' : `${totalItems} transações no período`}
           </p>
         </div>
         <div className={styles.headerActions}>
@@ -274,10 +273,10 @@ export function Dashboard() {
         </div>
       </header>
 
-      {/* Alertas */}
+      {/* ── Alertas ────────────────────────────────────────── */}
       <NotificationBanner />
 
-      {/* Painel de filtros avançados */}
+      {/* ── Filtros avançados ──────────────────────────────── */}
       {filterOpen && (
         <div className={styles.filterPanel}>
           <div className={styles.filterGrid}>
@@ -318,7 +317,7 @@ export function Dashboard() {
         </div>
       )}
 
-      {/* S1 — KPI Grid (4 cards) */}
+      {/* ── S1: KPI Cards ──────────────────────────────────── */}
       <div className={styles.kpiGrid}>
         <KpiCard
           label="Receita Total"
@@ -326,7 +325,11 @@ export function Dashboard() {
           change={incomeVar.change}
           changeType="income"
           sparkline={sparkIncome}
-          insight={incomeVar.referenceMonthLabel ? (incomeVar.direction === 'up' ? `Acima de ${incomeVar.referenceMonthLabel}` : incomeVar.direction === 'down' ? `Abaixo de ${incomeVar.referenceMonthLabel}` : `Estável em ${incomeVar.referenceMonthLabel}`) : 'Sem dados comparativos'}
+          insight={incomeVar.referenceMonthLabel
+            ? (incomeVar.direction === 'up'   ? `↑ vs ${incomeVar.referenceMonthLabel}`
+             : incomeVar.direction === 'down' ? `↓ vs ${incomeVar.referenceMonthLabel}`
+             :                                  `= ${incomeVar.referenceMonthLabel}`)
+            : 'Sem dados comparativos'}
           icon={<TrendingUp size={14} />}
           isLoading={isLoading}
         />
@@ -336,7 +339,11 @@ export function Dashboard() {
           change={expenseVar.change}
           changeType="expense"
           sparkline={sparkExpense}
-          insight={expenseVar.referenceMonthLabel ? (expenseVar.direction === 'down' ? `Abaixo de ${expenseVar.referenceMonthLabel}` : expenseVar.direction === 'up' ? `Acima de ${expenseVar.referenceMonthLabel}` : `Estável em ${expenseVar.referenceMonthLabel}`) : 'Sem dados comparativos'}
+          insight={expenseVar.referenceMonthLabel
+            ? (expenseVar.direction === 'down' ? `↓ vs ${expenseVar.referenceMonthLabel}`
+             : expenseVar.direction === 'up'   ? `↑ vs ${expenseVar.referenceMonthLabel}`
+             :                                   `= ${expenseVar.referenceMonthLabel}`)
+            : 'Sem dados comparativos'}
           icon={<TrendingDown size={14} />}
           isLoading={isLoading}
         />
@@ -362,50 +369,49 @@ export function Dashboard() {
         />
       </div>
 
-      {/* S2 — Fluxo de Caixa (full width) */}
+      {/* ── S2: Gráfico de fluxo de caixa (full width) ─────── */}
       <CashFlowChart transactions={allTransactions} selection={monthSelection} />
 
-      {/* S3 — Donut de Categorias + GoalProgress (3fr + 2fr) */}
-      <div className={styles.midGrid}>
-        <CategoryDonut
-          transactions={periodFiltered}
-          isLoading={isLoading}
-        />
-        <div className={styles.premiumCard}>
-          <GoalProgressPanel />
-        </div>
-      </div>
+      {/* ── S3: Conteúdo principal — 2 colunas ─────────────── */}
+      <div className={styles.contentGrid}>
 
-      {/* S4 — Waterfall + Calendar (2 colunas) */}
-      <div className={styles.bottomGrid2}>
-        <div className={styles.premiumCard}>
-          <WaterfallChart
-            income={totalIncome}
-            expenses={totalExpenses}
-            balance={balance}
+        {/* Coluna esquerda — donut de categorias + waterfall */}
+        <div className={styles.leftCol}>
+          <CategoryDonut transactions={periodFiltered} isLoading={isLoading} />
+          <div className={styles.premiumCard}>
+            <WaterfallChart
+              income={totalIncome}
+              expenses={totalExpenses}
+              balance={balance}
+            />
+          </div>
+          <InsightCard
+            overview={analyticsData ?? null}
+            transactions={allTransactions}
+            commitments={commitments}
           />
         </div>
-        <FinancialCalendar
-          transactions={allTransactions}
-          commitments={commitments}
-        />
+
+        {/* Coluna direita — metas + compromissos */}
+        <div className={styles.sidePanel}>
+          <div className={styles.premiumCard}>
+            <GoalProgressPanel />
+          </div>
+          <UpcomingCommitments
+            commitments={commitments}
+            onPay={handlePayInstallment}
+            isLoading={commitmentsLoading}
+          />
+        </div>
       </div>
 
-      {/* S5 — Insights Financeiros (full width) */}
-      <InsightCard
-        overview={analyticsData ?? null}
+      {/* ── S4: Calendário financeiro (full width) ─────────── */}
+      <FinancialCalendar
         transactions={allTransactions}
         commitments={commitments}
       />
 
-      {/* S6 — Todos os Compromissos (full width) */}
-      <UpcomingCommitments
-        commitments={commitments}
-        onPay={handlePayInstallment}
-        isLoading={commitmentsLoading}
-      />
-
-      {/* Modais */}
+      {/* ── Modais ─────────────────────────────────────────── */}
       {modalMode && (
         <TransactionForm
           onSubmit={handleSubmit}

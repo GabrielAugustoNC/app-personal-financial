@@ -1,28 +1,42 @@
 @use '../../styles/variables' as *;
 @use '../../styles/mixins' as *;
 
+// ============================================================
+// FinancialCalendar — grid mensal legível
+// ============================================================
+
 .wrapper {
-  background    : var(--color-bg-card);
-  background-image: var(--card-overlay);
-  background-repeat: no-repeat;
-  background-size  : 100% 100%;
-  border        : 1px solid var(--color-border);
-  border-radius : $radius-xl;
-  padding       : 20px;
-  display       : flex;
-  flex-direction: column;
-  gap           : 10px;
-  box-shadow    : var(--shadow-card);
+  background        : var(--color-bg-card);
+  background-image  : var(--card-overlay);
+  background-repeat : no-repeat;
+  background-size   : 100% 100%;
+  border            : 1px solid var(--color-border-medium);
+  border-radius     : $radius-xl;
+  padding           : 24px;
+  display           : flex;
+  flex-direction    : column;
+  gap               : 16px;
+  box-shadow        : var(--shadow-card);
 }
+
+// ── Cabeçalho ──────────────────────────────────────────────
 
 .header {
   display        : flex;
   align-items    : center;
   justify-content: space-between;
+  flex-wrap      : wrap;
+  gap            : $space-4;
 }
 
-.title {
-  font-size     : 0.68rem;
+.headerLeft {
+  display       : flex;
+  flex-direction: column;
+  gap           : 2px;
+}
+
+.calTitle {
+  font-size     : 0.72rem;
   font-weight   : 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -30,99 +44,202 @@
 }
 
 .monthLabel {
-  font-size  : 0.75rem;
-  font-weight: 600;
-  color      : var(--color-text-secondary);
+  font-size  : 1rem;
+  font-weight: 700;
+  color      : var(--color-text-primary);
+  letter-spacing: -0.01em;
 }
 
-// Nomes dos dias
+.headerStats {
+  display    : flex;
+  align-items: center;
+  gap        : $space-4;
+  flex-wrap  : wrap;
+}
+
+.statItem {
+  display    : flex;
+  align-items: center;
+  gap        : 5px;
+}
+
+.statDot {
+  width        : 8px;
+  height       : 8px;
+  border-radius: $radius-full;
+  flex-shrink  : 0;
+}
+
+.statLabel {
+  font-size  : 0.72rem;
+  color      : var(--color-text-muted);
+}
+
+.statValue {
+  font-size  : 0.82rem;
+  font-weight: 700;
+  font-family: $font-mono;
+  color      : var(--color-text-primary);
+}
+
+.statSep {
+  width     : 1px;
+  height    : 16px;
+  background: var(--color-border-medium);
+  flex-shrink: 0;
+}
+
+.incomeVal  { color: var(--color-income);  }
+.expenseVal { color: var(--color-expense); }
+
+// ── Nomes dos dias ─────────────────────────────────────────
+
 .dayNames {
   display              : grid;
   grid-template-columns: repeat(7, 1fr);
-  gap                  : 2px;
+  gap                  : 4px;
 }
 
 .dayName {
-  font-size  : 0.6rem;
-  font-weight: 600;
-  color      : var(--color-text-muted);
-  text-align : center;
-  padding    : 2px 0;
+  font-size     : 0.68rem;
+  font-weight   : 700;
+  color         : var(--color-text-muted);
+  text-align    : center;
+  padding       : 4px 0 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
-// Grade de células
+// ── Grade de células ───────────────────────────────────────
+
 .grid {
   display              : grid;
   grid-template-columns: repeat(7, 1fr);
-  gap                  : 2px;
+  gap                  : 4px;
 }
 
 .cell {
-  position     : relative;
-  aspect-ratio : 1;
-  border-radius: 6px;
-  display      : flex;
+  position      : relative;
+  min-height    : 72px;
+  border-radius : $radius-md;
+  border        : 1px solid transparent;
+  display       : flex;
   flex-direction: column;
-  align-items  : center;
-  padding-top  : 4px;
-  transition   : background $transition-fast;
+  align-items   : flex-start;
+  padding       : 7px 8px 6px;
+  gap           : 3px;
+  background    : var(--color-bg-elevated);
+  transition    : border-color $transition-fast, background $transition-fast;
 
   &:hover:not(.cellEmpty) {
-    background: var(--color-bg-elevated);
+    border-color: var(--color-border-medium);
+    background  : var(--color-bg-card-hover);
   }
 }
 
 .cellEmpty {
-  background: transparent;
+  background    : transparent;
+  border-color  : transparent;
   pointer-events: none;
+  min-height    : 72px;
 }
 
 .cellToday {
-  border: 1.5px solid var(--color-accent);
+  border-color: var(--color-accent) !important;
+  background  : var(--color-accent-dim) !important;
+
+  .dayNum { color: var(--color-accent-light); font-weight: 800; }
 }
+
+// Célula com apenas receita — fundo levemente verde
+.cellIncome {
+  background: rgba(16,185,129,0.06);
+  border-color: rgba(16,185,129,0.15);
+}
+
+// Célula com apenas despesa — fundo levemente vermelho
+.cellExpense {
+  background: rgba(255,92,77,0.06);
+  border-color: rgba(255,92,77,0.15);
+}
+
+// Célula com ambos — fundo neutro levemente elevado
+.cellMixed {
+  background: var(--color-bg-elevated);
+  border-color: var(--color-border-medium);
+}
+
+// ── Conteúdo da célula ─────────────────────────────────────
 
 .dayNum {
-  font-size  : 0.72rem;
-  font-weight: 500;
+  font-size  : 0.82rem;
+  font-weight: 600;
   color      : var(--color-text-secondary);
   line-height: 1;
+  align-self : flex-start;
 }
 
-// Dots de eventos
-.dots {
-  display    : flex;
-  gap        : 2px;
-  margin-top : 2px;
+.dayValue {
+  font-size  : 0.64rem;
+  font-weight: 700;
+  font-family: $font-mono;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow   : hidden;
+  text-overflow: ellipsis;
+  max-width  : 100%;
 }
 
-.dotIncome, .dotExpense, .dotCommitment {
-  width        : 4px;
-  height       : 4px;
-  border-radius: 50%;
+.dueBadge {
+  display      : inline-flex;
+  align-items  : center;
+  font-size    : 0.58rem;
+  font-weight  : 700;
+  padding      : 1px 4px;
+  border-radius: $radius-full;
+  background   : var(--color-accent-dim);
+  color        : var(--color-accent-light);
+  border       : 1px solid var(--color-border-active);
+  line-height  : 1.3;
+  margin-top   : auto;
 }
 
-.dotIncome     { background: var(--color-income); }
-.dotExpense    { background: var(--color-expense); }
-.dotCommitment { background: var(--color-accent); }
+// ── Legenda ────────────────────────────────────────────────
 
-// Legenda
 .legend {
   display    : flex;
   align-items: center;
-  gap        : 12px;
-  margin-top : 4px;
+  gap        : 16px;
+  flex-wrap  : wrap;
+  padding-top: 4px;
+  border-top : 1px solid var(--color-border);
 }
 
 .legendItem {
   display    : flex;
   align-items: center;
-  gap        : 4px;
-  font-size  : 0.65rem;
+  gap        : 6px;
+  font-size  : 0.68rem;
   color      : var(--color-text-muted);
 }
 
-.legendDot {
-  width        : 6px;
-  height       : 6px;
-  border-radius: 50%;
+.legendSwatch {
+  width        : 10px;
+  height       : 10px;
+  border-radius: $radius-sm;
+  flex-shrink  : 0;
+}
+
+.swatchIncome  { background: rgba(16,185,129,0.25); border: 1px solid rgba(16,185,129,0.4); }
+.swatchExpense { background: rgba(255,92,77,0.25);  border: 1px solid rgba(255,92,77,0.4); }
+.swatchMixed   { background: var(--color-bg-elevated); border: 1px solid var(--color-border-medium); }
+.swatchDue     { background: var(--color-accent-dim); border: 1px solid var(--color-border-active); }
+
+// ── Responsivo ────────────────────────────────────────────
+
+@include mobile {
+  .cell    { min-height: 52px; padding: 5px 6px; }
+  .dayNum  { font-size: 0.72rem; }
+  .dayValue { font-size: 0.56rem; }
+  .wrapper  { padding: 16px; }
 }

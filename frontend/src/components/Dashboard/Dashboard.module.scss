@@ -2,84 +2,47 @@
   display       : flex;
   flex-direction: column;
   flex          : 1;
-  gap           : 20px;
-  padding       : 32px;
+  gap           : 24px;
+  padding       : 32px 36px;
   width         : 100%;
-  background    : var(--color-bg-deep);
+  background    : var(--color-bg-base);
+  min-height    : 0;
 
-  @include tablet { padding: 20px; gap: 16px; }
-  @include mobile { padding: 16px; gap: 12px; }
+  @include tablet { padding: 20px 20px; gap: 18px; }
+  @include mobile { padding: 14px; gap: 14px; }
 }
 
-// ---- Novos grids do redesign premium ----
+// ============================================================
+// Header
+// ============================================================
 
-// S1 — KPI Cards (4 colunas)
-.kpiGrid {
-  display              : grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap                  : 16px;
-
-  @media (max-width: 1280px) { grid-template-columns: repeat(2, 1fr); }
-  @media (max-width: 640px)  { grid-template-columns: 1fr; }
-}
-
-// S3 — Donut + Metas (3fr + 2fr)
-.midGrid {
-  display              : grid;
-  grid-template-columns: 3fr 2fr;
-  gap                  : 20px;
-
-  @include tablet { grid-template-columns: 1fr; }
-}
-
-// S4 — Waterfall + Calendar (2 colunas iguais)
-.bottomGrid2 {
-  display              : grid;
-  grid-template-columns: 1fr 1fr;
-  gap                  : 20px;
-
-  @include tablet { grid-template-columns: 1fr; }
-}
-
-// Card genérico premium
-.premiumCard {
-  background   : var(--color-bg-card);
-  background-image: var(--card-overlay);
-  background-repeat: no-repeat;
-  background-size  : 100% 100%;
-  border       : 1px solid var(--color-border-medium);
-  border-radius: $radius-xl;
-  padding      : 24px;
-  box-shadow   : var(--shadow-card);
-  transition   : border-color $transition-base, box-shadow $transition-lift;
-
-  &:hover {
-    box-shadow  : var(--shadow-card-hover);
-    border-color: var(--color-border-strong);
-  }
-}
-
-// ---- Header ----
 .header {
-  @include flex-between;
-  flex-wrap: wrap;
-  gap      : $space-4;
+  display    : flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap  : wrap;
+  gap        : $space-4;
 }
 
-.headerLeft {}
+.headerLeft {
+  display       : flex;
+  flex-direction: column;
+  gap           : 2px;
+}
 
 .pageTitle {
-  font-size     : 1.75rem;
+  font-size     : 2rem;
   font-weight   : 800;
   letter-spacing: -0.03em;
   color         : $color-text-primary;
   margin        : 0;
+  line-height   : 1.1;
 }
 
 .pageSubtitle {
-  font-size : 0.8rem;
+  font-size : 0.82rem;
   color     : $color-text-muted;
-  margin-top: 4px;
+  margin    : 0;
 }
 
 .headerActions {
@@ -89,13 +52,24 @@
   flex-wrap  : wrap;
 }
 
+// ============================================================
+// Seletor de período + filtros
+// ============================================================
+
+.monthRow {
+  display    : flex;
+  align-items: center;
+  gap        : $space-3;
+  flex-wrap  : wrap;
+}
+
 // ---- Quick filters ----
 .quickFilters {
   display      : flex;
   align-items  : center;
   gap          : 3px;
   background   : $color-bg-elevated;
-  border       : 1px solid $color-border;
+  border       : 1px solid $color-border-medium;
   border-radius: $radius-full;
   padding      : 3px;
 }
@@ -128,7 +102,6 @@
   flex-shrink: 0;
 }
 
-// ---- Filter button ----
 .filterBtn {
   @include btn-base;
   font-size : 0.78rem;
@@ -137,7 +110,6 @@
   color     : $color-text-secondary;
   border-radius: $radius-full;
   position  : relative;
-
   &:hover { border-color: $color-border-strong; }
   &.filterBtnActive { border-color: var(--color-accent); color: $color-accent-light; }
 }
@@ -152,7 +124,7 @@
   font-size    : 0.62rem;
   font-weight  : 700;
   position     : absolute;
-  top : -5px; right: -5px;
+  top: -5px; right: -5px;
 }
 
 .clearBtn {
@@ -172,10 +144,13 @@
   font-size    : 0.82rem;
   border-radius: $radius-full;
   box-shadow   : $shadow-accent;
-  &:hover { filter: brightness(1.1); }
+  &:hover { filter: brightness(1.12); }
 }
 
-// ---- Filter Panel ----
+// ============================================================
+// Filter Panel
+// ============================================================
+
 .filterPanel {
   @include card;
   @include flex-col;
@@ -200,11 +175,8 @@
 .filterInput,
 .filterSelect  { @include input-base; font-size: 0.82rem; padding: $space-2 $space-4; }
 .filterSelect  { appearance: none; cursor: pointer; }
-.filterActions {
-  display        : flex;
-  justify-content: flex-end;
-  gap            : $space-2;
-}
+.filterActions { display: flex; justify-content: flex-end; gap: $space-2; }
+
 .cancelFilterBtn {
   @include btn-base;
   font-size    : 0.78rem;
@@ -222,51 +194,96 @@
   &:hover { filter: brightness(1.1); }
 }
 
-// ---- Chart card ----
-.chartCard {
-  @include card;
-  padding: $space-6;
+// ============================================================
+// KPI Grid — 4 cards lado a lado
+// ============================================================
+
+.kpiGrid {
+  display              : grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap                  : 16px;
+
+  @media (max-width: 1200px) { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 560px)  { grid-template-columns: 1fr; }
 }
 
-.chartHeader {
+// ============================================================
+// Main content grid — gráfico (fullwidth) depois 2 colunas
+// ============================================================
+
+// Linha 1: gráfico fullwidth (já renderizado diretamente)
+
+// Linha 2: lista de transações (62%) + painel lateral (38%)
+.contentGrid {
+  display              : grid;
+  grid-template-columns: 62fr 38fr;
+  gap                  : 20px;
+  align-items          : start;
+
+  @include tablet { grid-template-columns: 1fr; }
+}
+
+// Coluna lateral — metas + compromissos
+.sidePanel {
+  @include flex-col;
+  gap: 20px;
+}
+
+// ============================================================
+// Card genérico
+// ============================================================
+
+.premiumCard {
+  background   : var(--color-bg-card);
+  background-image: var(--card-overlay);
+  background-repeat: no-repeat;
+  background-size  : 100% 100%;
+  border       : 1px solid var(--color-border-medium);
+  border-radius: $radius-xl;
+  padding      : 24px;
+  box-shadow   : var(--shadow-card);
+  transition   : border-color $transition-base, box-shadow $transition-lift;
+
+  &:hover {
+    box-shadow  : var(--shadow-card-hover);
+    border-color: var(--color-border-strong);
+  }
+}
+
+// Card com padding menor — para conteúdo denso
+.compactCard {
+  background   : var(--color-bg-card);
+  background-image: var(--card-overlay);
+  background-repeat: no-repeat;
+  background-size  : 100% 100%;
+  border       : 1px solid var(--color-border-medium);
+  border-radius: $radius-xl;
+  padding      : 20px;
+  box-shadow   : var(--shadow-card);
+}
+
+// ============================================================
+// Section header reutilizável
+// ============================================================
+
+.sectionHeader {
   @include flex-between;
   margin-bottom: $space-5;
   flex-wrap    : wrap;
-  gap          : $space-3;
+  gap          : $space-2;
 }
 
 .sectionTitle {
-  font-size     : 0.78rem;
+  font-size     : 0.72rem;
   font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color         : $color-text-muted;
   margin        : 0;
 }
 
-.emptyChart {
-  font-size : 0.82rem;
-  color     : $color-text-muted;
-  text-align: center;
-  padding   : $space-12;
-}
-
-// ---- List card ----
-.listCard {
-  @include card;
-  @include flex-col;
-  gap    : $space-4;
-  padding: $space-6;
-}
-
-.listHeader {
-  @include flex-between;
-  flex-wrap: wrap;
-  gap      : $space-3;
-}
-
-.count {
-  font-size  : 0.75rem;
+.sectionCount {
+  font-size  : 0.72rem;
   color      : $color-text-muted;
   font-family: $font-mono;
   background : $color-bg-elevated;
@@ -276,16 +293,22 @@
 }
 
 // ============================================================
-// Estados extras de quick filter e ações de filtro
+// Compat — manter nomes antigos que ainda podem ser referenciados
 // ============================================================
-.quickActive {
-  background: $color-accent;
-  color     : #fff;
-  box-shadow: $shadow-accent;
-}
+.chartCard    { @include card; padding: $space-6; }
+.listCard     { @include card; @include flex-col; gap: $space-4; padding: $space-6; }
+.listHeader   { @include flex-between; flex-wrap: wrap; gap: $space-3; }
+.midGrid      { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; @include tablet { grid-template-columns: 1fr; } }
+.bottomGrid2  { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; @include tablet { grid-template-columns: 1fr; } }
+.count        { font-size: 0.75rem; color: $color-text-muted; font-family: $font-mono; background: $color-bg-elevated; padding: 3px $space-3; border-radius: $radius-full; border: 1px solid $color-border; }
+.emptyChart   { font-size: 0.82rem; color: $color-text-muted; text-align: center; padding: $space-12; }
+.quickActive  { background: $color-accent; color: #fff; box-shadow: $shadow-accent; }
+.filterActionsRight { display: flex; gap: $space-2; justify-content: flex-end; }
+.chartHeader  { @include flex-between; margin-bottom: $space-5; flex-wrap: wrap; gap: $space-3; }
 
-.filterActionsRight {
-  display: flex;
-  gap    : $space-2;
-  justify-content: flex-end;
+// Coluna esquerda do contentGrid — stack de cards
+.leftCol {
+  display       : flex;
+  flex-direction: column;
+  gap           : 20px;
 }

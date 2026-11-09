@@ -59,10 +59,22 @@ function countActiveFilters(d: FilterDraft): number {
   return [d.type, d.category, d.title, d.start_date, d.end_date, d.tag].filter(Boolean).length;
 }
 
-// TrendIcon — seta direcional para o comparativo
-function TrendIcon({ trend }: { trend: string }) {
-  if (trend === 'up')   return <ArrowUpRight   size={14} style={{ color: '#FF5C4D' }} />;
-  if (trend === 'down') return <ArrowDownRight  size={14} style={{ color: '#10B981' }} />;
+// TrendIcon — seta direcional para o comparativo.
+// A cor depende do tipo: para receita, subida é boa (verde); para despesa, subida é ruim (vermelho).
+function TrendIcon({ trend, type }: { trend: string; type: string }) {
+  const isGood =
+    (type === 'income'  && trend === 'up') ||
+    (type === 'expense' && trend === 'down');
+  const isNeutral = trend === 'stable';
+
+  const color = isNeutral
+    ? '#8888AA'
+    : isGood
+    ? '#10B981'
+    : '#FF5C4D';
+
+  if (trend === 'up')   return <ArrowUpRight  size={14} style={{ color }} />;
+  if (trend === 'down') return <ArrowDownRight size={14} style={{ color }} />;
   return <Minus size={14} style={{ color: '#8888AA' }} />;
 }
 
@@ -392,13 +404,16 @@ export function TransacoesPage() {
                         {item.current_month > 0 ? formatCurrency(item.current_month) : '—'}
                       </span>
                       <div className={styles.compTrend}>
-                        <TrendIcon trend={item.trend} />
+                        <TrendIcon trend={item.trend} type={item.type} />
                         <span
                           className={`${styles.compPct} mono`}
                           style={{
-                            color: item.trend === 'up'   ? 'var(--color-expense)'
-                                 : item.trend === 'down' ? 'var(--color-income)'
-                                 : 'var(--color-text-muted)',
+                            color: item.trend === 'stable' || item.diff_pct === 0
+                              ? 'var(--color-text-muted)'
+                              : (item.type === 'income'  && item.trend === 'up')   ||
+                                (item.type === 'expense' && item.trend === 'down')
+                              ? 'var(--color-income)'
+                              : 'var(--color-expense)',
                           }}
                         >
                           {item.diff_pct !== 0 ? `${item.diff_pct > 0 ? '+' : ''}${item.diff_pct}%` : 'Estável'}
