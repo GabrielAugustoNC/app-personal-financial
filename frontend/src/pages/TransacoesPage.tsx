@@ -441,7 +441,7 @@ export function TransacoesPage() {
         </div>
       </div>
 
-      {/* ── Grade 2 colunas: Receitas | Despesas ───────────── */}
+      {/* ── Grade 3 colunas: Receitas | Despesas | Comparativo ─ */}
       <div className={styles.txGrid}>
         <TransactionColumn
           type="income"
@@ -457,72 +457,83 @@ export function TransacoesPage() {
           onEdit={openEdit}
           onCardDetail={t => setCardDetailTarget(t)}
         />
-      </div>
 
-      {/* ── Comparativo vs mês anterior ────────────────────── */}
-      <div className={styles.card}>
-        <div className={styles.cardHeader}>
-          <h2 className={styles.cardTitle}>Comparativo vs mês anterior</h2>
-        </div>
-
-        {overview.status === 'loading' ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="skeleton" style={{ height: 52, borderRadius: 10 }} />
-            ))}
+        {/* Comparativo vs mês anterior — coluna azul */}
+        <div className={styles.compCol}>
+          <div className={styles.compColHeader}>
+            <span className={styles.compColLabel}>Comparativo vs mês ant.</span>
           </div>
-        ) : comparison.length === 0 ? (
-          <p className={styles.empty}>Sem dados comparativos disponíveis.</p>
-        ) : (
-          <>
-            {[
-              { label: 'Despesas', items: expenseComparisons },
-              { label: 'Receitas', items: incomeComparisons  },
-            ].map(group => group.items.length > 0 && (
-              <div key={group.label} className={styles.compGroup}>
-                <span className={styles.compGroupLabel}>{group.label}</span>
-                <div className={styles.compTable}>
-                  <div className={styles.compHead}>
-                    <span>Título</span>
-                    <span>Mês ant.</span>
-                    <span>Este mês</span>
-                    <span>Variação</span>
+
+          {overview.status === 'loading' ? (
+            <div className={styles.compColBody}>
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="skeleton" style={{ height: 48, borderRadius: 8, margin: '0 16px' }} />
+              ))}
+            </div>
+          ) : comparison.filter(c => c.trend !== 'stable' && c.diff_pct !== 0).length === 0 ? (
+            <div className={styles.compColEmpty}>
+              Nenhuma variação significativa este mês.
+            </div>
+          ) : (
+            <div className={styles.compColBody}>
+              {/* Despesas com variação */}
+              {expenseComparisons.filter(c => c.trend !== 'stable' && c.diff_pct !== 0).map((item, i) => (
+                <div key={`e-${i}`} className={styles.compItem}>
+                  <div className={styles.compItemInfo}>
+                    <span className={styles.compItemTitle}>{item.title}</span>
+                    <span className={styles.compItemCat}>{item.category}</span>
                   </div>
-                  {group.items.map((item, i) => (
-                    <div key={i} className={styles.compRow}>
-                      <div className={styles.compInfo}>
-                        <span className={styles.compTitle}>{item.title}</span>
-                        <span className={styles.compCat}>{item.category}</span>
-                      </div>
-                      <span className={`${styles.compVal} mono`}>
-                        {item.last_month > 0 ? formatCurrency(item.last_month) : '—'}
-                      </span>
-                      <span className={`${styles.compVal} mono`}>
-                        {item.current_month > 0 ? formatCurrency(item.current_month) : '—'}
-                      </span>
-                      <div className={styles.compTrend}>
-                        <TrendIcon trend={item.trend} type={item.type} />
-                        <span
-                          className={`${styles.compPct} mono`}
-                          style={{
-                            color: item.trend === 'stable' || item.diff_pct === 0
-                              ? 'var(--color-text-muted)'
-                              : (item.type === 'income'  && item.trend === 'up')   ||
-                                (item.type === 'expense' && item.trend === 'down')
-                              ? 'var(--color-income)'
-                              : 'var(--color-expense)',
-                          }}
-                        >
-                          {item.diff_pct !== 0 ? `${item.diff_pct > 0 ? '+' : ''}${item.diff_pct}%` : 'Estável'}
-                        </span>
-                      </div>
+                  <div className={styles.compItemRight}>
+                    <div className={styles.compItemVals}>
+                      <span className={`${styles.compItemPrev} mono`}>{formatCurrency(item.last_month)}</span>
+                      <span className={styles.compItemArrow}>→</span>
+                      <span className={`${styles.compItemCurr} mono`}>{formatCurrency(item.current_month)}</span>
                     </div>
-                  ))}
+                    <span
+                      className={`${styles.compItemPct} mono`}
+                      style={{
+                        color: (item.type === 'expense' && item.trend === 'down')
+                          ? 'var(--color-income)'
+                          : 'var(--color-expense)',
+                      }}
+                    >
+                      <TrendIcon trend={item.trend} type={item.type} />
+                      {item.diff_pct > 0 ? '+' : ''}{item.diff_pct}%
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </>
-        )}
+              ))}
+
+              {/* Receitas com variação */}
+              {incomeComparisons.filter(c => c.trend !== 'stable' && c.diff_pct !== 0).map((item, i) => (
+                <div key={`r-${i}`} className={styles.compItem}>
+                  <div className={styles.compItemInfo}>
+                    <span className={styles.compItemTitle}>{item.title}</span>
+                    <span className={styles.compItemCat}>{item.category}</span>
+                  </div>
+                  <div className={styles.compItemRight}>
+                    <div className={styles.compItemVals}>
+                      <span className={`${styles.compItemPrev} mono`}>{formatCurrency(item.last_month)}</span>
+                      <span className={styles.compItemArrow}>→</span>
+                      <span className={`${styles.compItemCurr} mono`}>{formatCurrency(item.current_month)}</span>
+                    </div>
+                    <span
+                      className={`${styles.compItemPct} mono`}
+                      style={{
+                        color: (item.type === 'income' && item.trend === 'up')
+                          ? 'var(--color-income)'
+                          : 'var(--color-expense)',
+                      }}
+                    >
+                      <TrendIcon trend={item.trend} type={item.type} />
+                      {item.diff_pct > 0 ? '+' : ''}{item.diff_pct}%
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* ── Modais ─────────────────────────────────────────── */}

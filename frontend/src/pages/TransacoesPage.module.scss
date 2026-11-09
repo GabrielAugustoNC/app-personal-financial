@@ -266,14 +266,16 @@
 .kpiBalance { border-left: 3px solid var(--color-balance); .kpiValue { color: var(--color-income);  } }
 .kpiNegative{ border-left: 3px solid var(--color-expense); .kpiValue { color: var(--color-expense); } }
 
-// ── Grade de transações (2 colunas) ─────────────────────────
+// ── Grade de transações (3 colunas: receitas | despesas | comparativo) ──
 
 .txGrid {
   display              : grid;
-  grid-template-columns: 1fr 1fr;
+  // Receitas tipicamente têm poucos itens → coluna menor
+  grid-template-columns: 1fr 1.6fr 1.2fr;
   gap                  : 16px;
   align-items          : start;
 
+  @media (max-width: 1100px) { grid-template-columns: 1fr 1fr; }
   @include tablet { grid-template-columns: 1fr; }
 }
 
@@ -419,64 +421,128 @@
   }
 }
 
-// ── Cards genéricos ─────────────────────────────────────────
+// ── Card de comparativo (coluna azul) ──────────────────────
 
-.card {
-  @include card;
-  @include flex-col;
-  gap    : $space-5;
-  padding: $space-6;
+.compCol {
+  background        : var(--color-bg-card);
+  background-image  : var(--card-overlay);
+  background-repeat : no-repeat;
+  background-size   : 100% 100%;
+  border            : 1px solid rgba(77,158,255,0.20);
+  border-radius     : $radius-xl;
+  overflow          : hidden;
+  box-shadow        : var(--shadow-card);
+  // Topo azul — mesma linguagem do verde/vermelho das outras colunas
+  border-top        : 3px solid var(--color-balance);
 }
 
-.cardHeader { @include flex-between; flex-wrap: wrap; gap: $space-3; }
+.compColHeader {
+  display    : flex;
+  align-items: center;
+  justify-content: space-between;
+  padding    : 14px 18px;
+  background : rgba(77,158,255,0.06);
+  border-bottom: 1px solid rgba(77,158,255,0.12);
+}
 
-.cardTitle {
+.compColLabel {
   font-size     : 0.72rem;
   font-weight   : 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color         : $color-text-muted;
-  margin        : 0;
+  color         : var(--color-balance);
 }
 
-.empty { font-size: 0.82rem; color: $color-text-muted; text-align: center; padding: $space-8; margin: 0; }
-
-// ── Comparativo ─────────────────────────────────────────────
-
-.compGroup     { @include flex-col; gap: $space-3; }
-.compGroupLabel { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: $color-text-muted; }
-.compTable     { @include flex-col; gap: $space-1; }
-
-.compHead {
-  display              : grid;
-  grid-template-columns: 1fr 130px 130px 100px;
-  gap                  : $space-4;
-  padding              : $space-2 $space-4;
-  font-size            : 0.65rem;
-  font-weight          : 700;
-  text-transform       : uppercase;
-  letter-spacing       : 0.08em;
-  color                : $color-text-muted;
-  @include mobile { display: none; }
+.compColBody {
+  @include flex-col;
+  max-height: 560px;
+  overflow-y: auto;
+  @include scrollbar;
 }
 
-.compRow {
-  display              : grid;
-  grid-template-columns: 1fr 130px 130px 100px;
-  gap                  : $space-4;
-  align-items          : center;
-  padding              : $space-3 $space-4;
-  border-radius        : $radius-lg;
-  border               : 1px solid $color-border;
-  background           : rgba(255,255,255,0.01);
-  transition           : border-color $transition-fast;
-  &:hover { border-color: $color-border-medium; }
-  @include mobile { grid-template-columns: 1fr; gap: $space-1; }
+.compColEmpty {
+  padding   : $space-10 $space-6;
+  text-align: center;
+  font-size : 0.8rem;
+  color     : $color-text-muted;
+  line-height: 1.5;
 }
 
-.compInfo  { @include flex-col; gap: 2px; min-width: 0; }
-.compTitle { font-size: 0.85rem; font-weight: 600; color: $color-text-primary; @include truncate; }
-.compCat   { font-size: 0.7rem; color: $color-text-muted; }
-.compVal   { font-size: 0.82rem; color: $color-text-secondary; text-align: right; font-family: $font-mono; }
-.compTrend { display: flex; align-items: center; gap: 3px; justify-content: flex-end; }
-.compPct   { font-size: 0.8rem; font-weight: 700; font-family: $font-mono; }
+// Item individual de comparativo
+.compItem {
+  display    : flex;
+  align-items: center;
+  gap        : $space-3;
+  padding    : 12px 18px;
+  border-top : 1px solid var(--color-border);
+  transition : background $transition-fast;
+
+  &:hover { background: var(--color-bg-elevated); }
+}
+
+.compItemInfo {
+  @include flex-col;
+  gap    : 2px;
+  flex   : 1;
+  min-width: 0;
+}
+
+.compItemTitle {
+  font-size    : 0.82rem;
+  font-weight  : 600;
+  color        : $color-text-primary;
+  white-space  : nowrap;
+  overflow     : hidden;
+  text-overflow: ellipsis;
+}
+
+.compItemCat {
+  font-size: 0.68rem;
+  color    : $color-text-muted;
+}
+
+.compItemRight {
+  @include flex-col;
+  align-items: flex-end;
+  gap        : 3px;
+  flex-shrink: 0;
+}
+
+.compItemVals {
+  display    : flex;
+  align-items: center;
+  gap        : 5px;
+}
+
+.compItemPrev {
+  font-size  : 0.72rem;
+  color      : $color-text-muted;
+  text-decoration: line-through;
+  text-decoration-color: rgba(255,255,255,0.2);
+}
+
+.compItemArrow {
+  font-size: 0.68rem;
+  color    : $color-text-muted;
+}
+
+.compItemCurr {
+  font-size  : 0.82rem;
+  font-weight: 700;
+  color      : $color-text-primary;
+}
+
+.compItemPct {
+  display    : flex;
+  align-items: center;
+  gap        : 2px;
+  font-size  : 0.78rem;
+  font-weight: 700;
+}
+
+// Em telas menores, a coluna do comparativo vai para baixo junto com as outras
+@media (max-width: 1100px) {
+  .compCol {
+    grid-column: 1 / -1;  // ocupa as 2 colunas quando elas existem
+  }
+}
