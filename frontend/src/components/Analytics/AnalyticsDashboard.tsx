@@ -529,8 +529,8 @@ export function AnalyticsDashboard() {
               <Tooltip content={customTooltip as React.FC} />
               <Line
                 type="monotone" dataKey="balance" name="Saldo"
-                stroke="#7C6AF7" strokeWidth={2.5}
-                dot={{ fill: '#7C6AF7', r: 4, strokeWidth: 0 }}
+                stroke="var(--color-balance)" strokeWidth={2.5}
+                dot={{ fill: 'var(--color-balance)', r: 4, strokeWidth: 0 }}
                 activeDot={{ r: 6 }}
               />
             </LineChart>

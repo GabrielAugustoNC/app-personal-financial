@@ -7,10 +7,11 @@ $sidebar-width: 220px;
   width          : $sidebar-width;
   min-width      : $sidebar-width;
   height         : 100%;
+  // Sidebar levemente mais escura que o background — integrada, sem contraste abrupto
   background     : var(--color-bg-sidebar);
   border-right   : 1px solid var(--color-border);
-  padding        : $space-6 $space-4;
-  gap            : $space-2;
+  padding        : $space-5 $space-3;
+  gap            : $space-1;
   overflow-y     : auto;
   @include scrollbar;
 
@@ -29,10 +30,9 @@ $sidebar-width: 220px;
 }
 
 // ---- Separadores de zona (Requisito 14.2) ----
-// Aplicar .zone à div/nav que inicia cada zona para adicionar divisor visual
 .zone {
   border-top : 1px solid var(--color-border);
-  padding-top: 12px;
+  padding-top: 10px;
   margin-top : $space-2;
 }
 
@@ -42,40 +42,42 @@ $sidebar-width: 220px;
   align-items    : center;
   gap            : $space-3;
   padding        : $space-2 $space-3;
-  margin-bottom  : $space-4;
+  margin-bottom  : $space-5;
 }
 
 .logoIcon {
   display        : flex;
   align-items    : center;
   justify-content: center;
-  width          : 38px;
-  height         : 38px;
-  background     : $color-accent;
+  width          : 36px;
+  height         : 36px;
+  background     : var(--color-accent);
   border-radius  : $radius-md;
-  font-size      : 1.1rem;
+  font-size      : 1rem;
   color          : #fff;
   font-weight    : 700;
-  box-shadow     : $shadow-accent;
+  box-shadow     : var(--shadow-accent);
+  flex-shrink    : 0;
 }
 
 .logoText {
-  font-size     : 1.1rem;
+  font-size     : 1.05rem;
   font-weight   : 700;
-  color         : $color-text-primary;
+  color         : var(--color-text-primary);
   letter-spacing: -0.02em;
 }
 
 // ---- Nav ----
 .navLabel {
-  font-size     : 0.65rem;
+  font-size     : 0.6rem;
   font-weight   : 700;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color         : $color-text-muted;
+  letter-spacing: 0.12em;
+  color         : var(--color-text-muted);
   padding       : 0 $space-3;
-  margin-top    : $space-2;
+  margin-top    : $space-3;
   margin-bottom : $space-1;
+  display       : block;
 }
 
 .navItem {
@@ -83,34 +85,38 @@ $sidebar-width: 220px;
   align-items   : center;
   gap           : $space-3;
   width         : 100%;
-  padding       : $space-3 $space-3;
-  padding-left  : calc(#{$space-3} - 3px);
-  border-radius : $radius-lg;
-  font-size     : 0.875rem;
+  padding       : 9px $space-3;
+  border-radius : $radius-md;
+  font-size     : 0.845rem;
   font-weight   : 500;
-  color         : $color-text-secondary;
-  transition    : background-color $transition-fast, color $transition-fast, border-color $transition-base;
+  color         : var(--color-text-secondary);
+  transition    : background-color $transition-fast, color $transition-fast;
   cursor        : pointer;
   background    : transparent;
   text-align    : left;
   border        : none;
-  // Indicador sempre presente (transparente) — só a cor anima no estado ativo.
-  border-left   : 3px solid transparent;
 
   &:hover {
-    background: rgba(255,255,255,0.05);
-    color     : $color-text-primary;
+    background: rgba(255,255,255,0.06);
+    color     : var(--color-text-primary);
   }
 
-  // Indicador de item ativo aprimorado (Requisito 14.3):
-  // border-left de 3px + padding-left compensado para não deslocar o conteúdo
+  // Estilo Optio: item ativo com fundo branco semitransparente + cor de destaque ciano
   &.active {
-    background   : var(--color-accent-dim);
-    color        : $color-accent-light;
-    font-weight  : 600;
-    border-left-color: var(--color-accent);
+    background : rgba(0,212,200,0.10);
+    color      : var(--color-accent-light);
+    font-weight: 600;
 
     .navIcon { color: var(--color-accent-light); }
+  }
+}
+
+[data-theme="light"] .navItem {
+  &:hover { background: rgba(0,0,0,0.05); }
+  &.active {
+    background: rgba(0,148,140,0.10);
+    color     : var(--color-accent);
+    .navIcon { color: var(--color-accent); }
   }
 }
 
@@ -119,7 +125,7 @@ $sidebar-width: 220px;
   align-items     : center;
   justify-content : center;
   width           : 20px;
-  color           : $color-text-muted;
+  color           : var(--color-text-muted);
   flex-shrink     : 0;
   transition      : color $transition-fast;
 }
@@ -127,7 +133,7 @@ $sidebar-width: 220px;
 // ---- Wallet area ----
 .walletArea {
   margin-top: auto;
-  padding-top: $space-4;
+  padding-top: $space-3;
 }
 
 // ---- Theme toggle ----
@@ -136,19 +142,23 @@ $sidebar-width: 220px;
   align-items   : center;
   gap           : $space-3;
   width         : 100%;
-  padding       : $space-3 $space-3;
-  border-radius : $radius-lg;
+  padding       : 9px $space-3;
+  border-radius : $radius-md;
   font-size     : 0.82rem;
   font-weight   : 500;
-  color         : $color-text-muted;
-  transition    : all $transition-fast;
+  color         : var(--color-text-muted);
+  transition    : background-color $transition-fast, color $transition-fast;
   cursor        : pointer;
-  margin-top    : $space-2;
+  background    : transparent;
+  border        : none;
+  margin-top    : $space-1;
 
   &:hover {
-    background: rgba(255,255,255,0.05);
-    color     : $color-text-secondary;
+    background: rgba(255,255,255,0.06);
+    color     : var(--color-text-secondary);
   }
+
+  [data-theme="light"] & { &:hover { background: rgba(0,0,0,0.05); } }
 
   span { flex: 1; text-align: left; }
 }
@@ -159,7 +169,7 @@ $sidebar-width: 220px;
   align-items: center;
   gap        : $space-2;
   padding-top: $space-3;
-  margin-top : $space-2;
+  margin-top : $space-1;
 }
 
 .userInfo {
@@ -172,13 +182,13 @@ $sidebar-width: 220px;
 .userName {
   font-size    : 0.82rem;
   font-weight  : 600;
-  color        : $color-text-primary;
+  color        : var(--color-text-primary);
   @include truncate;
 }
 
 .version {
-  font-size: 0.65rem;
-  color    : $color-text-muted;
+  font-size: 0.64rem;
+  color    : var(--color-text-muted);
 }
 
 .logoutBtn {
@@ -186,13 +196,15 @@ $sidebar-width: 220px;
   width        : 30px;
   height       : 30px;
   border-radius: $radius-md;
-  color        : $color-text-muted;
+  color        : var(--color-text-muted);
   flex-shrink  : 0;
-  transition   : all $transition-fast;
+  transition   : background-color $transition-fast, color $transition-fast;
+  border       : none;
+  background   : transparent;
 
   &:hover {
-    background: $color-expense-bg;
-    color     : $color-expense;
+    background: var(--color-expense-bg);
+    color     : var(--color-expense);
   }
 }
 
@@ -213,11 +225,11 @@ $sidebar-width: 220px;
     width        : 40px;
     height       : 40px;
     border-radius: $radius-lg;
-    background   : $color-bg-card;
-    border       : 1px solid $color-border-medium;
-    color        : $color-text-primary;
+    background   : var(--color-bg-card);
+    border       : 1px solid var(--color-border-medium);
+    color        : var(--color-text-primary);
     cursor       : pointer;
-    box-shadow   : $shadow-card;
+    box-shadow   : var(--shadow-card);
   }
 }
 

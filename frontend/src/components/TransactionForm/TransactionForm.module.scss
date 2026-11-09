@@ -74,7 +74,7 @@
   &.tabActive {
     background  : $color-accent-dim;
     color       : $color-accent-light;
-    border-color: rgba(130,10,209,0.3);
+    border-color: var(--color-border-active);
   }
 }
 
@@ -174,7 +174,7 @@
   border-radius: $radius-full;
 
   &:hover { border-color: $color-border-strong; }
-  &.freqActive { background: $color-accent-dim; border-color: rgba(130,10,209,0.4); color: $color-accent-light; font-weight: 700; }
+  &.freqActive { background: $color-accent-dim; border-color: var(--color-border-active); color: $color-accent-light; font-weight: 700; }
 }
 
 .recurringInfo { font-size: 0.72rem; color: $color-text-muted; line-height: 1.5; }
@@ -270,7 +270,7 @@
 // ============================================================
 .active {
   background  : $color-accent-dim;
-  border-color: rgba(130,10,209,0.3);
+  border-color: var(--color-border-active);
   color       : $color-accent-light;
 }
 
@@ -493,12 +493,12 @@
   font-weight  : 600;
   color        : $color-accent-light;
   background   : $color-accent-dim;
-  border       : 1px solid rgba(130,10,209,0.2);
+  border       : 1px solid var(--color-border-active);
   border-radius: $radius-full;
   padding      : 4px 12px;
   cursor       : pointer;
-  transition   : all $transition-fast;
-  &:hover { background: rgba(130,10,209,0.2); }
+  transition   : background $transition-fast;
+  &:hover { background: rgba(0,191,179,0.2); }
 }
 
 .sugList {

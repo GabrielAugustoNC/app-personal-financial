@@ -332,7 +332,7 @@ function CommitmentConfigurator({
       >
         <div style={{
           width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-          background: 'var(--color-accent-dim)', border: '1px solid rgba(130,10,209,0.2)',
+          background: 'var(--color-accent-dim)', border: '1px solid var(--color-border-active)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           color: 'var(--color-accent-light)', fontWeight: 800, fontSize: '0.8rem',
         }}>
@@ -476,7 +476,7 @@ function CommitmentConfigurator({
               {/* Aviso taxa */}
               {config.rateAutoCalculated && config.monthlyRate > 0 && (
                 <div style={{ display: 'flex', gap: 6, alignItems: 'flex-start',
-                  background: 'var(--color-accent-dim)', border: '1px solid rgba(130,10,209,0.15)',
+                  background: 'var(--color-accent-dim)', border: '1px solid var(--color-border-active)',
                   borderRadius: 8, padding: '8px 12px' }}>
                   <Info size={13} style={{ color: 'var(--color-accent-light)', marginTop: 1, flexShrink: 0 }} />
                   <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
@@ -906,7 +906,7 @@ function SavedSimulationsPanel({
                   onClick={() => onLoad(sim)}
                   style={{
                     padding: '6px 14px', background: 'var(--color-accent-dim)',
-                    border: '1px solid rgba(130,10,209,0.25)', borderRadius: 99,
+                    border: '1px solid var(--color-border-active)', borderRadius: 99,
                     color: 'var(--color-accent-light)', fontSize: '0.75rem',
                     cursor: 'pointer', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0,
                   }}
@@ -1144,7 +1144,7 @@ export function QuitacaoPage() {
             sub={readyCount > 0 ? 'dentro do horizonte simulado' : 'aumente a sobra mensal'}
             color="var(--color-accent-light)"
             bg="var(--color-accent-dim)"
-            border="rgba(130,10,209,0.2)"
+            border="var(--color-border-active)"
             icon={<Target size={16} />}
           />
         </div>
@@ -1221,7 +1221,7 @@ export function QuitacaoPage() {
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               padding: '12px', borderRadius: 12, cursor: 'pointer', fontWeight: 600,
               fontSize: '0.875rem', color: 'var(--color-accent-light)',
-              background: 'var(--color-accent-dim)', border: '1px dashed rgba(130,10,209,0.35)',
+              background: 'var(--color-accent-dim)', border: '1px dashed var(--color-border-active)',
             }}
           >
             <PlusCircle size={16} /> Adicionar outro compromisso à simulação

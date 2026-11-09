@@ -1,5 +1,5 @@
-@use '../../styles/variables' as *;
-@use '../../styles/mixins' as *;
+// KpiCard.module.scss — estilos do card de KPI
+// Variáveis e mixins injetados globalmente pelo Vite (additionalData).
 
 .card {
   background   : var(--color-bg-card);

@@ -80,7 +80,7 @@
   border       : 1px solid transparent;
   transition   : all $transition-fast;
   &:hover { color: $color-text-secondary; }
-  &.modeActive { background: $color-accent-dim; color: $color-accent-light; border-color: rgba(130,10,209,0.3); }
+  &.modeActive { background: $color-accent-dim; color: $color-accent-light; border-color: var(--color-border-active); }
 }
 
 .uploadBtn {

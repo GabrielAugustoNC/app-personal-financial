@@ -198,7 +198,7 @@ function CommitmentModal({
           </div>
           {form.total_amount > 0 && (
             <div style={{
-              background: 'var(--color-accent-dim)', border: '1px solid rgba(130,10,209,0.2)',
+              background: 'var(--color-accent-dim)', border: '1px solid var(--color-border-active)',
               borderRadius: 10, padding: '10px 14px', display: 'flex', justifyContent: 'space-between',
             }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>Valor total da dívida</span>
@@ -296,7 +296,7 @@ function CommitmentCard({
               className={styles.cardBadge}
               style={{
                 background: isComplete ? 'var(--color-income-bg)' : 'var(--color-accent-dim)',
-                border    : `1px solid ${isComplete ? 'var(--color-income-border)' : 'rgba(130,10,209,0.2)'}`,
+                border    : `1px solid ${isComplete ? 'var(--color-income-border)' : 'var(--color-border-active)'}`,
                 color     : statusColor[item.status],
               }}
             >
@@ -491,7 +491,7 @@ export function CompromissosPage() {
             sub   : urgentCount > 0 ? `${urgentCount} vencendo em breve` : 'sem vencimentos próximos',
             color : 'var(--color-accent-light)',
             bg    : 'var(--color-accent-dim)',
-            border: 'rgba(130,10,209,0.2)',
+            border: 'var(--color-border-active)',
           },
           {
             label : 'Quitados',

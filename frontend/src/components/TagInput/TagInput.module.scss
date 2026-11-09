@@ -18,9 +18,9 @@
   gap          : 3px;
   padding      : 2px $space-3;
   border-radius: $radius-full;
-  background   : $color-accent-dim;
-  border       : 1px solid rgba(130,10,209,0.25);
-  color        : $color-accent-bright;
+  background   : var(--color-accent-dim);
+  border       : 1px solid var(--color-border-active);
+  color        : var(--color-accent-bright);
   font-size    : 0.72rem;
   font-weight  : 600;
   white-space  : nowrap;
@@ -31,13 +31,13 @@
   width        : 14px;
   height       : 14px;
   border-radius: $radius-full;
-  color        : $color-accent-bright;
+  color        : var(--color-accent-bright);
   opacity      : 0.7;
-  transition   : all $transition-fast;
+  transition   : opacity $transition-fast, background $transition-fast;
   cursor       : pointer;
   background   : transparent;
   border       : none;
-  &:hover { opacity: 1; background: rgba(130,10,209,0.25); }
+  &:hover { opacity: 1; background: var(--color-accent-dim); }
 }
 
 .input {

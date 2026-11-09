@@ -44,7 +44,7 @@
   transition   : all $transition-fast;
   background   : transparent;
   &:hover { color: $color-text-secondary; }
-  &.quickActive { background: $color-accent-dim; border-color: rgba(130,10,209,0.3); color: $color-accent-light; }
+  &.quickActive { background: var(--color-accent-dim); border-color: var(--color-border-active); color: var(--color-accent-light); }
 }
 
 .filterBtn {

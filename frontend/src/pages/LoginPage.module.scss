@@ -8,7 +8,7 @@
   position  : relative;
   overflow  : hidden;
 
-  // Glow roxo de fundo — efeito Nubank
+  // Glow teal de fundo — estilo Optio
   &::before {
     content      : '';
     position     : absolute;
@@ -18,7 +18,7 @@
     width        : 600px;
     height       : 600px;
     border-radius: $radius-full;
-    background   : radial-gradient(circle, rgba(130,10,209,0.15) 0%, transparent 70%);
+    background   : radial-gradient(circle, rgba(0,191,179,0.13) 0%, transparent 70%);
     pointer-events: none;
   }
 }

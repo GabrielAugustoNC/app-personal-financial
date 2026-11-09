@@ -9,7 +9,7 @@
 @mixin flex-between  { display: flex; align-items: center; justify-content: space-between; }
 @mixin flex-col      { display: flex; flex-direction: column; }
 
-// ---- Card — novo estilo Nubank-like ----
+// ---- Card — estilo Optio: flat, borda quase invisível ----
 // Borda quase invisível, fundo profundo, sem sombra excessiva.
 // O overlay adiciona uma camada de profundidade sutil (luz vinda de cima)
 // sem alterar padding, raios ou qualquer dimensão.
