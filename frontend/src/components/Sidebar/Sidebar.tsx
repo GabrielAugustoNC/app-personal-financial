@@ -89,7 +89,11 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
       <div className={styles.topRow}>
         {/* Logo */}
         <div className={styles.logo}>
-          <span className={styles.logoIcon}>₿</span>
+          <span className={styles.logoIcon}>
+            <svg width="16" height="16" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 8 L16 24 L26 8" stroke="white" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          </span>
           <span className={styles.logoText}>Vaulto</span>
         </div>
 
