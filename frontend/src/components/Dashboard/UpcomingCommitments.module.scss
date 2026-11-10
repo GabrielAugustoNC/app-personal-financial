@@ -17,6 +17,8 @@
   flex-direction: column;
   gap           : 14px;
   box-shadow    : var(--shadow-card);
+  height        : 100%;
+  box-sizing    : border-box;
 }
 
 // ---- Título ----
@@ -44,7 +46,8 @@
   flex-direction : column;
   gap            : 10px;
   overflow-y     : auto;
-  max-height     : 420px;
+  flex           : 1;
+  min-height     : 0;
   padding-right  : 2px;
   scrollbar-width: thin;
   scrollbar-color: var(--color-border-medium) transparent;
