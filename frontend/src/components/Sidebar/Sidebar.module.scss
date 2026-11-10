@@ -215,6 +215,65 @@ $expand-easing           : cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
 }
 
+// ---- Separador vertical entre grupos de controles ----
+.separator {
+  width     : 1px;
+  height    : 20px;
+  background: var(--color-border-medium);
+  flex-shrink: 0;
+}
+
+// ---- Mini carteira — sempre visível na topRow ----
+.miniWallet {
+  display      : flex;
+  align-items  : center;
+  gap          : 7px;
+  padding      : 5px 11px;
+  border-radius: $radius-lg;
+  background   : var(--color-accent-dim);
+  border       : 1px solid var(--color-border-active);
+  cursor       : default;
+  flex-shrink  : 0;
+  white-space  : nowrap;
+  transition   : border-color $transition-fast;
+
+  &:hover { border-color: var(--color-accent-light); }
+}
+
+.miniWalletIcon {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  width          : 22px;
+  height         : 22px;
+  border-radius  : $radius-sm;
+  background     : $color-accent;
+  color          : #fff;
+  flex-shrink    : 0;
+}
+
+.miniWalletInfo {
+  display       : flex;
+  flex-direction: column;
+  gap           : 1px;
+}
+
+.miniWalletLabel {
+  font-size     : 0.55rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : var(--color-accent-light);
+  line-height   : 1;
+}
+
+.miniWalletValue {
+  font-size  : 0.82rem;
+  font-weight: 700;
+  color      : var(--color-accent-bright, #c4b5fd);
+  line-height: 1.2;
+}
+
 // ---- Theme toggle ----
 .themeToggle {
   display       : flex;

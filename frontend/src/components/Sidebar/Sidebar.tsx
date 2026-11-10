@@ -1,19 +1,20 @@
 // ============================================================
 // Topbar — navegação horizontal no topo da aplicação.
-// Em repouso: barra compacta (52px) com apenas ícones.
-// Ao hover: expande revelando labels, carteira, tema e usuário.
+// Em repouso (52px): logo | ícones de nav | mini-carteira | tema | usuário
+// Ao hover: expande (~160px) mostrando labels e WalletWidget com edição
 // ============================================================
 
 import { useState } from 'react';
-import { WalletWidget } from '@/components/WalletWidget/WalletWidget';
-import { useTheme }     from '@/hooks/useTheme';
+import { WalletWidget }  from '@/components/WalletWidget/WalletWidget';
+import { useWallet }     from '@/hooks/useWallet';
+import { useTheme }      from '@/hooks/useTheme';
+import { formatCompact } from '@/utils/format';
 import styles from './Sidebar.module.scss';
 import {
   LayoutDashboard, BarChart2, Settings, LogOut,
-  Moon, Sun, Receipt, FileText, Landmark, Zap,
+  Moon, Sun, Receipt, FileText, Landmark, Zap, Wallet,
 } from 'lucide-react';
 
-// AppView define as telas disponíveis na aplicação.
 export type AppView =
   | 'dashboard' | 'analytics' | 'transacoes'
   | 'relatorio' | 'compromissos' | 'quitacao' | 'settings';
@@ -43,9 +44,28 @@ function ThemeToggle() {
       title={isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
     >
       {isDark
-        ? <><Sun  size={14} /><span>Tema claro</span></>
+        ? <><Sun size={14} /><span>Tema claro</span></>
         : <><Moon size={14} /><span>Tema escuro</span></>}
     </button>
+  );
+}
+
+// Mini carteira sempre visível na topbar — apenas ícone + valor abreviado.
+// Só exibe; a edição fica no WalletWidget completo do painel expandido.
+function MiniWallet() {
+  const { wallet, isLoading } = useWallet();
+  return (
+    <div className={styles.miniWallet} title="Carteira — expanda para editar">
+      <span className={styles.miniWalletIcon}>
+        <Wallet size={13} />
+      </span>
+      <div className={styles.miniWalletInfo}>
+        <span className={styles.miniWalletLabel}>Carteira</span>
+        <span className={`${styles.miniWalletValue} mono`}>
+          {isLoading ? '—' : formatCompact(wallet.balance)}
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -65,7 +85,7 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
     >
-      {/* ── Linha sempre visível: logo + ícones + controles rápidos ── */}
+      {/* ── Linha sempre visível ── */}
       <div className={styles.topRow}>
         {/* Logo */}
         <div className={styles.logo}>
@@ -73,7 +93,7 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
           <span className={styles.logoText}>Finanças</span>
         </div>
 
-        {/* Ícones de navegação */}
+        {/* Ícones de nav */}
         <nav className={styles.nav}>
           {NAV_ITEMS.map((item) => (
             <button
@@ -87,9 +107,12 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
           ))}
         </nav>
 
-        {/* Direita: wallet compacta + user + logout */}
+        {/* Direita: mini carteira | tema | usuário | logout */}
         <div className={styles.rightControls}>
+          <MiniWallet />
+          <div className={styles.separator} />
           <ThemeToggle />
+          <div className={styles.separator} />
           <div className={styles.footer}>
             <div className={styles.userInfo}>
               <span className={styles.userName}>{userName}</span>
@@ -102,9 +125,8 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
         </div>
       </div>
 
-      {/* ── Linha expandida: ícones + labels + carteira ── */}
+      {/* ── Linha expandida: labels + WalletWidget completo ── */}
       <div className={styles.expandedRow}>
-        {/* Nav com labels */}
         <nav className={styles.navExpanded}>
           {NAV_ITEMS.map((item) => (
             <button
@@ -118,7 +140,7 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
           ))}
         </nav>
 
-        {/* Carteira */}
+        {/* WalletWidget completo com edição inline */}
         <div className={styles.walletArea}>
           <WalletWidget />
         </div>

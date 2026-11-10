@@ -38,9 +38,26 @@ export function toISODateString(date: Date): string {
   return date.toISOString();
 }
 
+// formatCompact abrevia valores grandes para exibição em espaços reduzidos.
+// Exemplos: 1500 → "R$ 1,5k" | 25000 → "R$ 25k" | 1500000 → "R$ 1,5M"
+// Valores abaixo de 1000 são formatados normalmente: 850 → "R$ 850"
+export function formatCompact(value: number): string {
+  const abs = Math.abs(value);
+  const sign = value < 0 ? '-' : '';
+
+  if (abs >= 1_000_000) {
+    const n = abs / 1_000_000;
+    return `${sign}R$ ${n % 1 === 0 ? n : n.toFixed(1).replace('.', ',')}M`;
+  }
+  if (abs >= 1_000) {
+    const n = abs / 1_000;
+    return `${sign}R$ ${n % 1 === 0 ? n : n.toFixed(1).replace('.', ',')}k`;
+  }
+  // Abaixo de 1k — formato padrão sem centavos para ser mais compacto
+  return `${sign}R$ ${abs.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+}
+
 // cn concatena classes CSS filtrando valores falsy (null, undefined, false).
-// Substitui a biblioteca classnames para casos simples sem dependência extra.
-// Exemplo: cn('btn', isActive && 'btn--active', undefined) → "btn btn--active"
 export function cn(...classes: (string | undefined | false | null)[]): string {
   return classes.filter(Boolean).join(' ');
 }
