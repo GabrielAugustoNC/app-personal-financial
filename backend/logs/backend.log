@@ -15156,3 +15156,398 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 [GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
 Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
 [GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/11/10 - 08:56:15 | 200 |       1.584ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/11/10 - 08:56:15 | 200 |      2.2959ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:56:15 | 200 |      9.2111ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:56:15 | 200 |      15.983ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 08:56:15 | 200 |      1.2975ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:56:15 | 200 |      4.2378ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 08:56:15 | 200 |      2.1368ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:56:15 | 200 |      1.7804ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:56:15 | 200 |      2.3988ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:56:15 | 200 |      5.2074ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:56:15 | 200 |     14.2711ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 08:56:21 | 200 |      1.2856ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:56:32 | 200 |     47.3689ms |       127.0.0.1 | PUT      "/api/categories/6a2bf715b27926b991a97cb7"
+[GIN] 2026/11/10 - 08:56:32 | 200 |      1.1267ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:56:34 | 200 |      1.6233ms |       127.0.0.1 | PUT      "/api/categories/6a2bf70db27926b991a97cb6"
+[GIN] 2026/11/10 - 08:56:34 | 200 |      1.6559ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:56:41 | 200 |      1.6477ms |       127.0.0.1 | PUT      "/api/categories/6a2bf70db27926b991a97cb6"
+[GIN] 2026/11/10 - 08:56:41 | 200 |      2.2667ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:56:48 | 200 |      1.7879ms |       127.0.0.1 | PUT      "/api/categories/6a2bf74eb27926b991a97cbc"
+[GIN] 2026/11/10 - 08:56:48 | 200 |      1.3533ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:56:51 | 200 |      1.3541ms |       127.0.0.1 | PUT      "/api/categories/6a2bf754b27926b991a97cbd"
+[GIN] 2026/11/10 - 08:56:51 | 200 |      1.4821ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:56:55 | 200 |        1.14ms |       127.0.0.1 | PUT      "/api/categories/6a2bf74ab27926b991a97cbb"
+[GIN] 2026/11/10 - 08:56:55 | 200 |      2.7385ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:57:01 | 200 |      1.7418ms |       127.0.0.1 | PUT      "/api/categories/6a2bf72fb27926b991a97cb9"
+[GIN] 2026/11/10 - 08:57:01 | 200 |      1.7216ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:57:10 | 200 |      2.3545ms |       127.0.0.1 | PUT      "/api/categories/6a2bf769b27926b991a97cbf"
+[GIN] 2026/11/10 - 08:57:10 | 200 |      2.4086ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:57:14 | 200 |      1.7974ms |       127.0.0.1 | PUT      "/api/categories/6a2bf72fb27926b991a97cb9"
+[GIN] 2026/11/10 - 08:57:14 | 200 |      1.4618ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:57:20 | 200 |      1.4034ms |       127.0.0.1 | PUT      "/api/categories/6a2bf71bb27926b991a97cb8"
+[GIN] 2026/11/10 - 08:57:20 | 200 |      1.3941ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:57:37 | 200 |      2.0679ms |       127.0.0.1 | PUT      "/api/categories/6a2bf73cb27926b991a97cba"
+[GIN] 2026/11/10 - 08:57:37 | 200 |      1.3577ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:57:49 | 200 |      2.0891ms |       127.0.0.1 | PUT      "/api/categories/6a2bf759b27926b991a97cbe"
+[GIN] 2026/11/10 - 08:57:49 | 200 |      1.0937ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:57:55 | 200 |      1.2908ms |       127.0.0.1 | PUT      "/api/categories/6a2bf78eb27926b991a97cc0"
+[GIN] 2026/11/10 - 08:57:55 | 200 |      2.1377ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:06 | 200 |      2.3071ms |       127.0.0.1 | PUT      "/api/categories/6a2bf7b6b27926b991a97cc2"
+[GIN] 2026/11/10 - 08:58:06 | 200 |      1.2955ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:10 | 200 |      2.4419ms |       127.0.0.1 | PUT      "/api/categories/6a2bf7b2b27926b991a97cc1"
+[GIN] 2026/11/10 - 08:58:10 | 200 |      1.7533ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:12 | 200 |      9.3418ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 08:58:12 | 200 |      2.9046ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:58:12 | 200 |      3.4116ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 08:58:12 | 200 |      10.042ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 08:58:12 | 200 |         534µs |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:12 | 200 |      1.7592ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:58:12 | 200 |      1.5807ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 08:58:14 | 200 |      3.5129ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 08:58:14 | 200 |      2.1745ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:58:14 | 200 |      1.6875ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:14 | 200 |       9.063ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 08:58:20 | 200 |      1.7695ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:35 | 200 |      1.8832ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:58:35 | 200 |      1.7135ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:58:35 | 200 |       506.1µs |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:35 | 200 |       8.262ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 08:58:35 | 200 |      2.4605ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 08:58:35 | 200 |      2.3054ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:58:35 | 200 |      2.1626ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:35 | 200 |       893.9µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:58:35 | 200 |      1.3997ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:58:35 | 200 |       10.25ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 08:58:40 | 200 |      8.8497ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 08:58:40 | 200 |      1.9814ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:58:40 | 200 |      3.8379ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 08:58:40 | 200 |     11.0079ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 08:58:40 | 200 |      1.0655ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:40 | 200 |      1.8228ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:58:40 | 200 |      1.5948ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      1.6783ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      1.7283ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      1.4404ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      8.4053ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      4.4549ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      2.6867ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      2.3017ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:44 | 200 |       608.8µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      2.0318ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      9.1364ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 08:58:44 | 200 |      2.0042ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:46 | 200 |      5.0157ms |       127.0.0.1 | GET      "/api/transactions?end_date=2026-10-31"
+[GIN] 2026/11/10 - 08:58:51 | 200 |      7.4391ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 08:58:51 | 200 |      2.7897ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 08:58:51 | 200 |      2.2454ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:58:51 | 200 |      9.6581ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 08:58:51 | 200 |      2.6006ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:58:52 | 200 |      1.3926ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:58:52 | 200 |      2.7849ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 08:58:53 | 200 |        3.42ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/11/10 - 08:58:53 | 200 |        3.42ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/11/10 - 08:58:55 | 200 |      1.5183ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:58:55 | 200 |      1.1951ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:59:15 | 200 |      1.6418ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:59:15 | 200 |       944.2µs |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/11/10 - 08:59:15 | 200 |      1.4472ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      1.8816ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      1.5582ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      1.0279ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      8.6682ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      3.6743ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      1.7871ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      2.0557ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      2.0125ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      2.5196ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:59:17 | 200 |      9.3205ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 08:59:29 | 200 |      6.0096ms |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/11/10 - 08:59:29 | 200 |      7.2813ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:59:30 | 200 |       749.4µs |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:59:31 | 200 |      1.2315ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:59:31 | 200 |      1.2315ms |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/11/10 - 08:59:31 | 200 |      2.4448ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:59:31 | 200 |      1.1034ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 08:59:36 | 200 |      3.5731ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 08:59:36 | 200 |      1.6673ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 08:59:36 | 200 |      8.4159ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 08:59:36 | 200 |      9.0054ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 08:59:36 | 200 |      1.9738ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 08:59:36 | 200 |      1.4633ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 08:59:36 | 200 |      2.2001ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 09:00:21 | 200 |      1.1666ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:00:21 | 200 |       506.1µs |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/11/10 - 09:00:22 | 200 |      1.4327ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:00:22 | 200 |      1.1759ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:00:24 | 200 |      1.3062ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:00:28 | 200 |      1.5682ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:00:28 | 200 |      9.4662ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:00:28 | 200 |      3.0343ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:00:28 | 200 |     10.0666ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:00:28 | 200 |      1.8203ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:00:28 | 200 |      1.6028ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:00:28 | 200 |      1.6028ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 09:01:06 | 200 |      1.6731ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:01:06 | 200 |         847µs |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/11/10 - 09:01:06 | 200 |         847µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:01:07 | 200 |      1.2513ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:01:07 | 200 |       953.8µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:01:08 | 200 |      2.7419ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/11/10 - 09:01:08 | 200 |      2.7419ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/11/10 - 09:01:08 | 200 |      1.5596ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:01:08 | 200 |      3.2724ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:01:08 | 200 |      9.4207ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:01:08 | 200 |      8.6156ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:01:09 | 200 |      2.5517ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:01:09 | 200 |      1.7706ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:01:09 | 200 |      2.2776ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      1.9992ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      1.1488ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      1.0611ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      9.1608ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      3.2984ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      1.1796ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      1.5725ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      1.0195ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      1.3015ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:01:12 | 200 |      9.1424ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:01:30 | 200 |     17.4995ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:01:30 | 200 |      6.3279ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:01:30 | 200 |      4.1445ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:01:30 | 200 |     14.0111ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:01:30 | 200 |     34.8302ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:01:30 | 200 |     18.4017ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:01:30 | 200 |     16.6169ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 09:01:37 | 200 |      2.9694ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:01:37 | 200 |      1.8517ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:01:37 | 200 |      1.3504ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:01:37 | 200 |     11.1733ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:02:27 | 200 |      1.5148ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:02:27 | 200 |      1.0313ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:02:27 | 200 |      2.8068ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/11/10 - 09:02:27 | 200 |      3.7677ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/11/10 - 09:02:54 | 200 |      1.3564ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:02:54 | 200 |       934.3µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:02:58 | 200 |      1.2211ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:02:58 | 200 |       856.4µs |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/11/10 - 09:03:01 | 200 |      1.3147ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:03:06 | 200 |      1.8185ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:03:06 | 200 |      1.7685ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:03:06 | 200 |      9.0522ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:03:06 | 200 |      1.2354ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:03:06 | 200 |      3.3374ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:03:06 | 200 |      2.2683ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:03:06 | 200 |      1.3836ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:03:06 | 200 |      1.8863ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:03:06 | 200 |      1.7793ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:03:06 | 200 |     10.4031ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:03:18 | 200 |      2.1415ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:03:18 | 200 |      9.1621ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:03:18 | 200 |      4.0815ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:03:18 | 200 |       10.87ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:03:18 | 200 |       1.156ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:03:18 | 200 |      1.9101ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:03:18 | 200 |      2.2271ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 09:03:21 | 200 |      3.9407ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:03:21 | 200 |      1.6346ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:03:22 | 200 |      2.7918ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:03:22 | 200 |     10.7615ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:03:25 | 200 |      4.1726ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/11/10 - 09:03:25 | 200 |      4.6791ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/11/10 - 09:03:29 | 200 |      1.6883ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:03:29 | 200 |      1.0304ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:03:31 | 200 |      1.8882ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:03:31 | 200 |      1.6221ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:03:31 | 200 |      1.1568ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:03:31 | 200 |      8.5544ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:03:31 | 200 |      3.0975ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:03:31 | 200 |      2.3206ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:03:31 | 200 |      1.7544ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:03:31 | 200 |      1.4089ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:03:31 | 200 |      2.4486ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:03:31 | 200 |     10.2651ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:06:55 | 200 |      1.5332ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:06:55 | 200 |      2.5658ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:06:55 | 200 |     10.5623ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:06:55 | 200 |     10.5624ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:06:55 | 200 |      1.9473ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:06:55 | 200 |      1.3855ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:06:55 | 200 |      2.1802ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 09:08:36 | 200 |      1.1695ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:08:36 | 200 |      1.9329ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:08:36 | 200 |      5.2044ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:08:36 | 200 |     11.5002ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:09:24 | 200 |      5.0236ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/11/10 - 09:09:24 | 200 |      5.0236ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/11/10 - 09:10:28 | 200 |      2.5858ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:10:28 | 200 |      1.2514ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:10:31 | 200 |       504.8µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:10:31 | 200 |       793.8µs |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/11/10 - 09:10:32 | 200 |      1.5697ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:10:34 | 200 |        3.43ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/11/10 - 09:10:34 | 200 |        3.43ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/11/10 - 09:10:34 | 200 |      3.1837ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:10:34 | 200 |      2.0154ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:10:34 | 200 |      1.8982ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:10:34 | 200 |     10.8071ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:10:36 | 200 |      2.4773ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:10:36 | 200 |       8.677ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:10:36 | 200 |      2.0778ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:10:36 | 200 |      8.7139ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:10:36 | 200 |      1.7821ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:10:36 | 200 |      1.6283ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:10:36 | 200 |      1.6283ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 09:15:00 | 200 |      1.6909ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:00 | 200 |      2.9066ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:15:00 | 200 |      2.0297ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:15:00 | 200 |      3.7398ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:15:00 | 200 |       706.8µs |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:00 | 200 |      4.5052ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:15:00 | 200 |     13.0172ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:15:00 | 200 |      1.9282ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:15:00 | 200 |      2.0555ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:15:00 | 200 |     11.8509ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:15:01 | 200 |      2.9163ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:15:01 | 200 |      8.7836ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:15:01 | 200 |      1.2361ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:15:01 | 200 |      9.8815ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:15:01 | 200 |      1.9903ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:15:01 | 200 |      1.5201ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:01 | 200 |      2.7303ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 09:15:01 | 200 |       2.557ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:15:01 | 200 |      2.6741ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:15:01 | 200 |      1.1504ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:01 | 200 |     10.0137ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:15:02 | 200 |      2.6816ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/11/10 - 09:15:02 | 200 |      2.6816ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/11/10 - 09:15:02 | 200 |       1.596ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:15:02 | 200 |      1.1401ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:15:03 | 200 |      1.3025ms |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/11/10 - 09:15:03 | 200 |      1.3025ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:15:03 | 200 |      1.8703ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:03 | 200 |      1.0822ms |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/11/10 - 09:15:03 | 200 |      1.5874ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:15:04 | 200 |       1.828ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:15:04 | 200 |      1.5665ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:15:04 | 200 |      2.5501ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/11/10 - 09:15:04 | 200 |      2.5501ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      2.5235ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      2.0483ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      1.9434ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:05 | 200 |     10.3461ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      3.6148ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      1.2719ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:15:05 | 200 |       8.694ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      9.9947ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      4.8459ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      2.7167ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      3.0242ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      2.2899ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      2.4621ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      1.0185ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:05 | 200 |     10.5881ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      2.4618ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      1.9791ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      1.2666ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:05 | 200 |       1.073ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      1.6129ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:15:05 | 200 |      7.5335ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:15:21 | 200 |      3.8358ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/10 - 09:15:21 | 200 |      5.9237ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/10 - 09:15:21 | 200 |     12.1969ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/10 - 09:15:21 | 200 |     11.3699ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/10 - 09:15:21 | 200 |      1.2482ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/10 - 09:15:21 | 200 |      1.8665ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/10 - 09:15:21 | 200 |      1.7757ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080

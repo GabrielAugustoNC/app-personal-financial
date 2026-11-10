@@ -163,7 +163,7 @@ export function RelatorioPage() {
       <header className={styles.header}>
         <div>
           <h1 className={styles.title} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <FileDown size={20} style={{ color: 'var(--color-accent-light)' }} />
+            <FileDown size={20} style={{ color: '#FBBF24' }} />
             Relatório Anual
           </h1>
           <p className={styles.subtitle}>Visão consolidada do ano fiscal</p>
@@ -289,24 +289,24 @@ export function RelatorioPage() {
               <span className={`${styles.kpiValue} mono`}>{report.savings_rate}%</span>
               <span className={styles.kpiSub}>do total de receitas</span>
             </div>
-          </div>
 
-          {/* Meses Positivos vs Negativos */}
-          <div className={styles.card}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 className={styles.cardTitle}>Meses Positivos vs Negativos</h2>
-              <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-                {report.positive_months} positivos · {report.negative_months} negativos
-              </span>
-            </div>
-            <div className={styles.posNegIndicator}>
-              <span className={styles.posNegLabel}>{report.positive_months} ✓</span>
-              <div className={styles.posNegBar}>
-                <div className={styles.posNegFill} style={{
-                  width: `${Math.round((report.positive_months / (report.positive_months + report.negative_months || 1)) * 100)}%`
-                }} />
+            {/* Meses Positivos vs Negativos — dentro do grid, ocupa linha completa */}
+            <div className={styles.card} style={{ gridColumn: '1 / -1' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <h2 className={styles.cardTitle}>Meses Positivos vs Negativos</h2>
+                <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
+                  {report.positive_months} positivos · {report.negative_months} negativos
+                </span>
               </div>
-              <span className={styles.posNegLabel}>{report.negative_months} ✗</span>
+              <div className={styles.posNegIndicator}>
+                <span className={styles.posNegLabel}>{report.positive_months} ✓</span>
+                <div className={styles.posNegBar}>
+                  <div className={styles.posNegFill} style={{
+                    width: `${Math.round((report.positive_months / (report.positive_months + report.negative_months || 1)) * 100)}%`
+                  }} />
+                </div>
+                <span className={styles.posNegLabel}>{report.negative_months} ✗</span>
+              </div>
             </div>
           </div>
 

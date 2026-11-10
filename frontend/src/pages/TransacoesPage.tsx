@@ -20,7 +20,6 @@ import type { TransactionComparison } from '@/types/analytics';
 import type { MonthSelection }    from '@/types/wallet';
 import { useTransactions } from '@/hooks/useTransactions';
 import { useCategories }          from '@/hooks/useCategories';
-import { useAnalytics }           from '@/hooks/useAnalytics';
 import { TransactionForm }        from '@/components/TransactionForm/TransactionForm';
 import { CardDetailModal }        from '@/components/CardDetailModal/CardDetailModal';
 import { formatCurrency }         from '@/utils/format';
@@ -266,9 +265,52 @@ export function TransacoesPage() {
       await createTransaction(input as CreateTransactionInput);
   }
 
-  // Comparativo
-  const { overview } = useAnalytics();
-  const comparison: TransactionComparison[] = overview.data?.month_comparison ?? [];
+  // Comparativo calculado localmente — responde ao mês/ano selecionado
+  // Compara o mês selecionado com o mês imediatamente anterior
+  const comparison: TransactionComparison[] = useMemo(() => {
+    const prevMonth = selectedMonth === 0 ? 11 : selectedMonth - 1;
+    const prevYear  = selectedMonth === 0 ? selectedYear - 1 : selectedYear;
+
+    const currentTxs = allTransactions.filter(t => {
+      const d = new Date(t.date);
+      return d.getFullYear() === selectedYear && d.getMonth() === selectedMonth;
+    });
+    const prevTxs = allTransactions.filter(t => {
+      const d = new Date(t.date);
+      return d.getFullYear() === prevYear && d.getMonth() === prevMonth;
+    });
+
+    // Agrupa por título+tipo
+    const groups = new Map<string, { type: string; category: string; current: number; last: number }>();
+    for (const t of currentTxs) {
+      const key = `${t.type}::${t.title}`;
+      const cur = groups.get(key) ?? { type: t.type, category: t.category, current: 0, last: 0 };
+      groups.set(key, { ...cur, current: cur.current + t.amount });
+    }
+    for (const t of prevTxs) {
+      const key = `${t.type}::${t.title}`;
+      const cur = groups.get(key) ?? { type: t.type, category: t.category, current: 0, last: 0 };
+      groups.set(key, { ...cur, last: cur.last + t.amount });
+    }
+
+    return [...groups.entries()].map(([key, v]) => {
+      const title   = key.split('::').slice(1).join('::');
+      const diff    = v.current - v.last;
+      const diffPct = v.last > 0 ? Math.round((diff / v.last) * 100) : 0;
+      const trend   = Math.abs(diffPct) <= 5 ? 'stable' : diff > 0 ? 'up' : 'down';
+      return {
+        title,
+        type    : v.type as 'income' | 'expense',
+        category: v.category,
+        current_month: Math.round(v.current * 100) / 100,
+        last_month   : Math.round(v.last * 100) / 100,
+        diff         : Math.round(diff * 100) / 100,
+        diff_pct     : diffPct,
+        trend        : trend as 'up' | 'down' | 'stable',
+      };
+    });
+  }, [allTransactions, selectedYear, selectedMonth]);
+
   const expenseComparisons = comparison.filter(c => c.type === 'expense');
   const incomeComparisons  = comparison.filter(c => c.type === 'income');
 
@@ -279,6 +321,7 @@ export function TransacoesPage() {
       <header className={styles.header}>
         <div className={styles.headerLeft}>
           <h1 className={styles.title} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Receipt size={22} style={{ color: '#60A5FA', flexShrink: 0 }} />
             Transações
           </h1>
           <p className={styles.subtitle}>
@@ -460,7 +503,7 @@ export function TransacoesPage() {
             <span className={styles.compColLabel}>Comparativo vs mês ant.</span>
           </div>
 
-          {overview.status === 'loading' ? (
+          {isLoading ? (
             <div className={styles.compColBody}>
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="skeleton" style={{ height: 48, borderRadius: 8, margin: '0 16px' }} />

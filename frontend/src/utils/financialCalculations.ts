@@ -226,21 +226,20 @@ export function getAvailableMonths(transactions: Transaction[], year: number): n
 }
 
 /**
- * Returns a MonthSelection defaulting to the most recent month that has transaction data.
- * Falls back to the current month if no transactions exist.
+ * Returns a MonthSelection defaulting to ALL months of the most recent year with data.
+ * Falls back to all months of the current year if no transactions exist.
  */
 export function getDefaultMonthSelection(transactions: Transaction[]): MonthSelection {
   if (transactions.length === 0) {
     const now = new Date();
-    return { year: now.getFullYear(), months: [now.getMonth()] };
+    // Retorna todos os meses do ano atual como padrão
+    return { year: now.getFullYear(), months: Array.from({ length: 12 }, (_, i) => i) };
   }
-  // Find the transaction with the latest date
-  let latest = new Date(transactions[0].date);
-  for (const t of transactions) {
-    const d = new Date(t.date);
-    if (d > latest) latest = d;
-  }
-  return { year: latest.getFullYear(), months: [latest.getMonth()] };
+  // Encontra o ano mais recente com dados
+  const years = getAvailableYears(transactions); // já ordenado decrescente
+  const latestYear = years[0];
+  const months = getAvailableMonths(transactions, latestYear);
+  return { year: latestYear, months };
 }
 
 /**

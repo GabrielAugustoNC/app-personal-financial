@@ -1059,7 +1059,10 @@ export function QuitacaoPage() {
       {/* ── Header ── */}
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Quitação Antecipada</h1>
+          <h1 className={styles.title} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Zap size={22} style={{ color: '#FB923C', flexShrink: 0 }} />
+            Quitação Antecipada
+          </h1>
           <p className={styles.subtitle}>
             Selecione um compromisso, informe a cotação de quitação do banco e
             veja em qual mês seu saldo projetado cobre o valor.

@@ -33,10 +33,10 @@ import {
   RadialBarChart, RadialBar,
 } from 'recharts';
 import {
-  TrendingUp, TrendingDown, Minus,
+  Minus,
   AlertTriangle, AlertCircle, Info,
   ArrowUpRight, ArrowDownRight,
-  Sparkles, FileDown,
+  Sparkles, FileDown, BarChart2,
 } from 'lucide-react';
 
 // ---- Paleta de cores para gráficos ----
@@ -94,12 +94,7 @@ function ProjectionCard({ proj }: { proj: BalanceProjection }) {
         <span className={`${styles.projValue} mono ${isNegative ? styles.valueNegative : styles.valuePositive}`}>
           {formatCurrency(proj.estimated_balance)}
         </span>
-        {proj.trend_pct !== 0 && (
-          <span className={`${styles.projTrendBadge} ${isNegative ? styles.badgeNegative : styles.badgePositive}`}>
-            {isNegative ? <TrendingDown size={12} /> : <TrendingUp size={12} />}
-            {Math.abs(proj.trend_pct)}%
-          </span>
-        )}
+        {/* Badge de tendência removido — percentual confuso, valor já fala por si */}
       </div>
 
       <div className={styles.projBreakdown}>
@@ -154,8 +149,9 @@ function AttentionList({ points }: { points: AttentionPoint[] }) {
 }
 
 function ComparisonTable({ items }: { items: TransactionComparison[] }) {
-  const expenses = items.filter(i => i.type === 'expense');
-  const incomes  = items.filter(i => i.type === 'income');
+  // Exibe apenas itens com variação real — oculta os estáveis
+  const expenses = items.filter(i => i.type === 'expense' && i.trend !== 'stable' && i.diff_pct !== 0);
+  const incomes  = items.filter(i => i.type === 'income'  && i.trend !== 'stable' && i.diff_pct !== 0);
 
   function renderGroup(list: TransactionComparison[], label: string) {
     if (list.length === 0) return null;
@@ -224,11 +220,13 @@ export function AnalyticsDashboard() {
     () => getDefaultMonthSelection([])
   );
 
+  const [defaultApplied, setDefaultApplied] = useState(false);
   useEffect(() => {
-    if (allTransactions.length > 0 && monthSelection.months.length === 0) {
+    if (allTransactions.length > 0 && !defaultApplied) {
       setMonthSelection(getDefaultMonthSelection(allTransactions));
+      setDefaultApplied(true);
     }
-  }, [allTransactions]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [allTransactions, defaultApplied]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- Data filtrada pelo MonthSelector ----
   const filteredTxs = filterByMonthSelection(allTransactions, monthSelection);
@@ -402,7 +400,10 @@ export function AnalyticsDashboard() {
       />
       <header className={styles.header}>
         <div>
-          <h1 className={styles.pageTitle}>Analytics</h1>
+          <h1 className={styles.pageTitle} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <BarChart2 size={22} style={{ color: '#34D399', flexShrink: 0 }} />
+            Analytics
+          </h1>
           <p className={styles.pageSubtitle}>
             {monthSelection.months.length === 0
               ? 'Nenhum período selecionado'

@@ -453,7 +453,10 @@ export function CompromissosPage() {
       {/* Header */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <h1 className={styles.title}>Compromissos</h1>
+          <h1 className={styles.title} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <Landmark size={22} style={{ color: '#F87171', flexShrink: 0 }} />
+            Compromissos
+          </h1>
           <p className={styles.subtitle}>Dívidas, financiamentos e parcelamentos de longo prazo</p>
           {urgentCount > 0 && (
             <div className={styles.alertBanner}>

@@ -11,7 +11,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Legend,
 } from 'recharts';
-import { FileDown, TrendingUp, TrendingDown, Calendar, Target } from 'lucide-react';
+import { FileDown, TrendingUp, TrendingDown, Calendar, Target, FileText } from 'lucide-react';
 import styles from './RelatorioPage.module.scss';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -162,7 +162,10 @@ export function RelatorioPage() {
       {/* Header */}
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Relatório Anual</h1>
+          <h1 className={styles.title} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <FileText size={22} style={{ color: '#FBBF24', flexShrink: 0 }} />
+            Relatório Anual
+          </h1>
           <p className={styles.subtitle}>Visão consolidada do ano fiscal</p>
         </div>
         <div className={styles.headerActions}>

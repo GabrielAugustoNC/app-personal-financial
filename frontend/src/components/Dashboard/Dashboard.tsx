@@ -38,7 +38,7 @@ import { formatCurrency } from '@/utils/format';
 import styles from './Dashboard.module.scss';
 import {
   Plus, SlidersHorizontal, X, RotateCcw,
-  ArrowDownCircle, ArrowUpCircle, List,
+  ArrowDownCircle, ArrowUpCircle, List, LayoutDashboard,
 } from 'lucide-react';
 import { KpiCard }           from './KpiCard';
 import { CashFlowChart }     from './CashFlowChart';
@@ -137,12 +137,14 @@ export function Dashboard() {
     () => getDefaultMonthSelection([])
   );
 
-  // Auto-select the last month with data once transactions load
+  // Auto-select all available months of the most recent year once transactions load
+  const [defaultApplied, setDefaultApplied] = useState(false);
   useEffect(() => {
-    if (allTransactions.length > 0 && monthSelection.months.length === 0) {
+    if (allTransactions.length > 0 && !defaultApplied) {
       setMonthSelection(getDefaultMonthSelection(allTransactions));
+      setDefaultApplied(true);
     }
-  }, [allTransactions]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [allTransactions, defaultApplied]);
 
   // Cálculo de sparklines (7 pontos, dos últimos 7 dias)
   const sparkIncome  = useMemo(() => calcSparkline(allTransactions, 'income'),  [allTransactions]);
@@ -230,7 +232,10 @@ export function Dashboard() {
       {/* ── Header ─────────────────────────────────────────── */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <h1 className={styles.pageTitle}>Dashboard</h1>
+          <h1 className={styles.pageTitle} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <LayoutDashboard size={22} style={{ color: '#A78BFA', flexShrink: 0 }} />
+            Dashboard
+          </h1>
           <p className={styles.pageSubtitle}>
             {isLoading ? 'Carregando...' : `${totalItems} transações no período`}
           </p>
@@ -371,7 +376,13 @@ export function Dashboard() {
       {/* ── S2: Gráfico de fluxo de caixa (full width) ─────── */}
       <CashFlowChart transactions={allTransactions} selection={monthSelection} />
 
-      {/* ── S3: Conteúdo principal — 2 colunas ─────────────── */}
+      {/* ── S3: Calendário financeiro — logo abaixo do fluxo de caixa ── */}
+      <FinancialCalendar
+        transactions={allTransactions}
+        commitments={commitments}
+      />
+
+      {/* ── S4: Conteúdo principal — 2 colunas ─────────────── */}
       <div className={styles.contentGrid}>
 
         {/* Coluna esquerda — donut de categorias + waterfall */}
@@ -398,12 +409,6 @@ export function Dashboard() {
           />
         </div>
       </div>
-
-      {/* ── S4: Calendário financeiro (full width) ─────────── */}
-      <FinancialCalendar
-        transactions={allTransactions}
-        commitments={commitments}
-      />
 
       {/* ── Modais ─────────────────────────────────────────── */}
       {modalMode && (

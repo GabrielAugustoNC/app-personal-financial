@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useCategories } from '@/hooks/useCategories';
 import { categoryService } from '@/services/categoryService';
 import type { CategoryType } from '@/types/category';
-import { Plus, Trash2, Tag, Check, X, Smile, Pencil } from 'lucide-react';
+import { Plus, Trash2, Tag, Check, X, Smile, Pencil, Settings } from 'lucide-react';
 import { ICON_BANK, getCategoryIconById } from '@/utils/categoryIcons';
 import type { IconBankEntry } from '@/utils/categoryIcons';
 
@@ -315,6 +315,9 @@ export function SettingsPage() {
           color: 'var(--color-text-primary)', margin: 0,
           display: 'flex', alignItems: 'center', gap: 10,
         }}>
+          <span style={{ color: '#94A3B8', display: 'flex', alignItems: 'center' }}>
+            <Settings size={22} />
+          </span>
           Configurações
         </h1>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: 4 }}>

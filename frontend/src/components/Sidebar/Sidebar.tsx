@@ -23,13 +23,13 @@ interface NavItem {
 
 // Lista de itens de navegação — extensível para novas telas.
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard',     view: 'dashboard',   icon: <LayoutDashboard size={16} /> },
-  { label: 'Analytics',     view: 'analytics',   icon: <BarChart2 size={16} /> },
-  { label: 'Transações',    view: 'transacoes',  icon: <Receipt  size={16} /> },
-  { label: 'Relatório',     view: 'relatorio',   icon: <FileText  size={16} /> },
-  { label: 'Compromissos',  view: 'compromissos',icon: <Landmark  size={16} /> },
-  { label: 'Quitação',      view: 'quitacao',    icon: <Zap      size={16} /> },
-  { label: 'Configurações', view: 'settings',    icon: <Settings  size={16} /> },
+  { label: 'Dashboard',     view: 'dashboard',    icon: <LayoutDashboard size={16} style={{ color: '#A78BFA' }} /> },
+  { label: 'Analytics',     view: 'analytics',    icon: <BarChart2       size={16} style={{ color: '#34D399' }} /> },
+  { label: 'Transações',    view: 'transacoes',   icon: <Receipt         size={16} style={{ color: '#60A5FA' }} /> },
+  { label: 'Relatório',     view: 'relatorio',    icon: <FileText        size={16} style={{ color: '#FBBF24' }} /> },
+  { label: 'Compromissos',  view: 'compromissos', icon: <Landmark        size={16} style={{ color: '#F87171' }} /> },
+  { label: 'Quitação',      view: 'quitacao',     icon: <Zap             size={16} style={{ color: '#FB923C' }} /> },
+  { label: 'Configurações', view: 'settings',     icon: <Settings        size={16} style={{ color: '#94A3B8' }} /> },
 ];
 
 // ThemeToggle — botão de alternância entre tema dark e light.
