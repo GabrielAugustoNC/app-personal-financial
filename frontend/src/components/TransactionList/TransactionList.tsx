@@ -8,6 +8,7 @@ import type { Transaction } from '@/types';
 import { formatCurrency, formatDate } from '@/utils/format';
 import styles from './TransactionList.module.scss';
 import { Trash2, Pencil, CreditCard, RefreshCw } from 'lucide-react';
+import { getCategoryIcon } from '@/utils/categoryIcons';
 
 interface TransactionListProps {
   transactions      : Transaction[];
@@ -122,7 +123,27 @@ export function TransactionList({
     <div className={`${styles.container} scrollable`}>
       {transactions.map(transaction => (
         <div key={transaction.id} className={`${styles.row} ${styles[transaction.type]} fade-in`}>
-          <div className={styles.dot} />
+          {/* Ícone da categoria no lugar do dot */}
+          <div
+            className={styles.dot}
+            style={{
+              display        : 'flex',
+              alignItems     : 'center',
+              justifyContent : 'center',
+              width          : 30,
+              height         : 30,
+              borderRadius   : 8,
+              flexShrink     : 0,
+              background     : transaction.type === 'expense'
+                ? 'var(--color-expense-bg)'
+                : 'var(--color-income-bg)',
+              color          : transaction.type === 'expense'
+                ? 'var(--color-expense)'
+                : 'var(--color-income)',
+            }}
+          >
+            {getCategoryIcon(transaction.category, transaction.type, 13)}
+          </div>
 
           <div className={styles.info}>
             <div className={styles.titleRow}>

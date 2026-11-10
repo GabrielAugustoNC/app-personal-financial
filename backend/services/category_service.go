@@ -35,27 +35,36 @@ func (s *categoryService) Create(ctx context.Context, userID primitive.ObjectID,
 		UserID: userID,
 		Name:   input.Name,
 		Type:   models.CategoryType(input.Type),
+		Icon:   input.Icon,
 	}
 	return s.repository.Create(ctx, cat)
 }
 
 func (s *categoryService) Delete(ctx context.Context, userID primitive.ObjectID, id string) error {
 	objID, err := primitive.ObjectIDFromHex(id)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	return s.repository.Delete(ctx, objID)
 }
 
 func (s *categoryService) EnsureDefaults(ctx context.Context, userID primitive.ObjectID) error {
 	existing, err := s.repository.FindAll(ctx, bson.M{"user_id": userID})
-	if err != nil { return err }
-	if len(existing) > 0 { return nil }
+	if err != nil {
+		return err
+	}
+	if len(existing) > 0 {
+		return nil
+	}
 	for _, def := range defaultCategories {
 		cat := &models.Category{
 			UserID: userID,
 			Name:   def.Name,
 			Type:   models.CategoryType(def.Type),
 		}
-		if _, err := s.repository.Create(ctx, cat); err != nil { return err }
+		if _, err := s.repository.Create(ctx, cat); err != nil {
+			return err
+		}
 	}
 	return nil
 }

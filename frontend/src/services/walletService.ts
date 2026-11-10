@@ -1,11 +1,11 @@
 // ============================================================
 // WalletService — camada de acesso à API da carteira do usuário.
-// Encapsula as chamadas GET e PUT ao endpoint /wallet.
+// Encapsula as chamadas GET, PUT e GET /history ao endpoint /wallet.
 // A carteira é um documento singleton — sempre existe exatamente um registro.
 // Analogia Angular: @Injectable({ providedIn: 'root' }) WalletService
 // ============================================================
 
-import type { Wallet, UpdateWalletInput } from '@/types/wallet';
+import type { Wallet, UpdateWalletInput, WalletHistoryPoint } from '@/types/wallet';
 import type { ApiResponse } from '@/types';
 import apiClient from './api';
 
@@ -28,6 +28,16 @@ class WalletService {
     const response = await apiClient.put<ApiResponse<Wallet>>(this.endpoint, input);
     if (!response.data.data) throw new Error('Erro ao atualizar carteira');
     return response.data.data;
+  }
+
+  // Busca a série temporal de saldos mensais para o ano informado.
+  // Usado pelo gráfico de evolução anual da carteira no analytics.
+  async getHistory(year: number): Promise<WalletHistoryPoint[]> {
+    const response = await apiClient.get<ApiResponse<WalletHistoryPoint[]>>(
+      `${this.endpoint}/history`,
+      { params: { year } }
+    );
+    return response.data.data ?? [];
   }
 }
 

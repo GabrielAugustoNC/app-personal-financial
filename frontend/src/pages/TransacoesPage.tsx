@@ -27,35 +27,15 @@ import { formatCurrency }         from '@/utils/format';
 import {
   filterByMonthSelection,
 } from '@/utils/financialCalculations';
-import {
-  ShoppingCart, Car, Home, Heart, BookOpen, Gamepad2,
-  Shirt, Tv, CreditCard, Landmark, DollarSign, Briefcase,
-  Gift, TrendingUp, HelpCircle, Receipt,
-} from 'lucide-react';
+import { Receipt } from 'lucide-react';
 import styles from './TransacoesPage.module.scss';
 import {
   Plus, SlidersHorizontal, X, RotateCcw,
   ArrowUpRight, ArrowDownRight, Minus,
   ChevronLeft, ChevronRight,
+  TrendingUp, TrendingDown, Wallet, ListChecks,
 } from 'lucide-react';
-
-// ── Ícones de categoria ────────────────────────────────────
-const CATEGORY_ICON: Record<string, React.ReactNode> = {
-  'Alimentação'       : <ShoppingCart size={14} />,
-  'Transporte'        : <Car size={14} />,
-  'Moradia'           : <Home size={14} />,
-  'Saúde'             : <Heart size={14} />,
-  'Educação'          : <BookOpen size={14} />,
-  'Lazer'             : <Gamepad2 size={14} />,
-  'Vestuário'         : <Shirt size={14} />,
-  'Assinaturas'       : <Tv size={14} />,
-  'Cartão de Crédito' : <CreditCard size={14} />,
-  'Empréstimos'       : <Landmark size={14} />,
-  'Salário'           : <DollarSign size={14} />,
-  'Freelance'         : <Briefcase size={14} />,
-  'Presente'          : <Gift size={14} />,
-  'Investimentos'     : <TrendingUp size={14} />,
-};
+import { getCategoryIcon } from '@/utils/categoryIcons';
 const isCardCategory = (c: string) =>
   c.toLowerCase().startsWith('cartão de crédito') ||
   c.toLowerCase().startsWith('cartao de credito');
@@ -116,7 +96,7 @@ function TransactionRow({
   return (
     <div className={styles.txRow} onClick={() => onEdit?.(tx)}>
       <div className={styles.txIconWrap}>
-        {CATEGORY_ICON[tx.category] ?? <HelpCircle size={14} />}
+        {getCategoryIcon(tx.category, tx.type, 14)}
       </div>
       <div className={styles.txInfo}>
         <span className={styles.txTitle}>{tx.title}</span>
@@ -158,12 +138,14 @@ function TransactionColumn({
   const color    = isIncome ? 'var(--color-income)' : 'var(--color-expense)';
   const bgColor  = isIncome ? 'rgba(16,185,129,0.06)' : 'rgba(255,92,77,0.06)';
   const border   = isIncome ? 'rgba(16,185,129,0.18)' : 'rgba(255,92,77,0.18)';
+  const ColIcon  = isIncome ? TrendingUp : TrendingDown;
 
   return (
     <div className={styles.txCol} style={{ borderColor: border }}>
       {/* Cabeçalho da coluna */}
       <div className={styles.colHeader} style={{ background: bgColor }}>
         <div className={styles.colHeaderLeft}>
+          <ColIcon size={14} style={{ color }} />
           <span className={styles.colLabel} style={{ color }}>{label}</span>
           <span className={styles.colCount}>{transactions.length} {transactions.length === 1 ? 'item' : 'itens'}</span>
         </div>
@@ -296,7 +278,9 @@ export function TransacoesPage() {
       {/* ── Header ─────────────────────────────────────────── */}
       <header className={styles.header}>
         <div className={styles.headerLeft}>
-          <h1 className={styles.title}>Transações</h1>
+          <h1 className={styles.title} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            Transações
+          </h1>
           <p className={styles.subtitle}>
             {isLoading
               ? 'Carregando...'
@@ -420,22 +404,34 @@ export function TransacoesPage() {
       {/* ── KPI Strip ──────────────────────────────────────── */}
       <div className={styles.kpiStrip}>
         <div className={`${styles.kpiCard} ${styles.kpiIncome}`}>
-          <span className={styles.kpiLabel}>Receitas</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <TrendingUp size={14} style={{ color: 'var(--color-income)', opacity: 0.8 }} />
+            <span className={styles.kpiLabel}>Receitas</span>
+          </div>
           <span className={`${styles.kpiValue} mono`}>{formatCurrency(totalIncome)}</span>
           <span className={styles.kpiSub}>{incomes.length} lançamentos</span>
         </div>
         <div className={`${styles.kpiCard} ${styles.kpiExpense}`}>
-          <span className={styles.kpiLabel}>Despesas</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <TrendingDown size={14} style={{ color: 'var(--color-expense)', opacity: 0.8 }} />
+            <span className={styles.kpiLabel}>Despesas</span>
+          </div>
           <span className={`${styles.kpiValue} mono`}>{formatCurrency(totalExpenses)}</span>
           <span className={styles.kpiSub}>{expenses.length} lançamentos</span>
         </div>
         <div className={`${styles.kpiCard} ${balance >= 0 ? styles.kpiBalance : styles.kpiNegative}`}>
-          <span className={styles.kpiLabel}>Saldo do Mês</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <Wallet size={14} style={{ color: balance >= 0 ? 'var(--color-income)' : 'var(--color-expense)', opacity: 0.8 }} />
+            <span className={styles.kpiLabel}>Saldo do Mês</span>
+          </div>
           <span className={`${styles.kpiValue} mono`}>{formatCurrency(balance)}</span>
-          <span className={styles.kpiSub}>{balance >= 0 ? 'Positivo' : 'Negativo'}</span>
+          <span className={styles.kpiSub}>{balance >= 0 ? 'Positivo ↑' : 'Negativo ↓'}</span>
         </div>
         <div className={styles.kpiCard}>
-          <span className={styles.kpiLabel}>Total de Lançamentos</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+            <ListChecks size={14} style={{ color: 'var(--color-accent-light)', opacity: 0.8 }} />
+            <span className={styles.kpiLabel}>Total de Lançamentos</span>
+          </div>
           <span className={`${styles.kpiValue} mono`}>{periodFiltered.length}</span>
           <span className={styles.kpiSub}>{MONTH_FULL[selectedMonth]}</span>
         </div>

@@ -4,32 +4,13 @@
 // ============================================================
 
 import {
-  ShoppingCart, Car, Home, Heart, BookOpen, Gamepad2,
-  Shirt, Tv, CreditCard, Landmark, DollarSign, Briefcase,
-  Gift, TrendingUp, HelpCircle, ArrowRight, Receipt,
+  ArrowRight, Receipt,
 } from 'lucide-react';
 import type { Transaction } from '@/types/index';
 import { groupTransactions } from '@/utils/financialCalculations';
 import { formatCurrency }    from '@/utils/format';
 import styles from './TransactionGroup.module.scss';
-
-// Mapeamento categoria → ícone Lucide
-const CATEGORY_ICON: Record<string, React.ReactNode> = {
-  'Alimentação'       : <ShoppingCart size={15} />,
-  'Transporte'        : <Car size={15} />,
-  'Moradia'           : <Home size={15} />,
-  'Saúde'             : <Heart size={15} />,
-  'Educação'          : <BookOpen size={15} />,
-  'Lazer'             : <Gamepad2 size={15} />,
-  'Vestuário'         : <Shirt size={15} />,
-  'Assinaturas'       : <Tv size={15} />,
-  'Cartão de Crédito' : <CreditCard size={15} />,
-  'Empréstimos'       : <Landmark size={15} />,
-  'Salário'           : <DollarSign size={15} />,
-  'Freelance'         : <Briefcase size={15} />,
-  'Presente'          : <Gift size={15} />,
-  'Investimentos'     : <TrendingUp size={15} />,
-};
+import { getCategoryIcon } from '@/utils/categoryIcons';
 
 // Categorias que suportam detalhamento de fatura — usa startsWith para cobrir
 // variações como "Cartão de Crédito - Nubank", "Cartão de Crédito - Bradesco", etc.
@@ -37,10 +18,23 @@ const isCardCategory = (category: string) =>
   category.toLowerCase().startsWith('cartão de crédito') ||
   category.toLowerCase().startsWith('cartao de credito');
 
-function CategoryIcon({ category }: { category: string }) {
+function CategoryIcon({ category, type }: { category: string; type: 'income' | 'expense' }) {
   return (
-    <span className={styles.categoryIcon}>
-      {CATEGORY_ICON[category] ?? <HelpCircle size={15} />}
+    <span
+      className={styles.categoryIcon}
+      style={{
+        display        : 'flex',
+        alignItems     : 'center',
+        justifyContent : 'center',
+        width          : 30,
+        height         : 30,
+        borderRadius   : 8,
+        flexShrink     : 0,
+        background     : type === 'expense' ? 'var(--color-expense-bg)' : 'var(--color-income-bg)',
+        color          : type === 'expense' ? 'var(--color-expense)'    : 'var(--color-income)',
+      }}
+    >
+      {getCategoryIcon(category, type, 14)}
     </span>
   );
 }
@@ -100,7 +94,7 @@ export function TransactionGroup({
               <div key={tx.id} className={styles.item} onClick={() => onEdit?.(tx)}>
 
                 {/* Ícone da categoria */}
-                <CategoryIcon category={tx.category} />
+                <CategoryIcon category={tx.category} type={tx.type} />
 
                 {/* Info principal */}
                 <div className={styles.itemMeta}>

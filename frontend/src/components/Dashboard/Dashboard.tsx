@@ -43,7 +43,6 @@ import {
 import { KpiCard }           from './KpiCard';
 import { CashFlowChart }     from './CashFlowChart';
 import { CategoryDonut }     from './CategoryDonut';
-import { WaterfallChart }    from './WaterfallChart';
 import { FinancialCalendar } from './FinancialCalendar';
 import {
   TrendingUp, TrendingDown, Wallet, PiggyBank,
@@ -378,18 +377,13 @@ export function Dashboard() {
         {/* Coluna esquerda — donut de categorias + waterfall */}
         <div className={styles.leftCol}>
           <CategoryDonut transactions={periodFiltered} isLoading={isLoading} />
-          <div className={styles.premiumCard}>
-            <WaterfallChart
-              income={totalIncome}
-              expenses={totalExpenses}
-              balance={balance}
+          <div className={styles.insightWrapper}>
+            <InsightCard
+              overview={analyticsData ?? null}
+              transactions={allTransactions}
+              commitments={commitments}
             />
           </div>
-          <InsightCard
-            overview={analyticsData ?? null}
-            transactions={allTransactions}
-            commitments={commitments}
-          />
         </div>
 
         {/* Coluna direita — metas + compromissos */}

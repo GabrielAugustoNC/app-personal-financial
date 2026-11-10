@@ -11,7 +11,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Legend, Cell,
 } from 'recharts';
-import { FileDown, TrendingUp, TrendingDown, Calendar, Target, Award } from 'lucide-react';
+import { FileDown, TrendingUp, TrendingDown, Calendar, Target, Award, Wallet } from 'lucide-react';
 import styles from './RelatorioPage.module.scss';
 
 const CURRENT_YEAR = new Date().getFullYear();
@@ -162,7 +162,10 @@ export function RelatorioPage() {
       {/* Header */}
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Relatório Anual</h1>
+          <h1 className={styles.title} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <FileDown size={20} style={{ color: 'var(--color-accent-light)' }} />
+            Relatório Anual
+          </h1>
           <p className={styles.subtitle}>Visão consolidada do ano fiscal</p>
         </div>
         <div className={styles.headerActions}>
@@ -220,7 +223,7 @@ export function RelatorioPage() {
             <div className={`${styles.kpiCard} ${report.net_balance >= 0 ? styles.kpiBalance : styles.kpiNegative}`}>
               <div className={styles.kpiHeader}>
                 <span className={styles.kpiLabel}>Saldo Líquido</span>
-                <Target size={16} className={styles.kpiIcon} />
+                <Wallet size={16} className={styles.kpiIcon} />
               </div>
               <span className={`${styles.kpiValue} mono`}>{formatCurrency(report.net_balance)}</span>
               <span className={styles.kpiSub}>Taxa de poupança: {report.savings_rate}%</span>

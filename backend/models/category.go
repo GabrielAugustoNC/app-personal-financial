@@ -24,6 +24,7 @@ type Category struct {
 	UserID    primitive.ObjectID `json:"user_id"    bson:"user_id"`
 	Name      string             `json:"name"       bson:"name"`
 	Type      CategoryType       `json:"type"       bson:"type"`
+	Icon      string             `json:"icon"       bson:"icon,omitempty"`  // id do ícone (ex: "shopping-cart")
 	CreatedAt time.Time          `json:"created_at" bson:"created_at"`
 }
 
@@ -31,4 +32,5 @@ type Category struct {
 type CreateCategoryInput struct {
 	Name string       `json:"name" binding:"required,min=2,max=60"`
 	Type CategoryType `json:"type" binding:"required,oneof=income expense"`
+	Icon string       `json:"icon"`  // opcional — id do ícone selecionado pelo usuário
 }

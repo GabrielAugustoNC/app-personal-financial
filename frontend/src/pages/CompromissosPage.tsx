@@ -8,6 +8,7 @@ import { formatCurrency }    from '@/utils/format';
 import {
   Plus, CheckCircle2, RotateCcw, Pencil, Trash2,
   X, Check, AlertCircle, AlertTriangle, Clock,
+  TrendingDown, Wallet, Landmark, Award,
 } from 'lucide-react';
 import styles from './CompromissosPage.module.scss';
 
@@ -476,6 +477,7 @@ export function CompromissosPage() {
             color : 'var(--color-expense)',
             bg    : 'var(--color-expense-bg)',
             border: 'var(--color-expense-border)',
+            icon  : <TrendingDown size={15} />,
           },
           {
             label : 'Custo mensal',
@@ -484,6 +486,7 @@ export function CompromissosPage() {
             color : '#F59E0B',
             bg    : 'rgba(245,158,11,0.08)',
             border: 'rgba(245,158,11,0.2)',
+            icon  : <Wallet size={15} />,
           },
           {
             label : 'Em andamento',
@@ -492,6 +495,7 @@ export function CompromissosPage() {
             color : 'var(--color-accent-light)',
             bg    : 'var(--color-accent-dim)',
             border: 'var(--color-border-active)',
+            icon  : <Landmark size={15} />,
           },
           {
             label : 'Quitados',
@@ -500,6 +504,7 @@ export function CompromissosPage() {
             color : 'var(--color-income)',
             bg    : 'var(--color-income-bg)',
             border: 'var(--color-income-border)',
+            icon  : <Award size={15} />,
           },
         ].map(kpi => (
           <div
@@ -507,7 +512,10 @@ export function CompromissosPage() {
             className={styles.kpiCard}
             style={{ background: kpi.bg, border: `1px solid ${kpi.border}` }}
           >
-            <p className={styles.kpiLabel}>{kpi.label}</p>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+              <p className={styles.kpiLabel}>{kpi.label}</p>
+              <span style={{ color: kpi.color, opacity: 0.7 }}>{kpi.icon}</span>
+            </div>
             <p className={styles.kpiValue} style={{ color: kpi.color }}>{kpi.value}</p>
             <p className={styles.kpiSub}>{kpi.sub}</p>
           </div>

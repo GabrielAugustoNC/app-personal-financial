@@ -23,6 +23,7 @@ import { AnalyticsKpiStrip } from './AnalyticsKpiStrip';
 import { TopItemsList }      from './TopItemsList';
 import type { TopItem }      from './TopItemsList';
 import { WaterfallChart }    from '@/components/Dashboard/WaterfallChart';
+import { WalletEvolutionChart } from './WalletEvolutionChart';
 import {
   BarChart, Bar, Cell,
   PieChart, Pie, Tooltip as PieTooltip,
@@ -542,6 +543,12 @@ export function AnalyticsDashboard() {
               />
             </LineChart>
           </ResponsiveContainer>}
+        </div>
+
+        {/* Evolução da carteira — série temporal de saldos cadastrados manualmente */}
+        <div className={`${styles.card} ${styles.spanFull}`}>
+          <span className={styles.sectionLabel}>Evolução da carteira — {monthSelection.year}</span>
+          <WalletEvolutionChart year={monthSelection.year} />
         </div>
 
         {/* Radial — savings rate */}

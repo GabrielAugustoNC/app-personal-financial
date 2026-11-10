@@ -1,10 +1,12 @@
-// Repositório da carteira — implementa o acesso ao documento singleton na collection "settings".
+// Repositório da carteira — implementa o acesso ao documento singleton na collection "settings"
+// e ao histórico de alterações em "wallet_history".
 // O padrão upsert garante que sempre exista exatamente um documento com type="wallet".
 // Analogia .NET: class WalletRepository : IWalletRepository com FindOneAndUpdate
 package repositories
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/user/financas-api/interfaces"
@@ -16,16 +18,19 @@ import (
 )
 
 // MongoWalletRepository implementa interfaces.WalletRepository usando MongoDB.
-// Persiste na collection "settings" com discriminador type="wallet".
-// Analogia .NET: class WalletRepository : IWalletRepository com _settings collection
+// Persiste o saldo singleton na collection "settings" e o histórico em "wallet_history".
 type MongoWalletRepository struct {
-	collection *mongo.Collection
+	collection *mongo.Collection // settings — saldo singleton
+	history    *mongo.Collection // wallet_history — série temporal de alterações
 }
 
-// NewMongoWalletRepository cria uma instância do repositório com a collection "settings".
+// NewMongoWalletRepository cria uma instância do repositório com as collections necessárias.
 // Retorna a interface para manter baixo acoplamento entre camadas.
 func NewMongoWalletRepository(db *mongo.Database) interfaces.WalletRepository {
-	return &MongoWalletRepository{collection: db.Collection("settings")}
+	return &MongoWalletRepository{
+		collection: db.Collection("settings"),
+		history:    db.Collection("wallet_history"),
+	}
 }
 
 // Get busca o documento de carteira na collection "settings".
@@ -71,4 +76,80 @@ func (r *MongoWalletRepository) Upsert(ctx context.Context, wallet *models.Walle
 		return nil, err
 	}
 	return &result, nil
+}
+
+// AddHistory insere um registro na collection "wallet_history" com o saldo e o timestamp atuais.
+// Chamado pelo serviço sempre que o usuário confirmar uma alteração manual no saldo.
+// O registro usa a data/hora atual (UTC) como chave temporal da série.
+func (r *MongoWalletRepository) AddHistory(ctx context.Context, userID primitive.ObjectID, balance float64) error {
+	entry := models.WalletHistory{
+		ID:         primitive.NewObjectID(),
+		UserID:     userID,
+		Balance:    balance,
+		RecordedAt: time.Now().UTC(),
+	}
+	_, err := r.history.InsertOne(ctx, entry)
+	return err
+}
+
+// GetHistory agrega os registros de wallet_history por mês para o ano informado.
+// Retorna o ÚLTIMO saldo registrado em cada mês (snapshot mais recente do mês),
+// o que reflete melhor o estado final da carteira naquele período.
+func (r *MongoWalletRepository) GetHistory(ctx context.Context, userID primitive.ObjectID, year int) ([]models.WalletHistoryPoint, error) {
+	yearStart := time.Date(year, time.January, 1, 0, 0, 0, 0, time.UTC)
+	yearEnd := time.Date(year+1, time.January, 1, 0, 0, 0, 0, time.UTC)
+
+	pipeline := mongo.Pipeline{
+		// Filtra pelo usuário e pelo ano solicitado
+		{{Key: "$match", Value: bson.D{
+			{Key: "user_id", Value: userID},
+			{Key: "recorded_at", Value: bson.D{
+				{Key: "$gte", Value: yearStart},
+				{Key: "$lt", Value: yearEnd},
+			}},
+		}}},
+		// Ordena por data para que $last capture o registro mais recente do mês
+		{{Key: "$sort", Value: bson.D{{Key: "recorded_at", Value: 1}}}},
+		// Agrupa por mês — captura o último saldo registrado em cada mês
+		{{Key: "$group", Value: bson.D{
+			{Key: "_id", Value: bson.D{
+				{Key: "month", Value: bson.D{{Key: "$month", Value: "$recorded_at"}}},
+			}},
+			{Key: "balance", Value: bson.D{{Key: "$last", Value: "$balance"}}},
+		}}},
+		{{Key: "$sort", Value: bson.D{{Key: "_id.month", Value: 1}}}},
+	}
+
+	cursor, err := r.history.Aggregate(ctx, pipeline)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(ctx)
+
+	type rawResult struct {
+		ID struct {
+			Month int `bson:"month"`
+		} `bson:"_id"`
+		Balance float64 `bson:"balance"`
+	}
+
+	var rawResults []rawResult
+	if err := cursor.All(ctx, &rawResults); err != nil {
+		return nil, err
+	}
+
+	monthNames := []string{"", "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"}
+	points := make([]models.WalletHistoryPoint, 0, len(rawResults))
+	for _, r := range rawResults {
+		if r.ID.Month < 1 || r.ID.Month > 12 {
+			continue
+		}
+		points = append(points, models.WalletHistoryPoint{
+			Month:   fmt.Sprintf("%s/%d", monthNames[r.ID.Month], year),
+			Year:    year,
+			Balance: r.Balance,
+		})
+	}
+
+	return points, nil
 }

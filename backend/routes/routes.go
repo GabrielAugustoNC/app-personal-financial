@@ -104,6 +104,7 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 		{
 			w.GET("", walletHandler.Get)
 			w.PUT("", walletHandler.Update)
+			w.GET("/history", walletHandler.GetHistory)
 		}
 
 		cat := api.Group("/categories")

@@ -17,6 +17,14 @@ export interface UpdateWalletInput {
   balance: number;
 }
 
+// WalletHistoryPoint representa um ponto da série temporal do saldo da carteira.
+// O campo month é formatado como "Jan/2026" para exibição nos gráficos.
+export interface WalletHistoryPoint {
+  month  : string;  // Ex.: "Jan/2026", "Fev/2026"
+  year   : number;  // Ano do ponto
+  balance: number;  // Último saldo registrado no mês
+}
+
 // MonthSelection represents a selection of specific months within a year.
 // Used by MonthSelector component and month-based filtering across the app.
 // months is an array of 0-based month indices (0=January, 11=December).

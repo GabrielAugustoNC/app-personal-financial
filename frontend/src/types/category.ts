@@ -12,6 +12,7 @@ export interface Category {
   id        : string;
   name      : string;
   type      : CategoryType;
+  icon      ?: string;   // id do ícone do ICON_BANK (ex: 'shopping-cart'). Opcional.
   created_at: string;
 }
 
@@ -19,6 +20,7 @@ export interface Category {
 export interface CreateCategoryInput {
   name: string;
   type: CategoryType;
+  icon?: string;   // id do ícone selecionado (opcional)
 }
 
 // BulkCategoryUpdateInput é o DTO para propagação de categoria por similaridade de título.
