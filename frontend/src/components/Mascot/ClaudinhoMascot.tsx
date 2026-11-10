@@ -21,7 +21,7 @@ import {
 } from './messages';
 import { parseAndExecute } from './commandParser';
 import { X, MessageCircle, Send } from 'lucide-react';
-import styles from './ClaudinhoMascot.module.scss';
+import styles from './ClaudinhoMascot.module.scss'; // nome interno mantido para não quebrar imports
 
 interface ClaudinhoMascotProps {
   activeView: string;
@@ -201,8 +201,8 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
         <button
           className={styles.commandToggle}
           onClick={toggleCommand}
-          aria-label="Pedir algo ao Claudinho"
-          title="Peça algo ao Claudinho"
+          aria-label="Pedir algo ao Volty"
+          title="Peça algo ao Volty"
         >
           <MessageCircle size={13} />
         </button>
@@ -210,12 +210,12 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
         <button
           className={`${styles.avatarBtn} ${bounce ? styles.bounce : ''} ${processing ? styles.thinking : ''}`}
           onClick={handleAvatarClick}
-          aria-label="Claudinho, o assistente"
+          aria-label="Volty, o assistente"
         >
           <RobotAvatar size={48} />
         </button>
       </div>
-      <span className={styles.label}>Claudinho</span>
+      <span className={styles.label}>Volty</span>
     </div>
   );
 }

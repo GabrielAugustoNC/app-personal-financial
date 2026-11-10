@@ -1,5 +1,5 @@
 // ============================================================
-// RobotAvatar — ilustração SVG do robô Claudinho.
+// RobotAvatar — ilustração SVG do robô Volty.
 // Desenho simples e amigável: cabeça arredondada, olhos grandes
 // com brilho, sorriso e antena. Cores adaptam ao tema via CSS vars.
 // ============================================================

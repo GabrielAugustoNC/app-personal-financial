@@ -1,5 +1,5 @@
 // ============================================================
-// messages.ts — banco de frases do Claudinho, organizadas por
+// messages.ts — banco de frases do Volty, organizadas por
 // tela e "sentimento" dos dados (positivo, negativo, neutro etc).
 // Uma frase é escolhida aleatoriamente dentro do grupo certo a
 // cada troca de tela, para a interação não ficar repetitiva.

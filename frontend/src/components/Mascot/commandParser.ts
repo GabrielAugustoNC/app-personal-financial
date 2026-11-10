@@ -190,7 +190,7 @@ export async function parseAndExecute(rawText: string): Promise<CommandResult> {
         amount,
         type,
         category,
-        description: `Lançado via Claudinho: "${rawText}"`,
+        description: `Lançado via Volty: "${rawText}"`,
         date,
       });
 
