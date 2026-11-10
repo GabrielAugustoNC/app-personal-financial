@@ -525,7 +525,7 @@ export function AnalyticsDashboard() {
         </div>
 
 
-        {/* Linha — saldo mensal */}
+        {/* Linha — saldo mensal (span2) + Radial savings rate (span1) → soma 3 */}
         <div className={`${styles.card} ${styles.span2}`}>
           <span className={styles.sectionLabel}>Saldo mês a mês</span>
           {localEvolution.length === 0 && <p className={styles.emptyMsg}>Sem dados no período selecionado.</p>}
@@ -545,13 +545,7 @@ export function AnalyticsDashboard() {
           </ResponsiveContainer>}
         </div>
 
-        {/* Evolução da carteira — série temporal de saldos cadastrados manualmente */}
-        <div className={`${styles.card} ${styles.spanFull}`}>
-          <span className={styles.sectionLabel}>Evolução da carteira — {monthSelection.year}</span>
-          <WalletEvolutionChart year={monthSelection.year} />
-        </div>
-
-        {/* Radial — savings rate */}
+        {/* Radial — savings rate (span1) */}
         <div className={`${styles.card} ${styles.span1}`}>
           <span className={styles.sectionLabel}>Taxa de poupança (%)</span>
           <ResponsiveContainer width="100%" height={180}>
@@ -579,8 +573,13 @@ export function AnalyticsDashboard() {
           </ResponsiveContainer>
         </div>
 
+        {/* Evolução da carteira — spanFull → linha completa */}
+        <div className={`${styles.card} ${styles.spanFull}`}>
+          <span className={styles.sectionLabel}>Evolução da carteira — {monthSelection.year}</span>
+          <WalletEvolutionChart year={monthSelection.year} />
+        </div>
 
-        {/* Pontos de atenção e Comparativo — lado a lado */}
+        {/* Pontos de atenção (span1) + Comparativo (span2) → soma 3 */}
         <div className={styles.span1}>
           {data.attention_points.length > 0
             ? <AttentionList points={data.attention_points} />
@@ -596,7 +595,7 @@ export function AnalyticsDashboard() {
           <ComparisonTable items={data.month_comparison} />
         </div>
 
-        {/* WaterfallChart — composição do saldo do mês atual */}
+        {/* WaterfallChart (span1) + Top 5 Despesas (span1) + Top 5 Receitas (span1) → soma 3 */}
         <div className={`${styles.card} ${styles.span1}`}>
           <span className={styles.sectionLabel}>Fluxo do mês atual</span>
           <WaterfallChart
@@ -606,7 +605,6 @@ export function AnalyticsDashboard() {
           />
         </div>
 
-        {/* Top 5 Despesas */}
         <div className={styles.span1}>
           <TopItemsList
             items={localTopExpenses}
@@ -615,7 +613,6 @@ export function AnalyticsDashboard() {
           />
         </div>
 
-        {/* Top 5 Receitas */}
         <div className={styles.span1}>
           <TopItemsList
             items={localTopIncomes}

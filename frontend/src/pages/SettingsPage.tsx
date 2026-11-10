@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useCategories } from '@/hooks/useCategories';
 import { categoryService } from '@/services/categoryService';
 import type { CategoryType } from '@/types/category';
-import { Plus, Trash2, Tag, Check, X, Smile } from 'lucide-react';
+import { Plus, Trash2, Tag, Check, X, Smile, Pencil } from 'lucide-react';
 import { ICON_BANK, getCategoryIconById } from '@/utils/categoryIcons';
 import type { IconBankEntry } from '@/utils/categoryIcons';
 
@@ -241,8 +241,13 @@ function NewCategoryForm({ type, onCreated }: { type: CategoryType; onCreated: (
 
 export function SettingsPage() {
   const { categories, isLoading, refetch } = useCategories();
-  const [activeTab, setActiveTab] = useState<CategoryType>('expense');
+  const [activeTab, setActiveTab]   = useState<CategoryType>('expense');
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingId, setEditingId]   = useState<string | null>(null);
+  const [editName, setEditName]     = useState<string>('');
+  const [editIcon, setEditIcon]     = useState<string>('');
+  const [savingId, setSavingId]     = useState<string | null>(null);
+  const editInputRef = useRef<HTMLInputElement>(null);
 
   const displayed = categories.filter(c => c.type === activeTab);
 
@@ -253,10 +258,48 @@ export function SettingsPage() {
     finally { setDeletingId(null); }
   }
 
+  function openEdit(id: string, name: string, icon: string = '') {
+    setEditingId(id);
+    setEditName(name);
+    setEditIcon(icon);
+    setTimeout(() => { editInputRef.current?.select(); }, 40);
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditName('');
+    setEditIcon('');
+  }
+
+  async function confirmEdit(id: string) {
+    if (editName.trim().length < 2) return;
+    setSavingId(id);
+    try {
+      await categoryService.update(id, { name: editName.trim(), icon: editIcon || undefined });
+      await refetch();
+      cancelEdit();
+    } finally {
+      setSavingId(null);
+    }
+  }
+
+  function handleEditKeyDown(e: React.KeyboardEvent, id: string) {
+    if (e.key === 'Enter')  confirmEdit(id);
+    if (e.key === 'Escape') cancelEdit();
+  }
+
   const tabBase: React.CSSProperties = {
     flex: 1, padding: '8px', borderRadius: 6,
     fontSize: '0.82rem', fontWeight: 500, cursor: 'pointer', border: 'none',
     transition: 'all 0.15s ease', textAlign: 'center',
+  };
+
+  const iconBtnStyle: React.CSSProperties = {
+    display: 'flex', alignItems: 'center', justifyContent: 'center',
+    width: 26, height: 26, borderRadius: 6,
+    color: 'var(--color-text-muted)', border: 'none',
+    background: 'transparent', cursor: 'pointer',
+    transition: 'all 0.15s ease', fontSize: '0.75rem',
   };
 
   return (
@@ -309,7 +352,7 @@ export function SettingsPage() {
           borderRadius: 10, padding: 3,
         }}>
           {(['expense', 'income'] as CategoryType[]).map(t => (
-            <button key={t} onClick={() => setActiveTab(t)} style={{
+            <button key={t} onClick={() => { setActiveTab(t); cancelEdit(); }} style={{
               ...tabBase,
               background : activeTab === t ? 'var(--color-accent-dim)' : 'transparent',
               color      : activeTab === t ? 'var(--color-accent-light)' : 'var(--color-text-muted)',
@@ -324,11 +367,8 @@ export function SettingsPage() {
         {isLoading ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="skeleton"
-                style={{ height: 48, borderRadius: 10, animationDelay: `${i * 0.06}s` }}
-              />
+              <div key={i} className="skeleton"
+                style={{ height: 48, borderRadius: 10, animationDelay: `${i * 0.06}s` }} />
             ))}
           </div>
         ) : (
@@ -341,87 +381,148 @@ export function SettingsPage() {
                 Nenhuma categoria de {activeTab === 'expense' ? 'despesa' : 'receita'} encontrada.
               </p>
             )}
-            {displayed.map(cat => (
-              <div
-                key={cat.id}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 12,
-                  padding: '10px 16px', borderRadius: 10,
-                  border: '1px solid var(--color-border)',
-                  background: 'rgba(255,255,255,0.02)',
-                  transition: 'border-color 0.15s ease',
-                }}
-                onMouseEnter={e => {
-                  (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border-medium)';
-                  const btn = (e.currentTarget as HTMLElement).querySelector('.del-btn') as HTMLElement;
-                  if (btn) btn.style.opacity = '1';
-                }}
-                onMouseLeave={e => {
-                  (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border)';
-                  const btn = (e.currentTarget as HTMLElement).querySelector('.del-btn') as HTMLElement;
-                  if (btn) btn.style.opacity = '0';
-                }}
-              >
-                {/* Ícone da categoria */}
-                <span style={{
-                  display       : 'flex',
-                  alignItems    : 'center',
-                  justifyContent: 'center',
-                  width         : 28,
-                  height        : 28,
-                  borderRadius  : 8,
-                  flexShrink    : 0,
-                  background    : activeTab === 'expense'
-                    ? 'var(--color-expense-bg)'
-                    : 'var(--color-income-bg)',
-                  color         : activeTab === 'expense'
-                    ? 'var(--color-expense)'
-                    : 'var(--color-income)',
-                }}>
-                  {getCategoryIconById(cat.icon, 14)}
-                </span>
+            {displayed.map(cat => {
+              const isEditing = editingId === cat.id;
+              const isSaving  = savingId  === cat.id;
 
-                <span style={{
-                  flex: 1, fontSize: '0.875rem', fontWeight: 500,
-                  color: 'var(--color-text-primary)',
-                }}>
-                  {cat.name}
-                </span>
-
-                <button
-                  className="del-btn"
-                  onClick={() => handleDelete(cat.id, cat.name)}
-                  disabled={deletingId === cat.id}
+              return (
+                <div
+                  key={cat.id}
                   style={{
-                    display        : 'flex',
-                    alignItems     : 'center',
-                    justifyContent : 'center',
-                    width          : 26,
-                    height         : 26,
-                    borderRadius   : 6,
-                    color          : 'var(--color-text-muted)',
-                    border         : 'none',
-                    background     : 'transparent',
-                    cursor         : 'pointer',
-                    opacity        : 0,
-                    transition     : 'all 0.15s ease',
-                    fontSize       : '0.75rem',
+                    display: 'flex', alignItems: 'center', gap: 12,
+                    padding: isEditing ? '8px 12px' : '10px 16px',
+                    borderRadius: 10,
+                    border: `1px solid ${isEditing ? 'var(--color-border-active)' : 'var(--color-border)'}`,
+                    background: isEditing ? 'var(--color-accent-dim)' : 'rgba(255,255,255,0.02)',
+                    transition: 'border-color 0.15s ease, background 0.15s ease',
                   }}
                   onMouseEnter={e => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.background = 'var(--color-expense-bg)';
-                    el.style.color = 'var(--color-expense)';
+                    if (isEditing) return;
+                    (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border-medium)';
+                    (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('.action-btn')
+                      .forEach(el => el.style.opacity = '1');
                   }}
                   onMouseLeave={e => {
-                    const el = e.currentTarget as HTMLElement;
-                    el.style.background = 'transparent';
-                    el.style.color = 'var(--color-text-muted)';
+                    if (isEditing) return;
+                    (e.currentTarget as HTMLElement).style.borderColor = 'var(--color-border)';
+                    (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('.action-btn')
+                      .forEach(el => el.style.opacity = '0');
                   }}
                 >
-                  {deletingId === cat.id ? '...' : <Trash2 size={13} />}
-                </button>
-              </div>
-            ))}
+                  {/* Ícone */}
+                  <span style={{
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    width: 28, height: 28, borderRadius: 8, flexShrink: 0,
+                    background: activeTab === 'expense' ? 'var(--color-expense-bg)' : 'var(--color-income-bg)',
+                    color: activeTab === 'expense' ? 'var(--color-expense)' : 'var(--color-income)',
+                  }}>
+                    {getCategoryIconById(isEditing ? editIcon : cat.icon, 14)}
+                  </span>
+
+                  {/* Nome — input se editando, texto se não */}
+                  {isEditing ? (
+                    <input
+                      ref={editInputRef}
+                      type="text"
+                      value={editName}
+                      onChange={e => setEditName(e.target.value)}
+                      onKeyDown={e => handleEditKeyDown(e, cat.id)}
+                      maxLength={60}
+                      disabled={isSaving}
+                      style={{
+                        flex: 1, padding: '7px 11px',
+                        background: 'var(--color-bg-input)',
+                        border: '1px solid var(--color-border-medium)',
+                        borderRadius: 7, color: 'var(--color-text-primary)',
+                        fontSize: '0.875rem', outline: 'none', fontFamily: 'inherit',
+                      }}
+                    />
+                  ) : (
+                    <span
+                      style={{
+                        flex: 1, fontSize: '0.875rem', fontWeight: 500,
+                        color: 'var(--color-text-primary)', cursor: 'text',
+                      }}
+                      onDoubleClick={() => openEdit(cat.id, cat.name, cat.icon ?? '')}
+                      title="Clique duplo ou botão lápis para editar"
+                    >
+                      {cat.name}
+                    </span>
+                  )}
+
+                  {/* Botões de ação */}
+                  {isEditing ? (
+                    <>
+                      {/* Seletor de ícone inline */}
+                      <IconPicker value={editIcon} categoryType={activeTab} onChange={setEditIcon} />
+
+                      <button
+                        onClick={() => confirmEdit(cat.id)}
+                        disabled={isSaving || editName.trim().length < 2}
+                        style={{
+                          ...iconBtnStyle,
+                          color: 'var(--color-income)',
+                          opacity: (isSaving || editName.trim().length < 2) ? 0.4 : 1,
+                        }}
+                        title="Confirmar (Enter)"
+                      >
+                        {isSaving ? '…' : <Check size={14} />}
+                      </button>
+                      <button
+                        onClick={cancelEdit}
+                        style={{ ...iconBtnStyle, color: 'var(--color-text-muted)' }}
+                        title="Cancelar (Esc)"
+                      >
+                        <X size={14} />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      {/* Botão editar */}
+                      <button
+                        className="action-btn"
+                        onClick={() => openEdit(cat.id, cat.name, cat.icon ?? '')}
+                        style={{ ...iconBtnStyle, opacity: 0 }}
+                        title="Editar nome"
+                        onMouseEnter={e => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.background = 'var(--color-accent-dim)';
+                          el.style.color = 'var(--color-accent-light)';
+                        }}
+                        onMouseLeave={e => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.background = 'transparent';
+                          el.style.color = 'var(--color-text-muted)';
+                        }}
+                      >
+                        <Pencil size={13} />
+                      </button>
+
+                      {/* Botão deletar */}
+                      <button
+                        className="action-btn"
+                        onClick={() => handleDelete(cat.id, cat.name)}
+                        disabled={deletingId === cat.id}
+                        style={{ ...iconBtnStyle, opacity: 0 }}
+                        title="Remover categoria"
+                        onMouseEnter={e => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.background = 'var(--color-expense-bg)';
+                          el.style.color = 'var(--color-expense)';
+                        }}
+                        onMouseLeave={e => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.background = 'transparent';
+                          el.style.color = 'var(--color-text-muted)';
+                        }}
+                      >
+                        {deletingId === cat.id ? '...' : <Trash2 size={13} />}
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
 

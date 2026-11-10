@@ -111,6 +111,7 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 		{
 			cat.GET("", categoryHandler.GetAll)
 			cat.POST("", categoryHandler.Create)
+			cat.PUT("/:id", categoryHandler.Update)
 			cat.DELETE("/:id", categoryHandler.Delete)
 			cat.POST("/bulk-update", categoryHandler.UpdateCategoryBulk)
 		}

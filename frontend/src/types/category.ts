@@ -20,7 +20,13 @@ export interface Category {
 export interface CreateCategoryInput {
   name: string;
   type: CategoryType;
-  icon?: string;   // id do ícone selecionado (opcional)
+  icon?: string;
+}
+
+// UpdateCategoryInput é o DTO para renomear/trocar ícone de categoria existente.
+export interface UpdateCategoryInput {
+  name: string;
+  icon?: string;
 }
 
 // BulkCategoryUpdateInput é o DTO para propagação de categoria por similaridade de título.

@@ -34,3 +34,9 @@ type CreateCategoryInput struct {
 	Type CategoryType `json:"type" binding:"required,oneof=income expense"`
 	Icon string       `json:"icon"`  // opcional — id do ícone selecionado pelo usuário
 }
+
+// UpdateCategoryInput é o DTO de entrada para renomear/atualizar ícone de uma categoria.
+type UpdateCategoryInput struct {
+	Name string `json:"name" binding:"required,min=2,max=60"`
+	Icon string `json:"icon"` // opcional
+}

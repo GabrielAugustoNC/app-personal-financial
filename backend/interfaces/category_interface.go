@@ -12,6 +12,7 @@ import (
 type CategoryRepository interface {
 	FindAll(ctx context.Context, filter bson.M) ([]models.Category, error)
 	Create(ctx context.Context, category *models.Category) (*models.Category, error)
+	Update(ctx context.Context, id primitive.ObjectID, input *models.UpdateCategoryInput) (*models.Category, error)
 	Delete(ctx context.Context, id primitive.ObjectID) error
 	DeleteByUserID(ctx context.Context, userID primitive.ObjectID) error
 }
@@ -20,6 +21,7 @@ type CategoryRepository interface {
 type CategoryService interface {
 	GetAll(ctx context.Context, userID primitive.ObjectID) ([]models.Category, error)
 	Create(ctx context.Context, userID primitive.ObjectID, input *models.CreateCategoryInput) (*models.Category, error)
+	Update(ctx context.Context, userID primitive.ObjectID, id string, input *models.UpdateCategoryInput) (*models.Category, error)
 	Delete(ctx context.Context, userID primitive.ObjectID, id string) error
 	EnsureDefaults(ctx context.Context, userID primitive.ObjectID) error
 	UpdateCategoryBulk(ctx context.Context, userID primitive.ObjectID, referenceTitle, newCategory string) error

@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/user/financas-api/interfaces"
 	"github.com/user/financas-api/models"
@@ -46,6 +47,20 @@ func (s *categoryService) Delete(ctx context.Context, userID primitive.ObjectID,
 		return err
 	}
 	return s.repository.Delete(ctx, objID)
+}
+
+// Update renomeia e/ou troca o ícone de uma categoria, verificando que pertence ao usuário.
+func (s *categoryService) Update(ctx context.Context, userID primitive.ObjectID, id string, input *models.UpdateCategoryInput) (*models.Category, error) {
+	objID, err := primitive.ObjectIDFromHex(id)
+	if err != nil {
+		return nil, err
+	}
+	// Verifica ownership antes de atualizar
+	cats, err := s.repository.FindAll(ctx, bson.M{"_id": objID, "user_id": userID})
+	if err != nil || len(cats) == 0 {
+		return nil, fmt.Errorf("categoria não encontrada ou sem permissão")
+	}
+	return s.repository.Update(ctx, objID, input)
 }
 
 func (s *categoryService) EnsureDefaults(ctx context.Context, userID primitive.ObjectID) error {

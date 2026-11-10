@@ -26,23 +26,23 @@ func NewMongoCategoryRepository(db *mongo.Database) interfaces.CategoryRepositor
 // Espelham as constantes que antes viviam no frontend — agora são dados de domínio.
 var defaultCategories = []models.Category{
 	// Receitas
-	{Name: "Salário",        Type: models.CategoryIncome},
-	{Name: "Freelance",      Type: models.CategoryIncome},
-	{Name: "Investimentos",  Type: models.CategoryIncome},
-	{Name: "Presente",       Type: models.CategoryIncome},
-	{Name: "Outros",         Type: models.CategoryIncome},
+	{Name: "Salário", Type: models.CategoryIncome},
+	{Name: "Freelance", Type: models.CategoryIncome},
+	{Name: "Investimentos", Type: models.CategoryIncome},
+	{Name: "Presente", Type: models.CategoryIncome},
+	{Name: "Outros", Type: models.CategoryIncome},
 	// Despesas
-	{Name: "Moradia",        Type: models.CategoryExpense},
-	{Name: "Alimentação",    Type: models.CategoryExpense},
-	{Name: "Transporte",     Type: models.CategoryExpense},
-	{Name: "Saúde",          Type: models.CategoryExpense},
-	{Name: "Educação",       Type: models.CategoryExpense},
-	{Name: "Lazer",          Type: models.CategoryExpense},
-	{Name: "Vestuário",      Type: models.CategoryExpense},
-	{Name: "Assinaturas",    Type: models.CategoryExpense},
+	{Name: "Moradia", Type: models.CategoryExpense},
+	{Name: "Alimentação", Type: models.CategoryExpense},
+	{Name: "Transporte", Type: models.CategoryExpense},
+	{Name: "Saúde", Type: models.CategoryExpense},
+	{Name: "Educação", Type: models.CategoryExpense},
+	{Name: "Lazer", Type: models.CategoryExpense},
+	{Name: "Vestuário", Type: models.CategoryExpense},
+	{Name: "Assinaturas", Type: models.CategoryExpense},
 	{Name: "Cartão de Crédito", Type: models.CategoryExpense},
-	{Name: "Empréstimos",    Type: models.CategoryExpense},
-	{Name: "Outros",         Type: models.CategoryExpense},
+	{Name: "Empréstimos", Type: models.CategoryExpense},
+	{Name: "Outros", Type: models.CategoryExpense},
 }
 
 // Seed insere as categorias padrão apenas se a collection estiver vazia.
@@ -101,6 +101,27 @@ func (r *MongoCategoryRepository) Create(ctx context.Context, category *models.C
 func (r *MongoCategoryRepository) Delete(ctx context.Context, id primitive.ObjectID) error {
 	_, err := r.collection.DeleteOne(ctx, bson.M{"_id": id})
 	return err
+}
+
+// Update renomeia e/ou troca o ícone de uma categoria existente.
+// Aplica $set somente nos campos informados (name e icon).
+func (r *MongoCategoryRepository) Update(ctx context.Context, id primitive.ObjectID, input *models.UpdateCategoryInput) (*models.Category, error) {
+	setFields := bson.M{"name": input.Name}
+	if input.Icon != "" {
+		setFields["icon"] = input.Icon
+	}
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	var result models.Category
+	err := r.collection.FindOneAndUpdate(
+		ctx,
+		bson.M{"_id": id},
+		bson.M{"$set": setFields},
+		opts,
+	).Decode(&result)
+	if err != nil {
+		return nil, err
+	}
+	return &result, nil
 }
 
 // DeleteByUserID remove todas as categorias de um usuário — usado na importação de dados.

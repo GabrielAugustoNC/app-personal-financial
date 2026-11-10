@@ -6,6 +6,7 @@
 import type {
   Category,
   CreateCategoryInput,
+  UpdateCategoryInput,
   BulkCategoryUpdateInput,
   BulkCategoryUpdateResult,
   CardDetail,
@@ -38,6 +39,13 @@ class CategoryService {
   // Remove uma categoria pelo ID.
   async delete(id: string): Promise<void> {
     await apiClient.delete(`${this.endpoint}/${id}`);
+  }
+
+  // Renomeia e/ou troca o ícone de uma categoria existente.
+  async update(id: string, input: UpdateCategoryInput): Promise<Category> {
+    const response = await apiClient.put<ApiResponse<Category>>(`${this.endpoint}/${id}`, input);
+    if (!response.data.data) throw new Error('Erro ao atualizar categoria');
+    return response.data.data;
   }
 
   // Propaga uma nova categoria para todas as transações com título ≥50% similar.
