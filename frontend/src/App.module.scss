@@ -1,5 +1,9 @@
+// A topbar é fixed (position: fixed), então o layout empilha
+// o main diretamente abaixo dela via padding-top.
+
 .layout {
   display       : flex;
+  flex-direction: column;
   height        : 100%;
   background    : $color-bg-deep;
   overflow      : hidden;
@@ -10,8 +14,10 @@
   flex-direction : column;
   flex           : 1;
   min-width      : 0;
+  min-height     : 0;
   background     : $color-bg-base;
   overflow-y     : auto;
+  padding-top    : 52px; // altura da topbar colapsada
   @include scrollbar;
 }
 
@@ -31,17 +37,13 @@
   animation: pulse 1.5s ease-in-out infinite;
 }
 
-// Respeitar preferência por menos movimento no ecrã de carregamento
 @media (prefers-reduced-motion: reduce) {
   .loadingIcon { animation: none; }
 }
 
-// Mobile: conteúdo ocupa tela inteira com espaço pro hamburger
+// Mobile: mantém o mesmo comportamento
 @include mobile {
-  .layout {
-    flex-direction: column;
-  }
   .main {
-    padding-top: 56px; // espaço pro botão hamburger fixo
+    padding-top: 52px;
   }
 }

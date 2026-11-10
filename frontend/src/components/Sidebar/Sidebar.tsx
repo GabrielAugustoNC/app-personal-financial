@@ -1,39 +1,39 @@
 // ============================================================
-// Sidebar — menu lateral de navegação principal da aplicação.
-// Contém Dashboard, Analytics e Configurações.
-// Inclui o WalletWidget, toggle de tema e rodapé com logout.
+// Topbar — navegação horizontal no topo da aplicação.
+// Em repouso: barra compacta (52px) com apenas ícones.
+// Ao hover: expande revelando labels, carteira, tema e usuário.
 // ============================================================
 
 import { useState } from 'react';
 import { WalletWidget } from '@/components/WalletWidget/WalletWidget';
 import { useTheme }     from '@/hooks/useTheme';
 import styles from './Sidebar.module.scss';
-import { LayoutDashboard, BarChart2, Settings, LogOut, Moon, Sun, Receipt, FileText, Landmark, Menu, Zap } from 'lucide-react';
+import {
+  LayoutDashboard, BarChart2, Settings, LogOut,
+  Moon, Sun, Receipt, FileText, Landmark, Zap,
+} from 'lucide-react';
 
 // AppView define as telas disponíveis na aplicação.
-// Exportado daqui pois é o ponto central de navegação.
-export type AppView = 'dashboard' | 'analytics' | 'transacoes' | 'relatorio' | 'compromissos' | 'quitacao' | 'settings';
+export type AppView =
+  | 'dashboard' | 'analytics' | 'transacoes'
+  | 'relatorio' | 'compromissos' | 'quitacao' | 'settings';
 
-// NavItem define a estrutura de cada item de navegação da sidebar.
 interface NavItem {
-  label : string;
-  view  : AppView;
-  icon  : React.ReactNode;
+  label: string;
+  view : AppView;
+  icon : React.ReactNode;
 }
 
-// Lista de itens de navegação — extensível para novas telas.
 const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard',     view: 'dashboard',    icon: <LayoutDashboard size={16} style={{ color: '#A78BFA' }} /> },
-  { label: 'Analytics',     view: 'analytics',    icon: <BarChart2       size={16} style={{ color: '#34D399' }} /> },
-  { label: 'Transações',    view: 'transacoes',   icon: <Receipt         size={16} style={{ color: '#60A5FA' }} /> },
-  { label: 'Relatório',     view: 'relatorio',    icon: <FileText        size={16} style={{ color: '#FBBF24' }} /> },
-  { label: 'Compromissos',  view: 'compromissos', icon: <Landmark        size={16} style={{ color: '#F87171' }} /> },
-  { label: 'Quitação',      view: 'quitacao',     icon: <Zap             size={16} style={{ color: '#FB923C' }} /> },
-  { label: 'Configurações', view: 'settings',     icon: <Settings        size={16} style={{ color: '#94A3B8' }} /> },
+  { label: 'Dashboard',     view: 'dashboard',    icon: <LayoutDashboard size={18} style={{ color: '#A78BFA' }} /> },
+  { label: 'Analytics',     view: 'analytics',    icon: <BarChart2       size={18} style={{ color: '#34D399' }} /> },
+  { label: 'Transações',    view: 'transacoes',   icon: <Receipt         size={18} style={{ color: '#60A5FA' }} /> },
+  { label: 'Relatório',     view: 'relatorio',    icon: <FileText        size={18} style={{ color: '#FBBF24' }} /> },
+  { label: 'Compromissos',  view: 'compromissos', icon: <Landmark        size={18} style={{ color: '#F87171' }} /> },
+  { label: 'Quitação',      view: 'quitacao',     icon: <Zap             size={18} style={{ color: '#FB923C' }} /> },
+  { label: 'Configurações', view: 'settings',     icon: <Settings        size={18} style={{ color: '#94A3B8' }} /> },
 ];
 
-// ThemeToggle — botão de alternância entre tema dark e light.
-// Usa o hook useTheme para ler o tema atual e aplicar a troca.
 function ThemeToggle() {
   const { isDark, toggle } = useTheme();
   return (
@@ -49,77 +49,80 @@ function ThemeToggle() {
   );
 }
 
-// Props da Sidebar
 interface SidebarProps {
-  activeView   : AppView;
-  onViewChange : (view: AppView) => void;
-  userName     : string;
-  onLogout     : () => void;
+  activeView  : AppView;
+  onViewChange: (view: AppView) => void;
+  userName    : string;
+  onLogout    : () => void;
 }
 
-// Sidebar é um componente controlado — o App.tsx gerencia qual tela está ativa.
-// Analogia Angular: componente de navegação com [routerLink] e [routerLinkActive].
 export function Sidebar({ activeView, onViewChange, userName, onLogout }: SidebarProps) {
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  function handleNav(view: AppView) {
-    onViewChange(view);
-    setMobileOpen(false);
-  }
+  const [expanded, setExpanded] = useState(false);
 
   return (
-    <>
-      <button className={styles.hamburger} onClick={() => setMobileOpen(o => !o)} aria-label="Menu">
-        <Menu size={20} />
-      </button>
+    <header
+      className={`${styles.sidebar} ${expanded ? styles.expanded : ''}`}
+      onMouseEnter={() => setExpanded(true)}
+      onMouseLeave={() => setExpanded(false)}
+    >
+      {/* ── Linha sempre visível: logo + ícones + controles rápidos ── */}
+      <div className={styles.topRow}>
+        {/* Logo */}
+        <div className={styles.logo}>
+          <span className={styles.logoIcon}>₿</span>
+          <span className={styles.logoText}>Finanças</span>
+        </div>
 
-      {mobileOpen && <div className={styles.overlay} onClick={() => setMobileOpen(false)} />}
-
-      <aside className={`${styles.sidebar} ${mobileOpen ? styles.sidebarOpen : ''}`}>
-      {/* Logo */}
-      <div className={styles.logo}>
-        <span className={styles.logoIcon}>₿</span>
-        <span className={styles.logoText}>Finanças</span>
-      </div>
-
-      {/* Zona de Navegação */}
-      <div className={styles.zone}>
+        {/* Ícones de navegação */}
         <nav className={styles.nav}>
-          <span className={styles.navLabel}>Menu</span>
           {NAV_ITEMS.map((item) => (
             <button
               key={item.view}
               className={`${styles.navItem} ${activeView === item.view ? styles.active : ''}`}
-              onClick={() => handleNav(item.view)}
+              onClick={() => onViewChange(item.view)}
+              title={item.label}
             >
               <span className={styles.navIcon}>{item.icon}</span>
-              {item.label}
             </button>
           ))}
         </nav>
+
+        {/* Direita: wallet compacta + user + logout */}
+        <div className={styles.rightControls}>
+          <ThemeToggle />
+          <div className={styles.footer}>
+            <div className={styles.userInfo}>
+              <span className={styles.userName}>{userName}</span>
+              <span className={styles.version}>v1.0.0</span>
+            </div>
+            <button className={styles.logoutBtn} onClick={onLogout} title="Sair">
+              <LogOut size={14} />
+            </button>
+          </div>
+        </div>
       </div>
 
-      {/* Zona de Carteira — saldo manual sempre visível */}
-      <div className={styles.zone}>
+      {/* ── Linha expandida: ícones + labels + carteira ── */}
+      <div className={styles.expandedRow}>
+        {/* Nav com labels */}
+        <nav className={styles.navExpanded}>
+          {NAV_ITEMS.map((item) => (
+            <button
+              key={item.view}
+              className={`${styles.navItemExpanded} ${activeView === item.view ? styles.active : ''}`}
+              onClick={() => { onViewChange(item.view); setExpanded(false); }}
+            >
+              <span className={styles.navIcon}>{item.icon}</span>
+              <span className={styles.navLabel}>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* Carteira */}
         <div className={styles.walletArea}>
           <WalletWidget />
         </div>
       </div>
-
-      {/* Zona de Usuário — toggle de tema + rodapé */}
-      <div className={styles.zone}>
-        <ThemeToggle />
-        <div className={styles.footer}>
-          <div className={styles.userInfo}>
-            <span className={styles.userName}>{userName}</span>
-            <span className={styles.version}>v1.0.0</span>
-          </div>
-          <button className={styles.logoutBtn} onClick={onLogout} title="Sair">
-            <LogOut size={14} />
-          </button>
-        </div>
-      </div>
-    </aside>
-  </>
+    </header>
   );
 }
