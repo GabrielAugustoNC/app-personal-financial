@@ -59,7 +59,7 @@ export function LoginPage() {
         {/* Logo */}
         <div className={styles.logo}>
           <span className={styles.logoIcon}>$</span>
-          <span className={styles.logoText}>Finanças</span>
+          <span className={styles.logoText}>Vaulto</span>
         </div>
 
         {/* Tabs de modo */}

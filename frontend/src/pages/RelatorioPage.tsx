@@ -128,7 +128,7 @@ async function exportPDF(report: AnnualReport): Promise<void> {
     doc.setPage(i);
     doc.setFontSize(7); doc.setTextColor(...GRAY);
     doc.text(
-      `Finanças App · Relatório ${report.year} · Página ${i} de ${pages}`,
+      `Vaulto · Relatório ${report.year} · Página ${i} de ${pages}`,
       margin, doc.internal.pageSize.getHeight() - 8
     );
   }

@@ -52,7 +52,7 @@ export async function generatePDFReport(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
   doc.setTextColor(255, 255, 255);
-  doc.text('Finanças App', margin, 14);
+  doc.text('Vaulto', margin, 14);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -241,7 +241,7 @@ export async function generatePDFReport(
     doc.setFontSize(7);
     doc.setTextColor(...GRAY);
     doc.text(
-      `Finanças App  ·  Relatório gerado em ${new Date().toLocaleString('pt-BR')}  ·  Página ${i} de ${pageCount}`,
+      `Vaulto  ·  Relatório gerado em ${new Date().toLocaleString('pt-BR')}  ·  Página ${i} de ${pageCount}`,
       margin,
       doc.internal.pageSize.getHeight() - 8
     );

@@ -90,7 +90,7 @@ export function Sidebar({ activeView, onViewChange, userName, onLogout }: Sideba
         {/* Logo */}
         <div className={styles.logo}>
           <span className={styles.logoIcon}>₿</span>
-          <span className={styles.logoText}>Finanças</span>
+          <span className={styles.logoText}>Vaulto</span>
         </div>
 
         {/* Ícones de nav */}
