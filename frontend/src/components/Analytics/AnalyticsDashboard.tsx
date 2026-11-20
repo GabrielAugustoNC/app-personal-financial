@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAnalytics } from '@/hooks/useAnalytics';
+import { useMascotPublish } from '@/contexts/MascotContext';
 import type {
   AttentionPoint,
   BalanceProjection,
@@ -316,6 +317,19 @@ export function AnalyticsDashboard() {
   const localWaterfallIncome   = localTotalIncome;
   const localWaterfallExpenses = localTotalExpenses;
   const localWaterfallBalance  = localBalance;
+
+  // ---- Publica snapshot para o mascote ----
+  const publishMascot = useMascotPublish();
+  useEffect(() => {
+    if (isLoading) return;
+    const critical = data?.attention_points?.find(p => p.level === 'critical');
+    publishMascot({
+      view: 'analytics',
+      hasCritical: !!critical,
+      criticalTitle: critical?.title,
+      projectionTrend: data?.projection?.trend,
+    });
+  }, [isLoading, data, publishMascot]);
   if (isLoading) {
     return (
       <div className={styles.dashboard}>

@@ -20,12 +20,18 @@ const (
 // Category representa uma categoria de transação no banco de dados.
 // Analogia .NET: entidade Category com repositório e serviço próprios.
 type Category struct {
-	ID        primitive.ObjectID `json:"id"         bson:"_id,omitempty"`
-	UserID    primitive.ObjectID `json:"user_id"    bson:"user_id"`
-	Name      string             `json:"name"       bson:"name"`
-	Type      CategoryType       `json:"type"       bson:"type"`
-	Icon      string             `json:"icon"       bson:"icon,omitempty"`  // id do ícone (ex: "shopping-cart")
-	CreatedAt time.Time          `json:"created_at" bson:"created_at"`
+	ID               primitive.ObjectID `json:"id"                bson:"_id,omitempty"`
+	UserID           primitive.ObjectID `json:"user_id"           bson:"user_id"`
+	Name             string             `json:"name"              bson:"name"`
+	Type             CategoryType       `json:"type"              bson:"type"`
+	Icon             string             `json:"icon"              bson:"icon,omitempty"`  // id do ícone (ex: "shopping-cart")
+	CreatedAt        time.Time          `json:"created_at"        bson:"created_at"`
+	TransactionCount int64              `json:"transaction_count" bson:"-"` // calculado em tempo real, não persiste
+}
+
+// MigrateCategoryInput é o DTO de entrada para migrar transações entre categorias.
+type MigrateCategoryInput struct {
+	TargetCategoryID string `json:"target_category_id" binding:"required"`
 }
 
 // CreateCategoryInput é o DTO de entrada para criação de uma categoria.

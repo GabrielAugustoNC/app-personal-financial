@@ -9,11 +9,12 @@ export type CategoryType = 'income' | 'expense';
 // Category representa uma categoria de transação armazenada no banco.
 // Substituiu as constantes hardcoded — agora são dados dinâmicos da API.
 export interface Category {
-  id        : string;
-  name      : string;
-  type      : CategoryType;
-  icon      ?: string;   // id do ícone do ICON_BANK (ex: 'shopping-cart'). Opcional.
-  created_at: string;
+  id               : string;
+  name             : string;
+  type             : CategoryType;
+  icon             ?: string;   // id do ícone do ICON_BANK (ex: 'shopping-cart'). Opcional.
+  created_at       : string;
+  transaction_count: number;    // calculado no backend em tempo real
 }
 
 // CreateCategoryInput é o DTO de entrada para criação de uma nova categoria.
@@ -40,6 +41,11 @@ export interface BulkCategoryUpdateResult {
   success : boolean;
   updated : number;  // quantidade de transações atualizadas
   message : string;
+}
+
+// MigrateCategoryInput é o DTO para migrar transações de uma categoria para outra.
+export interface MigrateCategoryInput {
+  target_category_id: string;
 }
 
 // ---- Detalhes de Cartão de Crédito ----

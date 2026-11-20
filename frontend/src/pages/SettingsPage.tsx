@@ -1,8 +1,8 @@
 import { useState, useRef } from 'react';
 import { useCategories } from '@/hooks/useCategories';
 import { categoryService } from '@/services/categoryService';
-import type { CategoryType } from '@/types/category';
-import { Plus, Trash2, Tag, Check, X, Smile, Pencil, Settings } from 'lucide-react';
+import type { Category, CategoryType } from '@/types/category';
+import { Plus, Trash2, Tag, Check, X, Smile, Pencil, Settings, ArrowRightLeft } from 'lucide-react';
 import { ICON_BANK, getCategoryIconById } from '@/utils/categoryIcons';
 import type { IconBankEntry } from '@/utils/categoryIcons';
 
@@ -145,6 +145,194 @@ function IconPicker({
   );
 }
 
+// ── Modal de migração de categoria ───────────────────────────────────────────
+
+function MigrateModal({
+  source,
+  targets,
+  onConfirm,
+  onClose,
+}: {
+  source   : Category;
+  targets  : Category[];
+  onConfirm: (targetId: string) => Promise<void>;
+  onClose  : () => void;
+}) {
+  const [selectedId, setSelectedId] = useState<string>('');
+  const [migrating, setMigrating]   = useState(false);
+  const [error, setError]           = useState<string | null>(null);
+
+  async function handleConfirm() {
+    if (!selectedId) return;
+    setMigrating(true);
+    setError(null);
+    try {
+      await onConfirm(selectedId);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao migrar');
+      setMigrating(false);
+    }
+  }
+
+  return (
+    <>
+      {/* Overlay */}
+      <div
+        style={{
+          position: 'fixed', inset: 0, zIndex: 100,
+          background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(3px)',
+        }}
+        onClick={onClose}
+      />
+
+      {/* Dialog */}
+      <div style={{
+        position: 'fixed', top: '50%', left: '50%', zIndex: 101,
+        transform: 'translate(-50%, -50%)',
+        background: 'var(--color-bg-modal)',
+        border: '1px solid var(--color-border-medium)',
+        borderRadius: 16,
+        padding: '28px 28px 24px',
+        width: 'min(440px, 90vw)',
+        display: 'flex', flexDirection: 'column', gap: 20,
+        boxShadow: '0 20px 60px rgba(0,0,0,0.5)',
+      }}>
+        {/* Header */}
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: 32, height: 32, borderRadius: 8,
+                background: 'rgba(124,106,247,0.15)',
+                color: 'var(--color-accent-light)',
+              }}>
+                <ArrowRightLeft size={15} />
+              </span>
+              <h3 style={{
+                fontSize: '1rem', fontWeight: 600, margin: 0,
+                color: 'var(--color-text-primary)',
+              }}>
+                Migrar categoria
+              </h3>
+            </div>
+            <button
+              onClick={onClose}
+              style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: 28, height: 28, borderRadius: 6,
+                background: 'transparent', border: 'none',
+                color: 'var(--color-text-muted)', cursor: 'pointer',
+              }}
+            >
+              <X size={15} />
+            </button>
+          </div>
+          <p style={{
+            fontSize: '0.8rem', color: 'var(--color-text-muted)',
+            margin: '10px 0 0',
+            lineHeight: 1.5,
+          }}>
+            As <strong style={{ color: 'var(--color-text-primary)' }}>
+              {source.transaction_count} transação(ões)
+            </strong> classificadas como <strong style={{ color: 'var(--color-accent-light)' }}>
+              {source.name}
+            </strong> serão reclassificadas para a categoria selecionada. A categoria de origem será excluída.
+          </p>
+        </div>
+
+        {/* Lista de categorias destino */}
+        <div style={{
+          display: 'flex', flexDirection: 'column', gap: 4,
+          maxHeight: 220, overflowY: 'auto',
+          padding: '2px 0',
+        }}>
+          {targets.length === 0 && (
+            <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', textAlign: 'center', margin: '16px 0' }}>
+              Nenhuma outra categoria disponível do mesmo tipo.
+            </p>
+          )}
+          {targets.map(cat => (
+            <button
+              key={cat.id}
+              onClick={() => setSelectedId(cat.id)}
+              style={{
+                display: 'flex', alignItems: 'center', gap: 12,
+                padding: '10px 14px', borderRadius: 10, cursor: 'pointer',
+                border: `1.5px solid ${selectedId === cat.id ? 'var(--color-accent-light)' : 'var(--color-border)'}`,
+                background: selectedId === cat.id ? 'var(--color-accent-dim)' : 'rgba(255,255,255,0.02)',
+                color: 'var(--color-text-primary)', textAlign: 'left',
+                transition: 'all 0.12s ease',
+              }}
+            >
+              <span style={{
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                width: 28, height: 28, borderRadius: 8, flexShrink: 0,
+                background: source.type === 'expense' ? 'var(--color-expense-bg)' : 'var(--color-income-bg)',
+                color: source.type === 'expense' ? 'var(--color-expense)' : 'var(--color-income)',
+              }}>
+                {getCategoryIconById(cat.icon, 14)}
+              </span>
+              <span style={{ flex: 1, fontSize: '0.875rem', fontWeight: 500 }}>
+                {cat.name}
+              </span>
+              {cat.transaction_count > 0 && (
+                <span style={{
+                  fontSize: '0.72rem', color: 'var(--color-text-muted)',
+                  background: 'rgba(255,255,255,0.06)',
+                  borderRadius: 20, padding: '2px 8px',
+                }}>
+                  {cat.transaction_count}
+                </span>
+              )}
+              {selectedId === cat.id && (
+                <Check size={14} style={{ color: 'var(--color-accent-light)', flexShrink: 0 }} />
+              )}
+            </button>
+          ))}
+        </div>
+
+        {error && (
+          <p style={{ fontSize: '0.78rem', color: 'var(--color-expense)', margin: 0 }}>{error}</p>
+        )}
+
+        {/* Ações */}
+        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+          <button
+            onClick={onClose}
+            style={{
+              padding: '8px 16px', borderRadius: 8,
+              background: 'rgba(255,255,255,0.04)',
+              border: '1px solid var(--color-border)',
+              color: 'var(--color-text-muted)', fontSize: '0.8rem',
+              cursor: 'pointer',
+            }}
+          >
+            Cancelar
+          </button>
+          <button
+            onClick={handleConfirm}
+            disabled={!selectedId || migrating || targets.length === 0}
+            style={{
+              display: 'flex', alignItems: 'center', gap: 6,
+              padding: '8px 18px', borderRadius: 8,
+              background: selectedId && !migrating ? 'var(--color-accent)' : 'rgba(124,106,247,0.3)',
+              border: 'none',
+              color: '#fff', fontSize: '0.8rem',
+              cursor: (!selectedId || migrating) ? 'not-allowed' : 'pointer',
+              opacity: (!selectedId || migrating) ? 0.6 : 1,
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <ArrowRightLeft size={13} />
+            {migrating ? 'Migrando...' : 'Confirmar migração'}
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
+
 // ── Formulário de nova categoria ──────────────────────────────────────────────
 
 function NewCategoryForm({ type, onCreated }: { type: CategoryType; onCreated: () => void }) {
@@ -247,12 +435,13 @@ export function SettingsPage() {
   const [editName, setEditName]     = useState<string>('');
   const [editIcon, setEditIcon]     = useState<string>('');
   const [savingId, setSavingId]     = useState<string | null>(null);
+  const [migrateSource, setMigrateSource] = useState<Category | null>(null);
   const editInputRef = useRef<HTMLInputElement>(null);
 
   const displayed = categories.filter(c => c.type === activeTab);
 
   async function handleDelete(id: string, name: string) {
-    if (!window.confirm(`Remover a categoria "${name}"? As transações existentes não serão alteradas.`)) return;
+    if (!window.confirm(`Remover a categoria "${name}"?`)) return;
     setDeletingId(id);
     try { await categoryService.delete(id); await refetch(); }
     finally { setDeletingId(null); }
@@ -286,6 +475,13 @@ export function SettingsPage() {
   function handleEditKeyDown(e: React.KeyboardEvent, id: string) {
     if (e.key === 'Enter')  confirmEdit(id);
     if (e.key === 'Escape') cancelEdit();
+  }
+
+  async function handleMigrate(targetId: string) {
+    if (!migrateSource) return;
+    await categoryService.migrate(migrateSource.id, { target_category_id: targetId });
+    setMigrateSource(null);
+    await refetch();
   }
 
   const tabBase: React.CSSProperties = {
@@ -481,6 +677,21 @@ export function SettingsPage() {
                     </>
                   ) : (
                     <>
+                      {/* Contador de transações — sempre visível */}
+                      {cat.transaction_count > 0 && (
+                        <span style={{
+                          fontSize: '0.72rem',
+                          color: 'var(--color-text-muted)',
+                          background: 'rgba(255,255,255,0.06)',
+                          borderRadius: 20,
+                          padding: '2px 8px',
+                          whiteSpace: 'nowrap',
+                          flexShrink: 0,
+                        }}>
+                          {cat.transaction_count} transação(ões)
+                        </span>
+                      )}
+
                       {/* Botão editar */}
                       <button
                         className="action-btn"
@@ -501,26 +712,50 @@ export function SettingsPage() {
                         <Pencil size={13} />
                       </button>
 
-                      {/* Botão deletar */}
-                      <button
-                        className="action-btn"
-                        onClick={() => handleDelete(cat.id, cat.name)}
-                        disabled={deletingId === cat.id}
-                        style={{ ...iconBtnStyle, opacity: 0 }}
-                        title="Remover categoria"
-                        onMouseEnter={e => {
-                          const el = e.currentTarget as HTMLElement;
-                          el.style.background = 'var(--color-expense-bg)';
-                          el.style.color = 'var(--color-expense)';
-                        }}
-                        onMouseLeave={e => {
-                          const el = e.currentTarget as HTMLElement;
-                          el.style.background = 'transparent';
-                          el.style.color = 'var(--color-text-muted)';
-                        }}
-                      >
-                        {deletingId === cat.id ? '...' : <Trash2 size={13} />}
-                      </button>
+                      {/* Botão migrar — aparece apenas quando há transações vinculadas */}
+                      {cat.transaction_count > 0 && (
+                        <button
+                          className="action-btn"
+                          onClick={() => setMigrateSource(cat)}
+                          style={{ ...iconBtnStyle, opacity: 0 }}
+                          title="Migrar transações para outra categoria"
+                          onMouseEnter={e => {
+                            const el = e.currentTarget as HTMLElement;
+                            el.style.background = 'rgba(124,106,247,0.15)';
+                            el.style.color = 'var(--color-accent-light)';
+                          }}
+                          onMouseLeave={e => {
+                            const el = e.currentTarget as HTMLElement;
+                            el.style.background = 'transparent';
+                            el.style.color = 'var(--color-text-muted)';
+                          }}
+                        >
+                          <ArrowRightLeft size={13} />
+                        </button>
+                      )}
+
+                      {/* Botão deletar — apenas quando não há transações vinculadas */}
+                      {cat.transaction_count === 0 && (
+                        <button
+                          className="action-btn"
+                          onClick={() => handleDelete(cat.id, cat.name)}
+                          disabled={deletingId === cat.id}
+                          style={{ ...iconBtnStyle, opacity: 0 }}
+                          title="Remover categoria"
+                          onMouseEnter={e => {
+                            const el = e.currentTarget as HTMLElement;
+                            el.style.background = 'var(--color-expense-bg)';
+                            el.style.color = 'var(--color-expense)';
+                          }}
+                          onMouseLeave={e => {
+                            const el = e.currentTarget as HTMLElement;
+                            el.style.background = 'transparent';
+                            el.style.color = 'var(--color-text-muted)';
+                          }}
+                        >
+                          {deletingId === cat.id ? '...' : <Trash2 size={13} />}
+                        </button>
+                      )}
                     </>
                   )}
                 </div>
@@ -535,9 +770,19 @@ export function SettingsPage() {
           fontSize: '0.72rem', color: 'var(--color-text-muted)',
           margin: 0, lineHeight: 1.5,
         }}>
-          ⚠️ Remover uma categoria não altera as transações já classificadas com ela.
+          Categorias sem transações vinculadas podem ser excluídas. Para remover uma categoria com transações, use &quot;Migrar para&quot; para mover as transações antes.
         </p>
       </div>
+
+      {/* Modal de migração */}
+      {migrateSource && (
+        <MigrateModal
+          source={migrateSource}
+          targets={categories.filter(c => c.type === migrateSource.type && c.id !== migrateSource.id)}
+          onConfirm={handleMigrate}
+          onClose={() => setMigrateSource(null)}
+        />
+      )}
     </div>
   );
 }

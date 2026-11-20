@@ -18,28 +18,55 @@ function pick(pool: string[], mood: MascotMood): MascotMessage {
 }
 
 // ---- Dashboard ----
-const dashboardPositive = [
-  'Saldo no azul esse período! Continue assim. 🎉',
-  'Boa! Suas receitas estão superando as despesas.',
-  'Mandou bem, as contas estão equilibradas por aqui.',
-];
 
-const dashboardNegative = [
-  'Opa, o saldo ficou negativo no período. Bora revisar as despesas?',
-  'Atenção: as despesas passaram as receitas por aqui.',
-  'Hmm, saldo no vermelho. Dá uma olhada nos gastos quando puder.',
-];
+function formatCurrencyShort(value: number): string {
+  if (Math.abs(value) >= 1_000_000) return `R$ ${(value / 1_000_000).toFixed(1).replace('.', ',')} mi`;
+  if (Math.abs(value) >= 1_000)     return `R$ ${(value / 1_000).toFixed(1).replace('.', ',')} mil`;
+  return `R$ ${value.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+}
 
-const dashboardEmpty = [
-  'Ainda não vejo transações por aqui. Que tal cadastrar a primeira?',
-  'Tudo limpo por enquanto! Comece adicionando receitas e despesas.',
-];
+export function getDashboardMessage(
+  balance: number,
+  count: number,
+  periodLabel?: string,
+  totalIncome?: number,
+  totalExpenses?: number,
+  savingsRate?: number,
+): MascotMessage {
+  const period = periodLabel ? ` em ${periodLabel}` : ' no período';
 
-export function getDashboardMessage(balance: number, count: number): MascotMessage {
-  if (count === 0) return pick(dashboardEmpty, 'neutral');
-  if (balance > 0)  return pick(dashboardPositive, 'happy');
-  if (balance < 0)  return pick(dashboardNegative, 'alert');
-  return pick(['Saldo zerado por aqui -- nem pra frente, nem pra trás.'], 'neutral');
+  if (count === 0) {
+    return pick([
+      'Ainda não vejo transações por aqui. Que tal cadastrar a primeira?',
+      'Tudo limpo por enquanto! Comece adicionando receitas e despesas.',
+    ], 'neutral');
+  }
+
+  if (balance > 0) {
+    const pools: string[] = [
+      `Saldo no azul${period}! Continue assim. 🎉`,
+    ];
+    if (savingsRate !== undefined && savingsRate > 0) {
+      pools.push(`Você economizou ${savingsRate}%${period}. Muito bem!`);
+    }
+    if (totalIncome !== undefined && totalExpenses !== undefined) {
+      pools.push(`Receitas de ${formatCurrencyShort(totalIncome)} contra despesas de ${formatCurrencyShort(totalExpenses)}${period}. Positivo! 👍`);
+    }
+    return pick(pools, 'happy');
+  }
+
+  if (balance < 0) {
+    const pools: string[] = [
+      `Opa, saldo negativo de ${formatCurrencyShort(Math.abs(balance))}${period}. Bora revisar as despesas?`,
+    ];
+    if (totalExpenses !== undefined && totalIncome !== undefined) {
+      pools.push(`As despesas (${formatCurrencyShort(totalExpenses)}) passaram as receitas (${formatCurrencyShort(totalIncome)})${period}.`);
+    }
+    pools.push(`Hmm, saldo no vermelho${period}. Dá uma olhada nos gastos quando puder.`);
+    return pick(pools, 'alert');
+  }
+
+  return pick([`Saldo zerado${period} -- nem pra frente, nem pra trás.`], 'neutral');
 }
 
 // ---- Analytics ----

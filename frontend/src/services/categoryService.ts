@@ -9,6 +9,7 @@ import type {
   UpdateCategoryInput,
   BulkCategoryUpdateInput,
   BulkCategoryUpdateResult,
+  MigrateCategoryInput,
   CardDetail,
   ImportCardDetailInput,
 } from '@/types/category';
@@ -56,6 +57,11 @@ class CategoryService {
       input
     );
     return response.data;
+  }
+
+  // Migra todas as transações da categoria fromId para targetCategoryId e exclui fromId.
+  async migrate(fromId: string, input: MigrateCategoryInput): Promise<void> {
+    await apiClient.post(`${this.endpoint}/${fromId}/migrate`, input);
   }
 }
 

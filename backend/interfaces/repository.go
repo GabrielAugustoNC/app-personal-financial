@@ -17,6 +17,10 @@ type TransactionRepository interface {
 	Update(ctx context.Context, id primitive.ObjectID, update bson.M) (*models.Transaction, error)
 	Delete(ctx context.Context, id primitive.ObjectID) error
 	GetSummary(ctx context.Context, userID primitive.ObjectID) (*models.TransactionSummary, error)
+	// CountByCategory retorna o número de transações do usuário classificadas com aquele nome de categoria.
+	CountByCategory(ctx context.Context, userID primitive.ObjectID, categoryName string) (int64, error)
+	// MigrateCategory substitui o nome de categoria em todas as transações do usuário.
+	MigrateCategory(ctx context.Context, userID primitive.ObjectID, fromName, toName string) (int64, error)
 }
 
 // TransactionService — contrato da camada de negócio para transações.

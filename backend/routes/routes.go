@@ -42,7 +42,7 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 	walletHandler := handlers.NewWalletHandler(walletService)
 
 	categoryRepo := repositories.NewMongoCategoryRepository(db)
-	categoryService := services.NewCategoryService(categoryRepo)
+	categoryService := services.NewCategoryService(categoryRepo, transactionRepo)
 	categoryHandler := handlers.NewCategoryHandler(categoryService, transactionService)
 
 	// EnsureDefaults exige userID — busca o admin para inicializar as categorias padrão.
@@ -114,6 +114,7 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 			cat.PUT("/:id", categoryHandler.Update)
 			cat.DELETE("/:id", categoryHandler.Delete)
 			cat.POST("/bulk-update", categoryHandler.UpdateCategoryBulk)
+			cat.POST("/:id/migrate", categoryHandler.Migrate)
 		}
 
 		goals := api.Group("/goals")

@@ -25,4 +25,7 @@ type CategoryService interface {
 	Delete(ctx context.Context, userID primitive.ObjectID, id string) error
 	EnsureDefaults(ctx context.Context, userID primitive.ObjectID) error
 	UpdateCategoryBulk(ctx context.Context, userID primitive.ObjectID, referenceTitle, newCategory string) error
+	// Migrate migra todas as transações da categoria origem para a categoria destino
+	// e então exclui a categoria origem. Falha se a categoria destino não pertencer ao usuário.
+	Migrate(ctx context.Context, userID primitive.ObjectID, fromID, toID string) error
 }

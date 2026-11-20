@@ -48,6 +48,7 @@ import {
   TrendingUp, TrendingDown, Wallet, PiggyBank,
 } from 'lucide-react';
 import { GoalProgressPanel } from '@/components/Analytics/GoalProgress';
+import { useMascotPublish }  from '@/contexts/MascotContext';
 
 type ModalMode = 'create' | 'edit' | null;
 
@@ -161,6 +162,8 @@ export function Dashboard() {
     draft.type === 'expense' ? expCats  :
     [...incCats, ...expCats];
 
+  const isLoading = status === 'loading' || status === 'idle';
+
   // 1. Filtra pelo período selecionado (afeta cards, gráfico e lista)
   const periodFiltered = useMemo(
     () => filterByMonthSelection(allTransactions, monthSelection),
@@ -179,6 +182,29 @@ export function Dashboard() {
   const totalExpenses = periodSummary.total_expenses;
   const balance       = periodSummary.balance;
   const savingsRate   = calcSavingsRate(totalIncome, totalExpenses);
+
+  // ---- Publica snapshot para o mascote ----
+  const publishMascot = useMascotPublish();
+  useEffect(() => {
+    if (isLoading) return; // aguarda dados carregarem antes de publicar
+    const MONTH_LABELS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+    const selectedMonths = monthSelection.months
+      .slice()
+      .sort((a, b) => a - b)
+      .map(m => MONTH_LABELS[m]);
+    const periodLabel = selectedMonths.length > 0
+      ? `${selectedMonths[0]}${selectedMonths.length > 1 ? `–${selectedMonths[selectedMonths.length - 1]}` : ''} ${monthSelection.year}`
+      : String(monthSelection.year);
+    publishMascot({
+      view: 'dashboard',
+      totalIncome,
+      totalExpenses,
+      balance,
+      savingsRate,
+      count: totalItems,
+      periodLabel,
+    });
+  }, [totalIncome, totalExpenses, balance, savingsRate, totalItems, monthSelection, isLoading, publishMascot]);
 
   // Função para pagar parcela de compromisso (usada pelo UpcomingCommitments)
   async function handlePayInstallment(id: string): Promise<void> {
@@ -224,7 +250,6 @@ export function Dashboard() {
     else await createTransaction(input as CreateTransactionInput);
   }
 
-  const isLoading = status === 'loading' || status === 'idle';
 
   return (
     <div className={styles.dashboard}>

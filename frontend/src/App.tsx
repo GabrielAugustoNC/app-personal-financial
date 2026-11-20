@@ -17,6 +17,7 @@ import { RelatorioPage }     from '@/pages/RelatorioPage';
 import { CompromissosPage }  from '@/pages/CompromissosPage';
 import { QuitacaoPage }      from '@/pages/QuitacaoPage';
 import { ClaudinhoMascot }   from '@/components/Mascot/ClaudinhoMascot';
+import { MascotProvider }    from '@/contexts/MascotContext';
 import styles from './App.module.scss';
 
 // AppContent é o conteúdo real — separado do App para poder usar o hook useAuth
@@ -41,25 +42,27 @@ function AppContent() {
 
   // Usuário autenticado → exibe a aplicação completa
   return (
-    <div className={styles.layout}>
-      <Sidebar
-        activeView={activeView}
-        onViewChange={setActiveView}
-        userName={user?.name ?? ''}
-        onLogout={logout}
-      />
-      <main className={styles.main}>
-        {activeView === 'dashboard' && <Dashboard />}
-        {activeView === 'analytics' && <AnalyticsDashboard />}
-        {activeView === 'settings'   && <SettingsPage />}
-        {activeView === 'transacoes' && <TransacoesPage />}
-        {activeView === 'relatorio'    && <RelatorioPage />}
-        {activeView === 'compromissos' && <CompromissosPage />}
-        {activeView === 'quitacao'     && <QuitacaoPage />}
-      </main>
+    <MascotProvider>
+      <div className={styles.layout}>
+        <Sidebar
+          activeView={activeView}
+          onViewChange={setActiveView}
+          userName={user?.name ?? ''}
+          onLogout={logout}
+        />
+        <main className={styles.main}>
+          {activeView === 'dashboard' && <Dashboard />}
+          {activeView === 'analytics' && <AnalyticsDashboard />}
+          {activeView === 'settings'   && <SettingsPage />}
+          {activeView === 'transacoes' && <TransacoesPage />}
+          {activeView === 'relatorio'    && <RelatorioPage />}
+          {activeView === 'compromissos' && <CompromissosPage />}
+          {activeView === 'quitacao'     && <QuitacaoPage />}
+        </main>
 
-      <ClaudinhoMascot activeView={activeView} />
-    </div>
+        <ClaudinhoMascot activeView={activeView} />
+      </div>
+    </MascotProvider>
   );
 }
 

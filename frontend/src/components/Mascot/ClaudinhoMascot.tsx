@@ -1,15 +1,15 @@
 // ============================================================
 // ClaudinhoMascot — assistente virtual flutuante do sistema.
-// Reage ao contexto da tela atual com mensagens curtas, lendo
-// dados reais (saldo, projeção, pontos de atenção) sem duplicar
-// o fetch pesado das páginas -- usa chamadas leves e independentes.
+// Para dashboard e analytics, usa os dados publicados pelas telas
+// via MascotContext — garantindo que a frase sempre reflita os filtros
+// e valores que o usuário está vendo. Para as demais telas, usa
+// chamadas leves e independentes ao service.
 // ============================================================
 
 import { useEffect, useRef, useState } from 'react';
-import { transactionService } from '@/services/transactionService';
-import { analyticsService }   from '@/services/analyticsService';
 import { commitmentService }  from '@/services/commitmentService';
 import { annualReportService } from '@/services/annualReportService';
+import { useMascotRead }      from '@/contexts/MascotContext';
 import { RobotAvatar }        from './RobotAvatar';
 import {
   getDashboardMessage,
@@ -40,24 +40,59 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
   const [commandText, setCommandText] = useState<string>('');
   const [processing, setProcessing]   = useState<boolean>(false);
 
-  // Carrega dados leves conforme a tela ativa e gera a mensagem certa.
-  // Usa chamadas diretas ao service (nao os hooks pesados das paginas)
-  // para nao duplicar fetch de toda a lista de transacoes/analytics.
+  const { read: readMascot, subscribe: subscribeMascot } = useMascotRead();
+
+  // Carrega dados conforme a tela ativa e gera a mensagem certa.
+  // Para dashboard e analytics, lê o snapshot publicado pela própria tela
+  // (via MascotContext) para garantir que a frase reflita os filtros e
+  // valores visíveis. Para as demais telas, usa chamadas leves ao service.
   useEffect(() => {
     let cancelled = false;
 
     async function loadMessage(): Promise<void> {
       try {
         if (activeView === 'dashboard') {
-          const summary = await transactionService.getSummary();
-          if (cancelled) return;
-          setMessage(getDashboardMessage(summary.balance, summary.count));
-        } else if (activeView === 'analytics') {
-          const overview = await analyticsService.getOverview(12);
-          if (cancelled) return;
-          const critical = overview.attention_points.find(p => p.level === 'critical');
-          setMessage(getAnalyticsMessage(!!critical, critical?.title, overview.projection?.trend));
-        } else if (activeView === 'compromissos') {
+          // Aguarda até o snapshot ser publicado pela Dashboard (pode levar um ciclo de render)
+          const tryRead = (attempt: number) => {
+            if (cancelled) return;
+            const snap = readMascot();
+            if (snap && snap.view === 'dashboard') {
+              setMessage(getDashboardMessage(
+                snap.balance,
+                snap.count,
+                snap.periodLabel,
+                snap.totalIncome,
+                snap.totalExpenses,
+                snap.savingsRate,
+              ));
+              return;
+            }
+            // Tenta novamente após 300ms por até 3 tentativas
+            if (attempt < 3) {
+              setTimeout(() => tryRead(attempt + 1), 300);
+            }
+          };
+          tryRead(0);
+          return;
+        }
+
+        if (activeView === 'analytics') {
+          const tryRead = (attempt: number) => {
+            if (cancelled) return;
+            const snap = readMascot();
+            if (snap && snap.view === 'analytics') {
+              setMessage(getAnalyticsMessage(snap.hasCritical, snap.criticalTitle, snap.projectionTrend));
+              return;
+            }
+            if (attempt < 3) {
+              setTimeout(() => tryRead(attempt + 1), 300);
+            }
+          };
+          tryRead(0);
+          return;
+        }
+
+        if (activeView === 'compromissos') {
           const commitments = await commitmentService.getAll();
           if (cancelled) return;
 
@@ -81,7 +116,10 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
             activeCount >= 3,
             commitments.length > 0,
           ));
-        } else if (activeView === 'relatorio') {
+          return;
+        }
+
+        if (activeView === 'relatorio') {
           const report = await annualReportService.getAnnualReport();
           if (cancelled) return;
           setMessage(getAnnualReportMessage(
@@ -90,10 +128,11 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
             report.negative_months,
             report.savings_rate,
           ));
-        } else {
-          const generic = getGenericMessage(activeView);
-          if (generic) setMessage(generic);
+          return;
         }
+
+        const generic = getGenericMessage(activeView);
+        if (generic) setMessage(generic);
       } catch {
         // Falha silenciosa -- o mascote simplesmente nao fala nada
         // nesse caso, sem quebrar a experiencia do usuario.
@@ -102,7 +141,27 @@ export function ClaudinhoMascot({ activeView }: ClaudinhoMascotProps) {
 
     loadMessage();
     return () => { cancelled = true; };
-  }, [activeView]);
+  }, [activeView, readMascot]);
+
+  // Subscreve atualizações do snapshot — assim quando o usuário troca filtros
+  // na mesma tela (sem mudar de view) o mascote atualiza a mensagem também.
+  useEffect(() => {
+    const unsubscribe = subscribeMascot((snap) => {
+      if (snap.view === 'dashboard' && activeView === 'dashboard') {
+        setMessage(getDashboardMessage(
+          snap.balance,
+          snap.count,
+          snap.periodLabel,
+          snap.totalIncome,
+          snap.totalExpenses,
+          snap.savingsRate,
+        ));
+      } else if (snap.view === 'analytics' && activeView === 'analytics') {
+        setMessage(getAnalyticsMessage(snap.hasCritical, snap.criticalTitle, snap.projectionTrend));
+      }
+    });
+    return unsubscribe;
+  }, [activeView, subscribeMascot]);
 
   // Sempre que uma nova mensagem chega, abre a bolha com uma pequena
   // animacao e agenda o auto-colapso (mantendo o avatar visivel).

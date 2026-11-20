@@ -197,3 +197,25 @@ func (r *MongoTransactionRepository) GetSummary(ctx context.Context, userID prim
 
 	return summary, nil
 }
+
+// CountByCategory retorna quantas transações do usuário estão classificadas com o nome de categoria informado.
+func (r *MongoTransactionRepository) CountByCategory(ctx context.Context, userID primitive.ObjectID, categoryName string) (int64, error) {
+	return r.collection.CountDocuments(ctx, bson.M{
+		"user_id":  userID,
+		"category": categoryName,
+	})
+}
+
+// MigrateCategory substitui o campo "category" em todas as transações do usuário
+// que possuam fromName, trocando para toName. Retorna o número de documentos atualizados.
+func (r *MongoTransactionRepository) MigrateCategory(ctx context.Context, userID primitive.ObjectID, fromName, toName string) (int64, error) {
+	result, err := r.collection.UpdateMany(
+		ctx,
+		bson.M{"user_id": userID, "category": fromName},
+		bson.M{"$set": bson.M{"category": toName, "updated_at": time.Now()}},
+	)
+	if err != nil {
+		return 0, err
+	}
+	return result.ModifiedCount, nil
+}
