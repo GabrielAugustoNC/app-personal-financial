@@ -266,7 +266,7 @@ export function TransacoesPage() {
   }
 
   // Comparativo calculado localmente — responde ao mês/ano selecionado
-  // Compara o mês selecionado com o mês imediatamente anterior
+  // Compara o mês selecionado com o mês imediatamente anterior, agrupando por categoria
   const comparison: TransactionComparison[] = useMemo(() => {
     const prevMonth = selectedMonth === 0 ? 11 : selectedMonth - 1;
     const prevYear  = selectedMonth === 0 ? selectedYear - 1 : selectedYear;
@@ -280,28 +280,27 @@ export function TransacoesPage() {
       return d.getFullYear() === prevYear && d.getMonth() === prevMonth;
     });
 
-    // Agrupa por título+tipo
+    // Agrupa por categoria+tipo
     const groups = new Map<string, { type: string; category: string; current: number; last: number }>();
     for (const t of currentTxs) {
-      const key = `${t.type}::${t.title}`;
+      const key = `${t.type}::${t.category}`;
       const cur = groups.get(key) ?? { type: t.type, category: t.category, current: 0, last: 0 };
       groups.set(key, { ...cur, current: cur.current + t.amount });
     }
     for (const t of prevTxs) {
-      const key = `${t.type}::${t.title}`;
+      const key = `${t.type}::${t.category}`;
       const cur = groups.get(key) ?? { type: t.type, category: t.category, current: 0, last: 0 };
       groups.set(key, { ...cur, last: cur.last + t.amount });
     }
 
-    return [...groups.entries()].map(([key, v]) => {
-      const title   = key.split('::').slice(1).join('::');
+    return [...groups.entries()].map(([, v]) => {
       const diff    = v.current - v.last;
       const diffPct = v.last > 0 ? Math.round((diff / v.last) * 100) : 0;
       const trend   = Math.abs(diffPct) <= 5 ? 'stable' : diff > 0 ? 'up' : 'down';
       return {
-        title,
-        type    : v.type as 'income' | 'expense',
-        category: v.category,
+        title        : v.category,
+        type         : v.type as 'income' | 'expense',
+        category     : v.category,
         current_month: Math.round(v.current * 100) / 100,
         last_month   : Math.round(v.last * 100) / 100,
         diff         : Math.round(diff * 100) / 100,
@@ -519,8 +518,7 @@ export function TransacoesPage() {
               {expenseComparisons.filter(c => c.trend !== 'stable' && c.diff_pct !== 0).map((item, i) => (
                 <div key={`e-${i}`} className={styles.compItem}>
                   <div className={styles.compItemInfo}>
-                    <span className={styles.compItemTitle}>{item.title}</span>
-                    <span className={styles.compItemCat}>{item.category}</span>
+                    <span className={styles.compItemTitle}>{item.category}</span>
                   </div>
                   <div className={styles.compItemRight}>
                     <div className={styles.compItemVals}>
@@ -547,8 +545,7 @@ export function TransacoesPage() {
               {incomeComparisons.filter(c => c.trend !== 'stable' && c.diff_pct !== 0).map((item, i) => (
                 <div key={`r-${i}`} className={styles.compItem}>
                   <div className={styles.compItemInfo}>
-                    <span className={styles.compItemTitle}>{item.title}</span>
-                    <span className={styles.compItemCat}>{item.category}</span>
+                    <span className={styles.compItemTitle}>{item.category}</span>
                   </div>
                   <div className={styles.compItemRight}>
                     <div className={styles.compItemVals}>
