@@ -29,8 +29,9 @@ func NewMongoAnalyticsRepository(db *mongo.Database) interfaces.AnalyticsReposit
 	}
 }
 
-// GetMonthComparison compara transações de mesmo título entre o mês atual e o anterior.
-// Usa aggregation para agrupar por título+tipo e calcular totais por mês.
+// GetMonthComparison compara o total por categoria entre o mês atual e o anterior.
+// Agrupa todas as transações do usuário pela categoria, somando os valores em cada mês,
+// e calcula a variação percentual e a tendência resultante.
 func (r *MongoAnalyticsRepository) GetMonthComparison(ctx context.Context, userID primitive.ObjectID) ([]models.TransactionComparison, error) {
 	now := time.Now()
 	// Início do mês atual
@@ -44,35 +45,33 @@ func (r *MongoAnalyticsRepository) GetMonthComparison(ctx context.Context, userI
 			{Key: "user_id", Value: userID},
 			{Key: "date", Value: bson.D{{Key: "$gte", Value: lastMonthStart}}},
 		}}},
-		// Agrupa por title + type + category + mês
+		// Agrupa por category + type + mês (sem title — o agrupamento é por categoria)
 		{{Key: "$group", Value: bson.D{
 			{Key: "_id", Value: bson.D{
-				{Key: "title", Value: "$title"},
-				{Key: "type", Value: "$type"},
 				{Key: "category", Value: "$category"},
+				{Key: "type", Value: "$type"},
 				{Key: "isCurrentMonth", Value: bson.D{
 					{Key: "$gte", Value: bson.A{"$date", currentMonthStart}},
 				}},
 			}},
 			{Key: "total", Value: bson.D{{Key: "$sum", Value: "$amount"}}},
 		}}},
-		// Agrupa novamente por title para ter current e last no mesmo documento
+		// Reagrupa por category+type para ter current e last no mesmo documento
 		{{Key: "$group", Value: bson.D{
 			{Key: "_id", Value: bson.D{
-				{Key: "title", Value: "$_id.title"},
-				{Key: "type", Value: "$_id.type"},
 				{Key: "category", Value: "$_id.category"},
+				{Key: "type", Value: "$_id.type"},
 			}},
 			{Key: "months", Value: bson.D{{Key: "$push", Value: bson.D{
 				{Key: "isCurrent", Value: "$_id.isCurrentMonth"},
 				{Key: "total", Value: "$total"},
 			}}}},
 		}}},
-		// Só inclui títulos que aparecem em pelo menos um dos dois meses
+		// Só inclui categorias com ao menos um registro nos dois meses
 		{{Key: "$match", Value: bson.D{
 			{Key: "months.0", Value: bson.D{{Key: "$exists", Value: true}}},
 		}}},
-		{{Key: "$sort", Value: bson.D{{Key: "_id.title", Value: 1}}}},
+		{{Key: "$sort", Value: bson.D{{Key: "_id.category", Value: 1}}}},
 	}
 
 	cursor, err := r.collection.Aggregate(ctx, pipeline)
@@ -83,9 +82,8 @@ func (r *MongoAnalyticsRepository) GetMonthComparison(ctx context.Context, userI
 
 	type rawResult struct {
 		ID struct {
-			Title    string `bson:"title"`
-			Type     string `bson:"type"`
 			Category string `bson:"category"`
+			Type     string `bson:"type"`
 		} `bson:"_id"`
 		Months []struct {
 			IsCurrent bool    `bson:"isCurrent"`
@@ -127,7 +125,7 @@ func (r *MongoAnalyticsRepository) GetMonthComparison(ctx context.Context, userI
 		}
 
 		comparisons = append(comparisons, models.TransactionComparison{
-			Title:        r.ID.Title,
+			Title:        r.ID.Category, // título agora é a categoria
 			Type:         models.TransactionType(r.ID.Type),
 			Category:     r.ID.Category,
 			CurrentMonth: math.Round(current*100) / 100,

@@ -162,8 +162,7 @@ function ComparisonTable({ items }: { items: TransactionComparison[] }) {
         {list.map((item, i) => (
           <div key={i} className={styles.compareRow}>
             <div className={styles.compareInfo}>
-              <span className={styles.compareTitle}>{item.title}</span>
-              <span className={styles.compareCategory}>{item.category}</span>
+              <span className={styles.compareTitle}>{item.category}</span>
             </div>
             <div className={styles.compareValues}>
               <span className={styles.compareMonth}>
