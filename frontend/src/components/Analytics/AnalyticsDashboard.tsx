@@ -77,9 +77,9 @@ function ProjectionCard({ proj }: { proj: BalanceProjection }) {
   const isPositive = proj.trend === 'positive';
   const isNegative = proj.trend === 'negative';
 
-  // months_used vem do backend: número de meses completos do ano atual usados na média.
+  // months_used: número de meses do período selecionado usados na média.
   const n = proj.months_used ?? 0;
-  const subtitleMonths = n > 1 ? `${n} meses de ${new Date().getFullYear()}` : n === 1 ? `1 mês de ${new Date().getFullYear()}` : 'dados insuficientes';
+  const subtitleMonths = n > 1 ? `${n} meses selecionados` : n === 1 ? `1 mês selecionado` : 'dados insuficientes';
 
   return (
     <div className={`${styles.projCard} ${isNegative ? styles.projNegative : isPositive ? styles.projPositive : ''}`}>
@@ -317,6 +317,48 @@ export function AnalyticsDashboard() {
   const localWaterfallExpenses = localTotalExpenses;
   const localWaterfallBalance  = localBalance;
 
+  // ---- Projeção calculada localmente a partir dos meses selecionados ----
+  // Usa a média simples dos meses presentes em localEvolution (os meses do filtro).
+  const localProjection: BalanceProjection = (() => {
+    const n = localEvolution.length;
+    if (n === 0) {
+      return {
+        estimated_income   : 0,
+        estimated_expenses : 0,
+        estimated_balance  : 0,
+        avg_income_3m      : 0,
+        avg_expenses_3m    : 0,
+        trend              : 'neutral',
+        trend_pct          : 0,
+        months_used        : 0,
+      };
+    }
+    const sumIncome  = localEvolution.reduce((s, m) => s + m.income,   0);
+    const sumExpense = localEvolution.reduce((s, m) => s + m.expenses, 0);
+    const avgIncome   = sumIncome  / n;
+    const avgExpenses = sumExpense / n;
+    const estBalance  = avgIncome - avgExpenses;
+
+    // Compara com o mês mais recente do período selecionado
+    const lastBalance = localEvolution[n - 1].balance;
+    let trendPct = 0;
+    if (lastBalance !== 0) {
+      trendPct = Math.round(((estBalance - lastBalance) / Math.abs(lastBalance)) * 1000) / 10;
+    }
+    const trend = trendPct > 5 ? 'positive' : trendPct < -5 ? 'negative' : 'neutral';
+
+    return {
+      estimated_income   : Math.round(avgIncome   * 100) / 100,
+      estimated_expenses : Math.round(avgExpenses * 100) / 100,
+      estimated_balance  : Math.round(estBalance  * 100) / 100,
+      avg_income_3m      : Math.round(avgIncome   * 100) / 100,
+      avg_expenses_3m    : Math.round(avgExpenses * 100) / 100,
+      trend,
+      trend_pct          : trendPct,
+      months_used        : n,
+    };
+  })();
+
   // ---- Publica snapshot para o mascote ----
   const publishMascot = useMascotPublish();
   useEffect(() => {
@@ -455,7 +497,7 @@ export function AnalyticsDashboard() {
 
         {/* Projeção — destaque */}
         <div className={styles.spanFull}>
-          <ProjectionCard proj={data.projection} />
+          <ProjectionCard proj={localProjection} />
         </div>
 
         {/* Metas financeiras — destaque logo apos a projecao, com
