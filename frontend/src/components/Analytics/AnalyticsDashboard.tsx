@@ -74,15 +74,12 @@ function levelIcon(level: AttentionPoint['level']) {
 // ---- Subcomponentes ----
 
 function ProjectionCard({ proj }: { proj: BalanceProjection }) {
-  const isPositive = proj.trend === 'positive';
-  const isNegative = proj.trend === 'negative';
-
   // months_used: número de meses do período selecionado usados na média.
   const n = proj.months_used ?? 0;
   const subtitleMonths = n > 1 ? `${n} meses selecionados` : n === 1 ? `1 mês selecionado` : 'dados insuficientes';
 
   return (
-    <div className={`${styles.projCard} ${isNegative ? styles.projNegative : isPositive ? styles.projPositive : ''}`}>
+    <div className={`${styles.projCard} ${proj.estimated_balance < 0 ? styles.projNegative : proj.estimated_balance > 0 ? styles.projPositive : ''}`}>
       <div className={styles.projHeader}>
         <div>
           <span className={styles.sectionLabel}>Projeção — próximo mês</span>
@@ -92,10 +89,9 @@ function ProjectionCard({ proj }: { proj: BalanceProjection }) {
       </div>
 
       <div className={styles.projBalance}>
-        <span className={`${styles.projValue} mono ${isNegative ? styles.valueNegative : styles.valuePositive}`}>
+        <span className={`${styles.projValue} mono ${proj.estimated_balance < 0 ? styles.valueNegative : styles.valuePositive}`}>
           {formatCurrency(proj.estimated_balance)}
         </span>
-        {/* Badge de tendência removido — percentual confuso, valor já fala por si */}
       </div>
 
       <div className={styles.projBreakdown}>
