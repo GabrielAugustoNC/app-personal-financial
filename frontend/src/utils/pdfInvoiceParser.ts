@@ -315,6 +315,20 @@ function parseBradesco(lines: string[], referenceDate: Date): RawEntry[] {
   return entries;
 }
 
+// ---------- Normalização da descrição para o nome do item ----------
+
+// Remove o prefixo mascarado do cartão ("•••• 1398") e menções a parcela
+// ("- Parcela 3/10" no Nubank, "Parcela 3 de 8" no Mercado Pago/Bradesco).
+function cleanItemDescription(description: string): string {
+  const cleaned = description
+    .replace(/•+ ?\d+\s*/g, '')
+    .replace(/[-–]?\s*Parcela\s+\d+\s*(?:\/|de)\s*\d+/gi, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+  // No Mercado Pago, "PAGAMENTO" é a parcela de um parcelamento de fatura.
+  return /^PAGAMENTO$/i.test(cleaned) ? 'Fatura parcelada' : cleaned;
+}
+
 // ---------- Estornos como crédito ----------
 
 // Palavras genéricas que não identificam o estabelecimento no texto do estorno.
@@ -437,7 +451,7 @@ export function parseInvoiceText(allText: string, referenceDate: Date): ParsedIn
   }
 
   const items: ParsedInvoiceItem[] = purchases.map(e => ({
-    name    : `${pad2(e.day)}/${pad2(e.month)} ${e.description}`.slice(0, 120),
+    name    : `${pad2(e.day)}/${pad2(e.month)} ${cleanItemDescription(e.description)}`.slice(0, 120),
     amount  : Math.round(e.amount * 100) / 100,
     category: inferCategory(e.description),
   }));
