@@ -1,0 +1,296 @@
+@use '../../styles/index' as *;
+
+// ---- Overlay ----
+.overlay {
+  position        : fixed;
+  inset           : 0;
+  background      : rgba(0,0,0,0.75);
+  backdrop-filter : blur(6px);
+  z-index         : 200;
+  @include flex-center;
+  padding         : $space-4;
+}
+
+// ---- Modal ----
+.modal {
+  width         : min(94vw, 780px);
+  max-height    : 88vh;
+  background    : $color-bg-modal;
+  border        : 1px solid $color-border-medium;
+  border-radius : $radius-2xl;
+  box-shadow    : $shadow-modal;
+  @include flex-col;
+  overflow      : hidden;
+  @include mobile { width: 96vw; }
+}
+
+// ---- Header ----
+.header {
+  @include flex-between;
+  padding      : $space-5 $space-6;
+  border-bottom: 1px solid $color-border;
+  flex-shrink  : 0;
+  gap          : $space-3;
+}
+
+.headerLeft {
+  display    : flex;
+  align-items: flex-start;
+  gap        : $space-3;
+}
+
+.headerIcon {
+  color      : $color-accent-light;
+  margin-top : 3px;
+  flex-shrink: 0;
+}
+
+.title {
+  font-size  : 1rem;
+  font-weight: 700;
+  color      : $color-text-primary;
+  margin     : 0;
+  letter-spacing: -0.02em;
+  display    : flex;
+  align-items: center;
+  gap        : $space-2;
+  flex-wrap  : wrap;
+}
+
+.issuerBadge {
+  font-size    : 0.68rem;
+  font-weight  : 600;
+  color        : $color-text-muted;
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border-medium;
+  border-radius: $radius-full;
+  padding      : 2px $space-3;
+  letter-spacing: 0;
+}
+
+.subtitle {
+  font-size : 0.75rem;
+  color     : $color-text-muted;
+  margin    : 4px 0 0;
+}
+
+.total {
+  color      : $color-text-primary;
+  font-weight: 700;
+  font-family: $font-mono;
+}
+
+.closeBtn {
+  @include flex-center;
+  width        : 34px;
+  height       : 34px;
+  border-radius: $radius-md;
+  color        : $color-text-muted;
+  background   : transparent;
+  border       : none;
+  cursor       : pointer;
+  flex-shrink  : 0;
+  transition   : all $transition-fast;
+  &:hover { background: rgba(255,255,255,0.07); color: $color-text-secondary; }
+}
+
+// ---- Search ----
+.searchRow {
+  padding    : $space-4 $space-6;
+  border-bottom: 1px solid $color-border;
+  flex-shrink: 0;
+}
+
+.searchWrap {
+  position     : relative;
+  display      : flex;
+  align-items  : center;
+}
+
+.searchIcon {
+  position : absolute;
+  left     : $space-3;
+  color    : $color-text-muted;
+  pointer-events: none;
+}
+
+.searchInput {
+  @include input-base;
+  padding-left: 34px;
+  font-size   : 0.85rem;
+  &:focus { border-color: $color-accent; box-shadow: 0 0 0 3px $color-accent-dim; }
+}
+
+.clearSearch {
+  position  : absolute;
+  right     : $space-3;
+  @include flex-center;
+  width     : 20px;
+  height    : 20px;
+  border-radius: $radius-full;
+  color     : $color-text-muted;
+  background: transparent;
+  border    : none;
+  cursor    : pointer;
+  &:hover { color: $color-text-secondary; }
+}
+
+// ---- Table ----
+.tableWrap {
+  overflow-y: auto;
+  flex      : 1;
+  min-height: 0;
+  @include scrollbar;
+}
+
+.table {
+  width          : 100%;
+  border-collapse: collapse;
+}
+
+.th {
+  position      : sticky;
+  top           : 0;
+  padding       : $space-3 $space-4;
+  background    : $color-bg-modal;
+  border-bottom : 1px solid $color-border-medium;
+  font-size     : 0.65rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : $color-text-muted;
+  cursor        : pointer;
+  user-select   : none;
+  transition    : color $transition-fast;
+  white-space   : nowrap;
+  &:hover { color: $color-text-secondary; }
+
+  &:first-child { padding-left: $space-6; }
+  &:last-child  { padding-right: $space-6; }
+}
+
+.thRight { text-align: right; }
+
+.thInner {
+  display    : inline-flex;
+  align-items: center;
+  gap        : 4px;
+}
+
+.thInnerRight {
+  justify-content: flex-end;
+  width          : 100%;
+}
+
+.row {
+  border-bottom: 1px solid $color-border;
+  transition   : background $transition-fast;
+  &:last-child { border-bottom: none; }
+  &:hover      { background: rgba(255,255,255,0.025); }
+}
+
+.td {
+  padding   : $space-3 $space-4;
+  font-size : 0.82rem;
+  vertical-align: middle;
+
+  &:first-child { padding-left: $space-6; }
+  &:last-child  { padding-right: $space-6; }
+}
+
+.tdRight { text-align: right; }
+
+.itemName {
+  color      : $color-text-primary;
+  font-weight: 500;
+  display    : block;
+  @include truncate;
+  max-width  : 320px;
+}
+
+.invoiceName {
+  color    : $color-text-secondary;
+  display  : block;
+  @include truncate;
+  max-width: 180px;
+}
+
+.invoiceDate {
+  display  : block;
+  font-size: 0.7rem;
+  color    : $color-text-muted;
+  font-family: $font-mono;
+  margin-top: 1px;
+}
+
+.amount {
+  color      : $color-text-primary;
+  font-weight: 600;
+  font-size  : 0.85rem;
+}
+
+.empty {
+  padding   : $space-12;
+  text-align: center;
+  color     : $color-text-muted;
+  font-size : 0.82rem;
+}
+
+// ---- Footer / Paginação ----
+.footer {
+  @include flex-between;
+  padding   : $space-4 $space-6;
+  border-top: 1px solid $color-border;
+  flex-shrink: 0;
+  gap       : $space-3;
+  flex-wrap : wrap;
+}
+
+.pageInfo {
+  font-size  : 0.72rem;
+  color      : $color-text-muted;
+  font-family: $font-mono;
+  white-space: nowrap;
+}
+
+.pagination {
+  display    : flex;
+  align-items: center;
+  gap        : 3px;
+}
+
+.pageBtn {
+  @include flex-center;
+  min-width    : 30px;
+  height       : 30px;
+  padding      : 0 $space-2;
+  border-radius: $radius-md;
+  font-size    : 0.78rem;
+  font-weight  : 600;
+  color        : $color-text-muted;
+  background   : transparent;
+  border       : 1px solid transparent;
+  cursor       : pointer;
+  transition   : all $transition-fast;
+
+  &:hover:not(:disabled) {
+    background  : $color-bg-elevated;
+    color       : $color-text-secondary;
+    border-color: $color-border-medium;
+  }
+
+  &:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  &.pageBtnActive {
+    background  : $color-accent-dim;
+    color       : $color-accent-light;
+    border-color: var(--color-border-active);
+  }
+}
+
+.pageEllipsis {
+  font-size: 0.78rem;
+  color    : $color-text-muted;
+  padding  : 0 $space-1;
+  user-select: none;
+}

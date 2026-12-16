@@ -104,6 +104,25 @@
   gap        : $space-2;
 }
 
+.legendItemClickable {
+  cursor       : pointer;
+  border-radius: $radius-md;
+  padding      : 3px $space-2;
+  margin       : 0 (-$space-2);
+  transition   : background $transition-fast;
+
+  &:hover {
+    background: rgba(255,255,255,0.05);
+
+    .legendName { color: $color-text-primary; }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-accent;
+    outline-offset: 2px;
+  }
+}
+
 .legendDot {
   width        : 8px;
   height       : 8px;

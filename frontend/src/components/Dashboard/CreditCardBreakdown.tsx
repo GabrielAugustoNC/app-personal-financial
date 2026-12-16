@@ -15,6 +15,7 @@ import type { Transaction } from '@/types';
 import type { CardDetail }  from '@/types/cardDetail';
 import { cardDetailService } from '@/services/cardDetailService';
 import { formatCurrency }    from '@/utils/format';
+import { CardCategoryModal } from './CardCategoryModal';
 import styles from './CreditCardBreakdown.module.scss';
 
 // ---------- Paleta compartilhada com CategoryDonut ----------
@@ -94,13 +95,14 @@ function topSlices(slices: CategorySlice[]): CategorySlice[] {
 // ---------- Sub-componente: Donut + legenda ----------
 
 interface DonutPanelProps {
-  data     : CategorySlice[];
-  total    : number;
-  isLoading: boolean;
-  emptyMsg : string;
+  data           : CategorySlice[];
+  total          : number;
+  isLoading      : boolean;
+  emptyMsg       : string;
+  onCategoryClick: (category: string) => void;
 }
 
-function DonutPanel({ data, total, isLoading, emptyMsg }: DonutPanelProps) {
+function DonutPanel({ data, total, isLoading, emptyMsg, onCategoryClick }: DonutPanelProps) {
   if (isLoading) {
     return (
       <div className={styles.donutWrap}>
@@ -135,6 +137,8 @@ function DonutPanel({ data, total, isLoading, emptyMsg }: DonutPanelProps) {
               outerRadius={74}
               paddingAngle={2}
               strokeWidth={0}
+              cursor="pointer"
+              onClick={(entry) => onCategoryClick((entry as CategorySlice).category)}
             >
               {display.map((_, i) => (
                 <Cell key={i} fill={COLORS[i % COLORS.length]} />
@@ -174,7 +178,15 @@ function DonutPanel({ data, total, isLoading, emptyMsg }: DonutPanelProps) {
 
       <div className={styles.legend}>
         {display.map((c, i) => (
-          <div key={i} className={styles.legendItem}>
+          <div
+            key={i}
+            className={`${styles.legendItem} ${styles.legendItemClickable}`}
+            onClick={() => onCategoryClick(c.category)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => e.key === 'Enter' && onCategoryClick(c.category)}
+            title={`Ver itens de ${c.category}`}
+          >
             <span className={styles.legendDot} style={{ background: COLORS[i % COLORS.length] }} />
             <span className={styles.legendName}>{c.category}</span>
             <span className={`${styles.legendValue} mono`}>{formatCurrency(c.amount)}</span>
@@ -203,9 +215,10 @@ const ISSUER_COLORS: Record<CardIssuer, string> = {
 };
 
 export function CreditCardBreakdown({ transactions, isLoading: txLoading }: CreditCardBreakdownProps) {
-  const [activeTab, setActiveTab]     = useState<'Todos' | CardIssuer>('Todos');
-  const [detailsMap, setDetailsMap]   = useState<Map<string, CardDetail>>(new Map());
-  const [fetchState, setFetchState]   = useState<'idle' | 'loading' | 'done'>('idle');
+  const [activeTab, setActiveTab]       = useState<'Todos' | CardIssuer>('Todos');
+  const [detailsMap, setDetailsMap]     = useState<Map<string, CardDetail>>(new Map());
+  const [fetchState, setFetchState]     = useState<'idle' | 'loading' | 'done'>('idle');
+  const [modalCategory, setModalCategory] = useState<string | null>(null);
 
   // Transações de cartão no período
   const cardTxs = useMemo(
@@ -328,6 +341,7 @@ export function CreditCardBreakdown({ transactions, isLoading: txLoading }: Cred
         data={activeData.slices}
         total={activeData.total}
         isLoading={isLoading}
+        onCategoryClick={setModalCategory}
         emptyMsg={
           activeTab === 'Todos'
             ? 'Nenhuma fatura de cartão no período.'
@@ -340,6 +354,21 @@ export function CreditCardBreakdown({ transactions, isLoading: txLoading }: Cred
         <p className={styles.hint}>
           {cardTxs.length - detailsMap.size} fatura{cardTxs.length - detailsMap.size !== 1 ? 's' : ''} sem detalhes importados — aparece{cardTxs.length - detailsMap.size !== 1 ? 'm' : ''} como "Sem detalhes". Importe o PDF para ver o breakdown por categoria.
         </p>
+      )}
+
+      {/* Modal de itens da categoria */}
+      {modalCategory && (
+        <CardCategoryModal
+          category={modalCategory}
+          issuerLabel={activeTab}
+          transactions={
+            activeTab === 'Todos'
+              ? cardTxs
+              : (byIssuer.get(activeTab as CardIssuer) ?? [])
+          }
+          detailsMap={detailsMap}
+          onClose={() => setModalCategory(null)}
+        />
       )}
     </div>
   );
