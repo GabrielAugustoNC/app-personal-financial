@@ -43,6 +43,7 @@ import {
 import { KpiCard }           from './KpiCard';
 import { CashFlowChart }     from './CashFlowChart';
 import { CategoryDonut }     from './CategoryDonut';
+import { CreditCardBreakdown } from './CreditCardBreakdown';
 import { FinancialCalendar } from './FinancialCalendar';
 import {
   TrendingUp, TrendingDown, Wallet, PiggyBank,
@@ -410,9 +411,10 @@ export function Dashboard() {
       {/* ── S4: Conteúdo principal — 2 colunas ─────────────── */}
       <div className={styles.contentGrid}>
 
-        {/* Coluna esquerda — donut de categorias + waterfall */}
+        {/* Coluna esquerda — donut de categorias + cartões + insight */}
         <div className={styles.leftCol}>
           <CategoryDonut transactions={periodFiltered} isLoading={isLoading} />
+          <CreditCardBreakdown transactions={periodFiltered} isLoading={isLoading} />
           <div className={styles.insightWrapper}>
             <InsightCard
               overview={analyticsData ?? null}
