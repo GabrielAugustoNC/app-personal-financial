@@ -585,6 +585,7 @@ export function TransacoesPage() {
         <CardDetailModal
           transaction={cardDetailTarget}
           onClose={() => setCardDetailTarget(null)}
+          onRefetch={refetch}
         />
       )}
     </div>

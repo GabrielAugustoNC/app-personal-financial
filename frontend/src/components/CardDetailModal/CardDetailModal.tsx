@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CardDetail, CardDetailItem, ImportCardDetailInput } from '@/types/cardDetail';
 import type { Transaction } from '@/types';
 import { cardDetailService } from '@/services/cardDetailService';
+import { transactionService } from '@/services/transactionService';
 import { formatCurrency } from '@/utils/format';
 import { parseInvoicePdf, type ParsedInvoice } from '@/utils/pdfInvoiceParser';
 import styles from './CardDetailModal.module.scss';
@@ -10,6 +11,7 @@ import { X, Upload, Plus, Trash2, AlertCircle, CheckCircle, FileText } from 'luc
 interface CardDetailModalProps {
   transaction : Transaction;  // fatura de cartão selecionada
   onClose     : () => void;
+  onRefetch  ?: () => void;   // chamado após salvar para atualizar a lista
 }
 
 // Item editável no formulário — inclui id local para controle de chaves React
@@ -22,7 +24,7 @@ type ImportMode = 'manual' | 'csv' | 'json' | 'pdf';
 // CardDetailModal permite subcategorizar uma fatura de cartão de crédito.
 // O usuário pode adicionar itens manualmente, importar via CSV ou JSON.
 // A soma dos itens não pode ultrapassar o valor da fatura — o restante vira "Outros".
-export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) {
+export function CardDetailModal({ transaction, onClose, onRefetch }: CardDetailModalProps) {
   const [mode, setMode]         = useState<ImportMode>('manual');
   const [items, setItems]       = useState<EditableItem[]>([]);
   const [existing, setExisting] = useState<CardDetail | null>(null);
@@ -34,9 +36,13 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
   const [pdfInfo, setPdfInfo]   = useState<ParsedInvoice | null>(null);
   const fileRef                 = useRef<HTMLInputElement>(null);
 
-  const invoiceTotal = transaction.amount;
-  const allocatedSum = items.reduce((s, i) => s + (parseFloat(String(i.amount)) || 0), 0);
-  const remaining    = invoiceTotal - allocatedSum;
+  // Quando um PDF é importado, usa o total declarado no PDF como referência
+  // para a barra de progresso e validação — a transação pode ter sido
+  // cadastrada com centavos arredondados (ex: 2.586,00 vs 2.586,81 do PDF).
+  const effectiveTotal = pdfInfo?.invoiceTotal ?? transaction.amount;
+  const invoiceTotal   = transaction.amount;
+  const allocatedSum   = items.reduce((s, i) => s + (parseFloat(String(i.amount)) || 0), 0);
+  const remaining      = effectiveTotal - allocatedSum;
 
   // Carrega detalhes existentes ao abrir o modal
   useEffect(() => {
@@ -141,8 +147,8 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
     }
 
     const sum = validItems.reduce((s, i) => s + parseFloat(String(i.amount)), 0);
-    if (sum > invoiceTotal + 0.01) {
-      setError(`A soma dos itens (${formatCurrency(sum)}) ultrapassa o valor da fatura (${formatCurrency(invoiceTotal)}).`);
+    if (sum > effectiveTotal + 0.01) {
+      setError(`A soma dos itens (${formatCurrency(sum)}) ultrapassa o valor da fatura (${formatCurrency(effectiveTotal)}).`);
       return;
     }
 
@@ -152,12 +158,17 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
         amount: parseFloat(String(amount)),
         category,
       })),
-      invoice_total: invoiceTotal,
+      invoice_total: effectiveTotal,
     };
 
     setSaving(true);
     try {
+      // Se o total do PDF difere do valor cadastrado, corrige a transação primeiro.
+      if (Math.abs(effectiveTotal - transaction.amount) > 0.001) {
+        await transactionService.update(transaction.id, { amount: effectiveTotal });
+      }
       await cardDetailService.import(transaction.id, input);
+      onRefetch?.();
       setSuccess(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao salvar');
@@ -190,8 +201,7 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
             <p className={styles.successTitle}>Detalhes salvos!</p>
             <p className={styles.successSub}>
               O restante de {formatCurrency(remaining < 0 ? 0 : remaining)} foi registrado como "Outros".
-            </p>
-            <button className={styles.doneBtn} onClick={onClose}>Fechar</button>
+            </p>            <button className={styles.doneBtn} onClick={onClose}>Fechar</button>
           </div>
         ) : (
           <>
@@ -206,7 +216,7 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
               <div className={styles.progressTrack}>
                 <div
                   className={`${styles.progressFill} ${remaining < 0 ? styles.progressOver : ''}`}
-                  style={{ width: `${Math.min(100, (allocatedSum / invoiceTotal) * 100)}%` }}
+                  style={{ width: `${Math.min(100, (allocatedSum / effectiveTotal) * 100)}%` }}
                 />
               </div>
             </div>

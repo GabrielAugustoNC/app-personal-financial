@@ -448,6 +448,7 @@ export function Dashboard() {
         <CardDetailModal
           transaction={cardDetailTarget}
           onClose={() => setCardDetailTarget(null)}
+          onRefetch={refetch}
         />
       )}
     </div>
