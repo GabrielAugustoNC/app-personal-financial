@@ -27,14 +27,41 @@ export interface ParsedInvoice {
 
 // ---------- Extração de texto do PDF ----------
 
+// Worker do pdf.js criado a partir de um Blob URL. O arquivo .mjs servido
+// pelo backend pode chegar com MIME errado (ou como worker clássico) e
+// quebrar a inicialização — o Blob elimina essa dependência de rede.
+let workerBlobUrl: string | null = null;
+let pdfWorkerPort: Worker | null = null;
+
+async function setupPdfWorker(pdfjs: typeof import('pdfjs-dist')): Promise<void> {
+  if (pdfWorkerPort) return;
+
+  const workerSource = (await import('pdfjs-dist/build/pdf.worker.min.mjs?raw')).default;
+  if (!workerBlobUrl) {
+    workerBlobUrl = URL.createObjectURL(
+      new Blob([workerSource], { type: 'text/javascript' })
+    );
+  }
+
+  // workerSrc cobre o fallback "fake worker" do pdf.js (import da própria URL,
+  // que funciona para Blob) e workerPort fixa um worker de módulo dedicado.
+  pdfjs.GlobalWorkerOptions.workerSrc = workerBlobUrl;
+  try {
+    pdfWorkerPort = new Worker(workerBlobUrl, { type: 'module' });
+    pdfjs.GlobalWorkerOptions.workerPort = pdfWorkerPort;
+  } catch {
+    // Sem suporte a Worker (contextos restritos): pdf.js roda na thread
+    // principal usando o workerSrc acima.
+  }
+}
+
 /**
  * Lê o arquivo e devolve as linhas de texto de todas as páginas.
  * Usa import dinâmico para não pesar o bundle inicial (mesmo padrão do reportGenerator).
  */
 async function extractPdfLines(file: File): Promise<string[]> {
   const pdfjs = await import('pdfjs-dist');
-  const workerUrl = (await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;
-  pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
+  await setupPdfWorker(pdfjs);
 
   const buffer = await file.arrayBuffer();
   const doc = await pdfjs.getDocument({ data: new Uint8Array(buffer) }).promise;
