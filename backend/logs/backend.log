@@ -18071,3 +18071,1311 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 [GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
 Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
 [GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/11/23 - 18:52:36 | 200 |       2.543ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/11/23 - 18:52:36 | 200 |       505.4µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/11/23 - 18:52:36 | 200 |      2.4642ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/23 - 18:52:36 | 200 |     15.1661ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/23 - 18:52:36 | 200 |       9.856ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/23 - 18:52:36 | 200 |      3.4464ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/23 - 18:52:36 | 200 |      2.8814ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/23 - 18:52:36 | 200 |     18.9037ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/23 - 18:52:36 | 200 |       622.4µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/23 - 18:52:36 | 200 |     11.5516ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/23 - 18:52:36 | 200 |     11.5935ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/23 - 18:52:38 | 200 |      2.9477ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/23 - 18:52:38 | 200 |      9.5906ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/23 - 18:52:38 | 200 |      1.5534ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/23 - 18:52:38 | 200 |      2.0495ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/23 - 18:52:38 | 200 |      1.1484ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/23 - 18:52:38 | 200 |     11.5515ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/23 - 18:53:38 | 200 |      5.1233ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/11/23 - 18:53:38 | 200 |      2.6582ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/11/23 - 18:53:51 | 200 |      2.1922ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/23 - 18:53:51 | 200 |      2.0447ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/23 - 18:53:51 | 200 |       7.849ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/23 - 18:53:51 | 200 |     11.5689ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/23 - 18:53:51 | 200 |      4.0896ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/23 - 18:53:51 | 200 |      2.7682ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/23 - 18:53:51 | 200 |      1.7194ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/23 - 18:53:51 | 200 |      8.9201ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/23 - 18:53:51 | 200 |     14.3354ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/23 - 18:54:07 | 200 |      4.2375ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/23 - 18:54:07 | 200 |      2.2532ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/23 - 18:54:07 | 200 |     11.7978ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/23 - 18:54:07 | 200 |      1.7302ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/23 - 18:54:07 | 200 |      1.7959ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/11/23 - 18:54:07 | 200 |      12.939ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/24 - 07:03:45 | 200 |      1.4097ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/11/24 - 07:03:45 | 200 |      1.1461ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/11/24 - 07:03:45 | 200 |      2.5137ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/24 - 07:03:45 | 200 |      3.3523ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/11/24 - 07:03:45 | 200 |       9.841ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/11/24 - 07:03:45 | 200 |      1.9241ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/11/24 - 07:03:45 | 200 |     10.2727ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/11/24 - 07:03:45 | 200 |      1.1452ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/11/24 - 07:03:45 | 200 |     17.8317ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/11/24 - 07:03:45 | 200 |     10.6831ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/11/24 - 07:03:45 | 200 |     14.0407ms |       127.0.0.1 | GET      "/api/categories"
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/12/07 - 08:34:55 | 401 |       505.5µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/07 - 08:34:55 | 401 |            0s |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/07 - 08:34:55 | 401 |       509.1µs |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/07 - 08:34:55 | 401 |            0s |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/07 - 08:34:55 | 401 |            0s |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/07 - 08:34:55 | 401 |            0s |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/07 - 08:34:55 | 401 |            0s |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/07 - 08:34:55 | 401 |            0s |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/07 - 08:34:55 | 401 |            0s |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/07 - 08:34:55 | 401 |            0s |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/07 - 08:34:55 | 401 |       502.8µs |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/12/10 - 07:43:13 | 401 |      1.6431ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/10 - 07:43:13 | 401 |            0s |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/10 - 07:43:19 | 200 |    253.7917ms |       127.0.0.1 | POST     "/api/auth/login"
+[GIN] 2026/12/10 - 07:43:21 | 200 |     60.7541ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/10 - 07:43:21 | 200 |     80.6424ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/10 - 07:43:21 | 200 |     34.8985ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/10 - 07:43:21 | 200 |     23.0905ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/10 - 07:43:21 | 200 |      9.6506ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/10 - 07:43:21 | 200 |     14.6625ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/10 - 07:43:21 | 200 |    219.5441ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/10 - 07:43:21 | 200 |    262.4042ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/10 - 07:43:21 | 200 |    287.7277ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/10 - 07:43:21 | 200 |    286.8388ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/10 - 07:43:21 | 200 |     30.7649ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/10 - 07:43:36 | 200 |      12.413ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/10 - 07:43:42 | 200 |      3.2965ms |       127.0.0.1 | GET      "/api/transactions?end_date=2026-11-30"
+[GIN] 2026/12/10 - 07:49:05 | 201 |     13.6481ms |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:05 | 201 |       707.4µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:05 | 201 |       563.3µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:05 | 201 |       693.5µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:05 | 201 |       506.3µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:05 | 201 |       793.9µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:05 | 201 |       773.3µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:05 | 201 |       504.1µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:06 | 201 |       504.7µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:06 | 201 |       535.1µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:06 | 201 |       528.4µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:06 | 201 |       530.5µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:06 | 201 |       583.6µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:06 | 201 |      1.3899ms |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:49:06 | 200 |     14.7457ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/10 - 07:49:06 | 200 |      5.3759ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/10 - 07:49:07 | 200 |      3.0076ms |       127.0.0.1 | GET      "/api/transactions?end_date=2026-11-30"
+[GIN] 2026/12/10 - 07:49:49 | 200 |     10.3229ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/10 - 07:50:16 | 201 |       690.6µs |       127.0.0.1 | POST     "/api/transactions"
+[GIN] 2026/12/10 - 07:50:16 | 200 |      3.3209ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/10 - 07:50:16 | 200 |      1.8952ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/10 - 07:50:48 | 200 |      3.8754ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/10 - 07:50:48 | 200 |        7.92ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/10 - 07:50:48 | 200 |      2.0572ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/10 - 07:50:48 | 200 |      2.1885ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/10 - 07:50:48 | 200 |     15.8224ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/10 - 07:50:48 | 200 |     16.6568ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/12/10 - 07:51:00 | 200 |      5.7638ms |       127.0.0.1 | POST     "/api/goals"
+[GIN] 2026/12/10 - 07:51:00 | 200 |      1.8266ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/10 - 08:00:41 | 200 |      1.4991ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/10 - 08:00:41 | 200 |      1.5054ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/10 - 08:00:45 | 200 |      7.2754ms |       127.0.0.1 | PATCH    "/api/commitments/6a4652ff093034cbc17a2078/pay"
+[GIN] 2026/12/10 - 08:00:46 | 200 |      1.3236ms |       127.0.0.1 | PATCH    "/api/commitments/6a3481fcf36cc6059eb459c5/pay"
+[GIN] 2026/12/10 - 08:00:46 | 200 |      1.6247ms |       127.0.0.1 | PATCH    "/api/commitments/6a34817ff36cc6059eb459c4/pay"
+[GIN] 2026/12/10 - 08:00:48 | 200 |      1.7428ms |       127.0.0.1 | PATCH    "/api/commitments/6a348147f36cc6059eb459c3/pay"
+[GIN] 2026/12/10 - 08:01:16 | 200 |      1.7292ms |       127.0.0.1 | PUT      "/api/commitments/6a74fa58cbac05cdac86587b"
+[GIN] 2026/12/10 - 08:01:16 | 200 |      1.1815ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/10 - 08:01:18 | 200 |       825.2µs |       127.0.0.1 | PATCH    "/api/commitments/6a74fa58cbac05cdac86587b/pay"
+[GIN] 2026/12/10 - 08:01:19 | 200 |      1.2615ms |       127.0.0.1 | PATCH    "/api/commitments/6a74fa58cbac05cdac86587b/pay"
+[GIN] 2026/12/10 - 08:01:19 | 200 |      1.9208ms |       127.0.0.1 | PATCH    "/api/commitments/6a74fa58cbac05cdac86587b/pay"
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/12/11 - 16:41:56 | 200 |    398.7546ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/11 - 16:41:56 | 200 |    409.8895ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:41:56 | 200 |    427.2209ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/11 - 16:41:56 | 200 |       924.3µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/11 - 16:41:56 | 200 |     39.1348ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:41:56 | 200 |      2.8512ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:41:56 | 200 |    663.0827ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/11 - 16:41:56 | 200 |    678.2019ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:41:56 | 200 |      9.5239ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:41:56 | 200 |    334.0168ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/11 - 16:41:56 | 200 |    729.5622ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/11 - 16:42:00 | 200 |       969.2µs |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/11 - 16:42:00 | 200 |      3.4377ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/11 - 16:42:00 | 200 |      9.9683ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/11 - 16:42:00 | 200 |       1.828ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:42:00 | 200 |     12.1874ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:42:00 | 200 |     22.1727ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/12/11 - 16:42:06 | 200 |      2.6287ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/11 - 16:42:06 | 200 |      1.2798ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/11 - 16:42:06 | 200 |      11.762ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:42:27 | 200 |     75.2935ms |       127.0.0.1 | PUT      "/api/wallet"
+[GIN] 2026/12/11 - 16:42:33 | 200 |      2.1259ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/11 - 16:42:33 | 200 |         504µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/11 - 16:42:33 | 200 |      2.3554ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:42:33 | 200 |      1.7563ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:42:33 | 200 |      10.088ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/11 - 16:42:33 | 200 |     12.0393ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:42:33 | 200 |      2.9209ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/11 - 16:42:33 | 200 |      1.3692ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:42:33 | 200 |      2.3283ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/11 - 16:42:33 | 200 |     11.3327ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/11 - 16:42:33 | 200 |     18.6535ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:42:38 | 200 |      1.5978ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:42:38 | 200 |      2.6539ms |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/12/11 - 16:42:41 | 200 |      1.5877ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:42:41 | 200 |      1.2987ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:42:47 | 200 |      3.8875ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/12/11 - 16:42:47 | 200 |      9.3877ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/12/11 - 16:42:54 | 200 |      2.3348ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/11 - 16:42:54 | 200 |      8.4113ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/11 - 16:42:54 | 200 |      1.1162ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/11 - 16:42:54 | 200 |      1.8887ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:42:54 | 200 |      1.8372ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/12/11 - 16:42:54 | 200 |      9.8955ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:43:11 | 200 |      2.6383ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/12/11 - 16:43:11 | 200 |      4.9872ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/12/11 - 16:43:37 | 200 |       860.5µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:43:37 | 200 |       901.3µs |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/12/11 - 16:43:38 | 200 |       504.7µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:43:38 | 200 |      1.1341ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:43:39 | 200 |      3.0025ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:43:39 | 200 |      4.1841ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/11 - 16:43:39 | 200 |      3.7052ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/11 - 16:43:39 | 200 |     10.1874ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/11 - 16:43:39 | 200 |     13.3746ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:43:39 | 200 |      3.7242ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:43:39 | 200 |       624.5µs |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:43:39 | 200 |      9.6003ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/11 - 16:43:39 | 200 |       14.77ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:43:49 | 200 |      1.0762ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:43:49 | 200 |      1.1308ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:43:56 | 200 |      3.2544ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/12/11 - 16:43:56 | 200 |       4.192ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/12/11 - 16:44:43 | 200 |      1.0265ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/11 - 16:44:43 | 200 |      1.0894ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/11 - 16:44:43 | 200 |      2.3558ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:44:43 | 200 |     12.6314ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/11 - 16:44:43 | 200 |      1.9616ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/11 - 16:44:43 | 200 |     11.9981ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:44:44 | 200 |      3.9268ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/11 - 16:44:44 | 200 |      4.0411ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/11 - 16:44:44 | 200 |      4.7779ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:44:44 | 200 |     14.2755ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/11 - 16:44:44 | 200 |     20.0361ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:44:50 | 200 |      4.5195ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/12/11 - 16:44:50 | 200 |      3.5493ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/12/11 - 16:45:06 | 200 |      1.8369ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:45:06 | 200 |       1.174ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:45:16 | 200 |      3.7375ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/12/11 - 16:45:16 | 200 |      3.8638ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/12/11 - 16:46:23 | 200 |      2.0984ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:46:23 | 200 |       1.381ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:46:24 | 200 |      9.3555ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/12/11 - 16:46:24 | 200 |      2.8773ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/12/11 - 16:49:23 | 200 |      1.8202ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/11 - 16:49:23 | 200 |      3.8046ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/11 - 16:49:23 | 200 |     11.5051ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/11 - 16:50:04 | 200 |      4.2695ms |       127.0.0.1 | GET      "/api/analytics/annual?year=2026"
+[GIN] 2026/12/11 - 16:50:04 | 200 |      3.6862ms |       127.0.0.1 | GET      "/api/analytics/annual"
+[GIN] 2026/12/11 - 16:50:19 | 200 |      1.6005ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:50:19 | 200 |       1.187ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/11 - 16:50:36 | 200 |       540.4µs |       127.0.0.1 | GET      "/api/settlement-simulations"
+[GIN] 2026/12/11 - 16:50:36 | 200 |      1.0444ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/12/12 - 10:47:08 | 200 |    315.1367ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/12 - 10:47:08 | 200 |    359.7332ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/12 - 10:47:08 | 200 |    334.3187ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/12 - 10:47:08 | 200 |    338.3355ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/12 - 10:47:08 | 200 |      1.1452ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/12 - 10:47:08 | 200 |      3.0022ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/12 - 10:47:08 | 200 |    207.9515ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/12 - 10:47:08 | 200 |    557.1299ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/12 - 10:47:08 | 200 |      16.023ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/12 - 10:47:08 | 200 |     252.019ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/12 - 10:47:08 | 200 |    594.3518ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/12 - 10:47:08 | 200 |      3.6945ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/12 - 10:47:08 | 200 |     10.5065ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/12 - 10:47:08 | 200 |      2.5027ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/12 - 10:47:09 | 200 |      4.0136ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/12 - 10:47:09 | 200 |     24.2578ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/12 - 10:47:09 | 200 |     25.0719ms |       127.0.0.1 | GET      "/api/wallet/history?year=2026"
+[GIN] 2026/12/13 - 18:49:53 | 200 |      2.3302ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/13 - 18:49:53 | 200 |      1.9191ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/13 - 18:49:53 | 200 |      4.8137ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/13 - 18:49:53 | 200 |      4.6716ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/13 - 18:49:53 | 200 |     14.2834ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/13 - 18:49:53 | 200 |      2.5114ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/13 - 18:49:53 | 200 |     15.6076ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/13 - 18:49:53 | 200 |      8.4009ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/13 - 18:49:53 | 200 |      3.4886ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/13 - 18:49:53 | 200 |      4.4852ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/13 - 18:49:53 | 200 |     16.4742ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/13 - 18:49:56 | 200 |    277.2157ms |       127.0.0.1 | POST     "/api/auth/login"
+[GIN] 2026/12/13 - 18:49:56 | 200 |       867.1µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/13 - 18:49:56 | 200 |      2.6625ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/13 - 18:49:56 | 200 |     11.2229ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/13 - 18:49:56 | 200 |      1.3515ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/13 - 18:49:56 | 200 |      1.8785ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/13 - 18:49:56 | 200 |      2.9287ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/13 - 18:49:56 | 200 |     11.4996ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/13 - 18:49:56 | 200 |      2.2785ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/13 - 18:49:56 | 200 |      1.0877ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/13 - 18:49:56 | 200 |       7.959ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/13 - 18:49:56 | 200 |     11.5823ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/13 - 18:49:58 | 200 |      2.5995ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/13 - 18:49:58 | 200 |      1.2792ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/13 - 18:49:58 | 200 |     12.6597ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/13 - 18:51:25 | 200 |       760.8µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      1.8267ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      3.6445ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      1.1798ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      3.4971ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      3.8392ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      4.8523ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/13 - 18:51:26 | 200 |     14.5632ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/13 - 18:51:26 | 200 |       516.5µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      1.5242ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/13 - 18:51:26 | 200 |     11.8071ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      1.7167ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/13 - 18:51:26 | 200 |     17.1237ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      2.3973ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/13 - 18:51:26 | 200 |       5.681ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      3.1619ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/13 - 18:51:26 | 200 |      4.3781ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/13 - 18:51:26 | 200 |     13.4922ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/13 - 18:51:26 | 200 |     13.5617ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/13 - 18:51:26 | 200 |     17.3298ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/13 - 18:51:26 | 200 |     16.7084ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/13 - 18:51:26 | 200 |     17.0057ms |       127.0.0.1 | GET      "/api/categories"
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/12/16 - 16:12:07 | 200 |    212.1689ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/16 - 16:12:07 | 200 |    238.2483ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/16 - 16:12:07 | 200 |     19.4311ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/16 - 16:12:07 | 200 |      2.3552ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/16 - 16:12:07 | 200 |      1.8334ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/16 - 16:12:07 | 200 |    265.4647ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/16 - 16:12:07 | 200 |    423.3295ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/16 - 16:12:07 | 200 |    443.6725ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/16 - 16:12:07 | 200 |     12.7594ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/16 - 16:12:07 | 200 |    266.3254ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/16 - 16:12:07 | 200 |     476.638ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/16 - 16:12:10 | 200 |      4.7105ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/16 - 16:12:10 | 200 |      2.2505ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/16 - 16:12:10 | 200 |     14.0996ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/16 - 16:12:13 | 200 |       849.3µs |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
+[GIN] 2026/12/16 - 16:12:36 | 200 |         837µs |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
+[GIN] 2026/12/16 - 16:12:43 | 200 |       507.1µs |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080

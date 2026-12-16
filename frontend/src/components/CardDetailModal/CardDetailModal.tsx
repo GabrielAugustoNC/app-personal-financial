@@ -3,8 +3,9 @@ import type { CardDetail, CardDetailItem, ImportCardDetailInput } from '@/types/
 import type { Transaction } from '@/types';
 import { cardDetailService } from '@/services/cardDetailService';
 import { formatCurrency } from '@/utils/format';
+import { parseInvoicePdf, type ParsedInvoice } from '@/utils/pdfInvoiceParser';
 import styles from './CardDetailModal.module.scss';
-import { X, Upload, Plus, Trash2, AlertCircle, CheckCircle } from 'lucide-react';
+import { X, Upload, Plus, Trash2, AlertCircle, CheckCircle, FileText } from 'lucide-react';
 
 interface CardDetailModalProps {
   transaction : Transaction;  // fatura de cartão selecionada
@@ -16,7 +17,7 @@ interface EditableItem extends CardDetailItem {
   localId: string;
 }
 
-type ImportMode = 'manual' | 'csv' | 'json';
+type ImportMode = 'manual' | 'csv' | 'json' | 'pdf';
 
 // CardDetailModal permite subcategorizar uma fatura de cartão de crédito.
 // O usuário pode adicionar itens manualmente, importar via CSV ou JSON.
@@ -29,6 +30,8 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
   const [saving, setSaving]     = useState<boolean>(false);
   const [error, setError]       = useState<string | null>(null);
   const [success, setSuccess]   = useState<boolean>(false);
+  const [parsing, setParsing]   = useState<boolean>(false);
+  const [pdfInfo, setPdfInfo]   = useState<ParsedInvoice | null>(null);
   const fileRef                 = useRef<HTMLInputElement>(null);
 
   const invoiceTotal = transaction.amount;
@@ -91,11 +94,29 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
     const file = e.target.files?.[0];
     if (!file) return;
 
+    // PDF de fatura — extração e parsing executados no próprio navegador.
+    if (file.name.toLowerCase().endsWith('.pdf')) {
+      setParsing(true);
+      setError(null);
+      setPdfInfo(null);
+      parseInvoicePdf(file, transaction.date)
+        .then(result => {
+          setPdfInfo(result);
+          setItems(result.items.map(i => ({ ...i, localId: Math.random().toString(36).slice(2) })));
+          if (result.warnings.length > 0) setError(result.warnings.join(' '));
+        })
+        .catch(err => {
+          setError(err instanceof Error ? err.message : 'Erro ao ler o PDF da fatura.');
+        })
+        .finally(() => setParsing(false));
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (ev) => {
       const raw = ev.target?.result as string;
       try {
-        if (file.name.endsWith('.csv')) {
+        if (file.name.toLowerCase().endsWith('.csv')) {
           setItems(parseCSV(raw));
         } else {
           // JSON: aceita array de { name, amount, category }
@@ -193,7 +214,7 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
             {/* Modo de entrada */}
             <div className={styles.modeRow}>
               <div className={styles.modeTabs}>
-                {(['manual', 'csv', 'json'] as ImportMode[]).map(m => (
+                {(['manual', 'pdf', 'csv', 'json'] as ImportMode[]).map(m => (
                   <button
                     key={m}
                     className={`${styles.modeTab} ${mode === m ? styles.modeActive : ''}`}
@@ -203,19 +224,35 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
                   </button>
                 ))}
               </div>
-              {(mode === 'csv' || mode === 'json') && (
-                <button className={styles.uploadBtn} onClick={() => fileRef.current?.click()}>
-                  <Upload size={14} /> Selecionar arquivo
+              {(mode === 'csv' || mode === 'json' || mode === 'pdf') && (
+                <button className={styles.uploadBtn} onClick={() => fileRef.current?.click()} disabled={parsing}>
+                  <Upload size={14} /> {parsing ? 'Lendo PDF...' : 'Selecionar arquivo'}
                 </button>
               )}
               <input
                 ref={fileRef}
                 type="file"
-                accept=".csv,.json"
+                accept=".pdf,.csv,.json"
                 style={{ display: 'none' }}
                 onChange={handleFileChange}
               />
             </div>
+
+            {mode === 'pdf' && items.length === 0 && !parsing && (
+              <div className={styles.formatHint}>
+                <p className={styles.hintLabel}>Faturas em PDF suportadas</p>
+                <pre className={styles.hintCode}>{`Nubank · Mercado Pago · Bradesco Cartões\n\nO emissor é identificado automaticamente e cada compra\né importada com data, descrição, valor e categoria.\nEstornos e pagamentos são ignorados; juros e tarifas\nficam como "Outros" (restante da fatura).`}</pre>
+              </div>
+            )}
+
+            {pdfInfo && (
+              <div className={styles.formatHint}>
+                <p className={styles.hintLabel}>
+                  <FileText size={11} style={{ verticalAlign: '-1px' }} /> Fatura {pdfInfo.issuerLabel} · {pdfInfo.items.length} itens extraídos
+                  {pdfInfo.invoiceTotal !== null && ` · total no PDF ${formatCurrency(pdfInfo.invoiceTotal)}`}
+                </p>
+              </div>
+            )}
 
             {mode === 'csv' && items.length === 0 && (
               <div className={styles.formatHint}>
@@ -295,7 +332,7 @@ export function CardDetailModal({ transaction, onClose }: CardDetailModalProps) 
               <button
                 className={styles.saveBtn}
                 onClick={handleSave}
-                disabled={saving || items.length === 0 || remaining < -0.01}
+                disabled={saving || parsing || items.length === 0 || remaining < -0.01}
               >
                 {saving ? 'Salvando...' : 'Salvar detalhes'}
               </button>
