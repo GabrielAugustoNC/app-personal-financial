@@ -236,7 +236,7 @@ function parseMercadoPago(lines: string[], referenceDate: Date): RawEntry[] {
 // Algumas linhas quebram em várias — quando uma linha datada não termina em
 // valor, ela fica "pendente" até aparecer uma linha de continuação com valor.
 const BRADESCO_CITIES = new Set([
-  'CURITIBA', 'SAO', 'PAULO', 'OSASCO', 'IBITINGA', 'BELO', 'HORIZONT',
+  'CURITIBA', 'SAO', 'PAULO', 'OSASCO', 'IBITINGA', 'BELO', 'HORIZONT', 'HORIZONTE',
   'CABREUVA', 'ARAPONGAS', 'VILA', 'OLIMPIA', 'ITAJAI', 'UNIAO', 'DA',
   'JOSE', 'DO', 'CAMPO', 'GRANDE', 'PARANAGUA', 'PONTA', 'GROSSA',
 ]);
@@ -366,7 +366,8 @@ function detectInvoiceTotal(allText: string, issuer: InvoiceIssuer): number | nu
   const patterns: Record<InvoiceIssuer, RegExp> = {
     'nubank'      : /Total a pagar\s+R\$\s*([\d.,]+)/,
     'mercado-pago': /Total a pagar\s*[\s\S]{0,4}?\s*R\$\s*([\d.,]+)/,
-    'bradesco'    : /Total da fatura\s*[\s\S]{0,4}?\s*R\$\s*([\d.,]+)/,
+    // Bradesco traz "Total da fatura em real 2.586,81" — sem "R$".
+    'bradesco'    : /Total da fatura(?:\s+em real)?\s+(?:R\$\s*)?([\d.,]+)/,
   };
   const match = patterns[issuer].exec(allText);
   return match ? parseMoney(match[1]) : null;
