@@ -25,18 +25,19 @@ type InvestmentEntry struct {
 // A taxa mensal informada gera uma margem de erro de ±2 p.p. (rate_low/rate_high)
 // e a meta de valor total pode ser automática (progressiva) ou personalizada.
 type Investment struct {
-	ID          primitive.ObjectID `json:"id"           bson:"_id,omitempty"`
-	UserID      primitive.ObjectID `json:"user_id"      bson:"user_id"`
-	Name        string             `json:"name"         bson:"name"`
-	MonthlyRate float64            `json:"monthly_rate" bson:"monthly_rate"` // taxa informada (ex: 0.01 = 1%)
-	RateLow     float64            `json:"rate_low"     bson:"rate_low"`     // rate - 0.02
-	RateHigh    float64            `json:"rate_high"    bson:"rate_high"`    // rate + 0.02
-	GoalAmount  float64            `json:"goal_amount"  bson:"goal_amount"`  // meta atual (auto-progressiva)
-	GoalCustom  bool               `json:"goal_custom"  bson:"goal_custom"`  // true se definida manualmente
-	Balance     float64            `json:"balance"      bson:"balance"`      // saldo atual
-	History     []InvestmentEntry  `json:"history"     bson:"history"`
-	CreatedAt   time.Time          `json:"created_at"   bson:"created_at"`
-	UpdatedAt   time.Time          `json:"updated_at"   bson:"updated_at"`
+	ID             primitive.ObjectID `json:"id"              bson:"_id,omitempty"`
+	UserID         primitive.ObjectID `json:"user_id"         bson:"user_id"`
+	Name           string             `json:"name"            bson:"name"`
+	InvestmentType string             `json:"investment_type" bson:"investment_type"` // "renda_fixa" | "renda_variavel" | "fundo" | "cripto" | "outro"
+	MonthlyRate    float64            `json:"monthly_rate"    bson:"monthly_rate"`    // taxa informada (ex: 0.01 = 1%)
+	RateLow        float64            `json:"rate_low"        bson:"rate_low"`        // rate - 0.02
+	RateHigh       float64            `json:"rate_high"       bson:"rate_high"`       // rate + 0.02
+	GoalAmount     float64            `json:"goal_amount"     bson:"goal_amount"`     // meta atual (auto-progressiva)
+	GoalCustom     bool               `json:"goal_custom"     bson:"goal_custom"`     // true se definida manualmente
+	Balance        float64            `json:"balance"         bson:"balance"`         // saldo atual
+	History        []InvestmentEntry  `json:"history"         bson:"history"`
+	CreatedAt      time.Time          `json:"created_at"      bson:"created_at"`
+	UpdatedAt      time.Time          `json:"updated_at"      bson:"updated_at"`
 }
 
 // InvestmentGoalSequence é a escada de metas progressivas (#dilma):
@@ -80,15 +81,16 @@ func (i *Investment) AdvanceGoal() {
 // CreateInvestmentInput é o DTO de criação/edição de um investimento.
 // goal_amount é opcional: ausente ou zero significa meta automática progressiva.
 type CreateInvestmentInput struct {
-	Name        string  `json:"name"         binding:"required"`
-	MonthlyRate float64 `json:"monthly_rate" binding:"required,gt=0"`
-	GoalAmount  float64 `json:"goal_amount"`
+	Name           string  `json:"name"            binding:"required"`
+	InvestmentType string  `json:"investment_type"`
+	MonthlyRate    float64 `json:"monthly_rate"    binding:"required,gt=0"`
+	GoalAmount     float64 `json:"goal_amount"`
 }
 
 // DepositInput é o DTO de registro de aporte em um investimento.
 type DepositInput struct {
 	Amount float64 `json:"amount" binding:"required,gt=0"`
-	Date   string  `json:"date"`  // aceita "YYYY-MM-DD" ou RFC3339 (opcional → hoje)
+	Date   string  `json:"date"` // aceita "YYYY-MM-DD" ou RFC3339 (opcional → hoje)
 	Note   string  `json:"note"`
 }
 

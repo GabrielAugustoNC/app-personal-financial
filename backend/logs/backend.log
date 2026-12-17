@@ -21541,3 +21541,376 @@ Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-
 [GIN] 2026/12/17 - 09:12:39 | 200 |      1.1693ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
 [GIN] 2026/12/17 - 09:12:39 | 200 |      2.6671ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a2fae28f842fb04f41/card-details"
 [GIN] 2026/12/17 - 09:12:39 | 200 |      1.0332ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f39/card-details"
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/investments          --> github.com/user/financas-api/handlers.(*InvestmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/investments          --> github.com/user/financas-api/handlers.(*InvestmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/investments/:id      --> github.com/user/financas-api/handlers.(*InvestmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/investments/:id      --> github.com/user/financas-api/handlers.(*InvestmentHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/investments/:id/deposit --> github.com/user/financas-api/handlers.(*InvestmentHandler).Deposit-fm (5 handlers)
+[GIN-debug] POST   /api/investments/:id/interest --> github.com/user/financas-api/handlers.(*InvestmentHandler).Interest-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080
+[GIN] 2026/12/17 - 09:37:22 | 200 |    239.8869ms |       127.0.0.1 | POST     "/api/auth/login"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.6291ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/17 - 09:37:22 | 200 |         506µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.9958ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      10.675ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      6.1531ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/17 - 09:37:22 | 200 |     23.7847ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.6072ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/17 - 09:37:22 | 200 |     23.4691ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.5301ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/17 - 09:37:22 | 200 |     15.4477ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/17 - 09:37:22 | 200 |     19.7923ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.0521ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.5811ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a2fae28f842fb04f41/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.0331ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f39/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       505.1µs |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f1/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       798.4µs |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370ee/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       508.2µs |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f3/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.6135ms |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c975f/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.2932ms |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c9758/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.5084ms |       127.0.0.1 | GET      "/api/transactions/6ad90b520984469dba8c9754/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       506.5µs |       127.0.0.1 | GET      "/api/transactions/6aa3477193a3310b1c73864a/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       507.3µs |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738652/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.4387ms |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738650/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.8543ms |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865881/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       536.8µs |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865886/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       512.4µs |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865887/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       505.8µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a207e/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       1.523ms |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2083/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       508.3µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2084/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       505.3µs |       127.0.0.1 | GET      "/api/transactions/6a3484acf36cc6059eb459cb/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.0835ms |       127.0.0.1 | GET      "/api/transactions/6a348527f36cc6059eb459d0/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.0835ms |       127.0.0.1 | GET      "/api/transactions/6a348541f36cc6059eb459d1/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       504.9µs |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865895/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       504.9µs |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865894/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       510.1µs |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac86588f/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       504.8µs |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a1/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       504.8µs |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac865897/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.8038ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a2/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       536.7µs |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658b0/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       2.614ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658af/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |        1.38ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658a9/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       531.1µs |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658b6/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       531.1µs |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bc/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       531.1µs |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bb/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      3.2409ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c8/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       517.4µs |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c9/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       517.4µs |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.6812ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c3/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       1.133ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a2fae28f842fb04f41/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.4547ms |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f3/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.4547ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f39/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.9687ms |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f1/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      4.1216ms |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370ee/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.5108ms |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c975f/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.3528ms |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c9758/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       1.161ms |       127.0.0.1 | GET      "/api/transactions/6aa3477193a3310b1c73864a/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.3535ms |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738652/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.3535ms |       127.0.0.1 | GET      "/api/transactions/6ad90b520984469dba8c9754/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.0258ms |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738650/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       538.5µs |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865886/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.0435ms |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865881/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       538.5µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2084/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       538.5µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2083/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.0961ms |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865887/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.2717ms |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a207e/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       842.8µs |       127.0.0.1 | GET      "/api/transactions/6a348541f36cc6059eb459d1/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       842.8µs |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865894/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       842.8µs |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865895/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.8966ms |       127.0.0.1 | GET      "/api/transactions/6a3484acf36cc6059eb459cb/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.8966ms |       127.0.0.1 | GET      "/api/transactions/6a348527f36cc6059eb459d0/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       506.3µs |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a1/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       506.3µs |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac86588f/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |         550µs |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a2/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |         550µs |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658a9/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |         550µs |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658b0/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |         550µs |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac865897/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.0665ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658b6/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      2.1546ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658af/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |       710.3µs |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bc/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.0592ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c9/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.4745ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c3/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.4745ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c8/card-details"
+[GIN] 2026/12/17 - 09:37:22 | 200 |      1.4745ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bb/card-details"
+[GIN] 2026/12/17 - 09:37:36 | 200 |     41.5258ms |       127.0.0.1 | GET      "/api/investments"
+[GIN] 2026/12/17 - 09:38:49 | 201 |     13.3032ms |       127.0.0.1 | POST     "/api/investments"
+[GIN] 2026/12/17 - 09:38:49 | 200 |      3.5981ms |       127.0.0.1 | GET      "/api/investments"
+[GIN] 2026/12/17 - 09:42:43 | 200 |       11.04ms |       127.0.0.1 | POST     "/api/investments/6b23d7d9bff3c6c51816270a/deposit"
+[GIN] 2026/12/17 - 09:42:59 | 200 |      8.5655ms |       127.0.0.1 | POST     "/api/investments/6b23d7d9bff3c6c51816270a/deposit"
+[GIN] 2026/12/17 - 09:43:07 | 200 |      2.5216ms |       127.0.0.1 | POST     "/api/investments/6b23d7d9bff3c6c51816270a/deposit"
+[GIN] 2026/12/17 - 09:43:14 | 200 |      3.4342ms |       127.0.0.1 | POST     "/api/investments/6b23d7d9bff3c6c51816270a/deposit"
+[GIN] 2026/12/17 - 09:44:14 | 200 |      1.9095ms |       127.0.0.1 | POST     "/api/investments/6b23d7d9bff3c6c51816270a/interest"
+[GIN] 2026/12/17 - 09:45:27 | 200 |      16.561ms |       127.0.0.1 | DELETE   "/api/investments/6b23d7d9bff3c6c51816270a"
+[GIN] 2026/12/17 - 09:45:36 | 404 |       601.6µs |       127.0.0.1 | PUT      "/api/investments/6b23d7d9bff3c6c51816270a"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      3.3532ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.6041ms |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.7942ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      2.3674ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/17 - 09:45:46 | 200 |     11.5912ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      4.7467ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.9527ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/17 - 09:45:46 | 200 |     18.2927ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/17 - 09:45:46 | 200 |     18.0027ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/17 - 09:45:46 | 200 |     11.3763ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.5221ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.2712ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |            0s |       127.0.0.1 | GET      "/api/transactions/6b1a83a2fae28f842fb04f41/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.4654ms |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f1/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.4654ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f39/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.1459ms |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370ee/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.2556ms |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f3/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       508.1µs |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c975f/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.2616ms |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c9758/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.0093ms |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738652/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.0093ms |       127.0.0.1 | GET      "/api/transactions/6ad90b520984469dba8c9754/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.0093ms |       127.0.0.1 | GET      "/api/transactions/6aa3477193a3310b1c73864a/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.0225ms |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738650/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       747.7µs |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865881/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       637.4µs |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865886/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.5042ms |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865887/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       504.3µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a207e/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       504.8µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2083/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       537.4µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2084/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       509.3µs |       127.0.0.1 | GET      "/api/transactions/6a3484acf36cc6059eb459cb/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       532.5µs |       127.0.0.1 | GET      "/api/transactions/6a348541f36cc6059eb459d1/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       532.5µs |       127.0.0.1 | GET      "/api/transactions/6a348527f36cc6059eb459d0/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      2.5739ms |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865894/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.5097ms |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865895/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.5121ms |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac86588f/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.8177ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658af/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.8177ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac865897/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.8177ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a2/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      2.3439ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a1/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |         505µs |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658b0/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |         505µs |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658a9/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.4687ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658b6/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       781.2µs |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c9/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       781.2µs |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bb/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.2584ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c8/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.2584ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bc/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.2584ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c3/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       592.1µs |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.3206ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a2fae28f842fb04f41/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |      1.1948ms |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f1/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       2.384ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f39/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       532.6µs |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370ee/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       532.6µs |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c9758/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       532.6µs |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f3/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       532.6µs |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c975f/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       532.6µs |       127.0.0.1 | GET      "/api/transactions/6ad90b520984469dba8c9754/card-details"
+[GIN] 2026/12/17 - 09:45:46 | 200 |       532.6µs |       127.0.0.1 | GET      "/api/transactions/6aa3477193a3310b1c73864a/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.0217ms |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738650/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.0217ms |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865881/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      2.6292ms |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738652/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |       803.5µs |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865886/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |       803.5µs |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865887/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |       584.7µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2083/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.1467ms |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a207e/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |       584.7µs |       127.0.0.1 | GET      "/api/transactions/6a348541f36cc6059eb459d1/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |       584.7µs |       127.0.0.1 | GET      "/api/transactions/6a348527f36cc6059eb459d0/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |       584.7µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2084/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |       584.7µs |       127.0.0.1 | GET      "/api/transactions/6a3484acf36cc6059eb459cb/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |       507.3µs |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865894/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      2.6034ms |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865895/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.0281ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac865897/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.0281ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a1/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      3.1288ms |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac86588f/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.0319ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a2/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.5344ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658a9/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.5344ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658b6/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.5344ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bc/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |       1.012ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658b0/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.5344ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658af/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.1604ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c9/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      2.2198ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bb/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.7138ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c8/card-details"
+[GIN] 2026/12/17 - 09:45:47 | 200 |      1.1467ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c3/card-details"
+[GIN] 2026/12/17 - 09:45:51 | 200 |      1.4937ms |       127.0.0.1 | GET      "/api/investments"
+[GIN] 2026/12/17 - 09:46:06 | 201 |      2.5608ms |       127.0.0.1 | POST     "/api/investments"
+[GIN] 2026/12/17 - 09:46:06 | 200 |      2.1449ms |       127.0.0.1 | GET      "/api/investments"
+[GIN] 2026/12/17 - 09:46:17 | 200 |      2.5969ms |       127.0.0.1 | POST     "/api/investments/6b23d98ebff3c6c51816270b/deposit"
+[GIN] 2026/12/17 - 09:47:21 | 200 |      2.9452ms |       127.0.0.1 | POST     "/api/investments/6b23d98ebff3c6c51816270b/deposit"
+[GIN] 2026/12/17 - 09:47:36 | 200 |      1.0891ms |       127.0.0.1 | POST     "/api/investments/6b23d98ebff3c6c51816270b/deposit"
+[GIN] 2026/12/17 - 09:47:46 | 200 |      2.5748ms |       127.0.0.1 | POST     "/api/investments/6b23d98ebff3c6c51816270b/deposit"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       509.9µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       538.1µs |       127.0.0.1 | GET      "/api/wallet"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       3.938ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.7679ms |       127.0.0.1 | GET      "/api/goals"
+[GIN] 2026/12/17 - 09:47:54 | 200 |     11.0345ms |       127.0.0.1 | GET      "/api/analytics/overview?months=12"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      4.3747ms |       127.0.0.1 | GET      "/api/transactions"
+[GIN] 2026/12/17 - 09:47:54 | 200 |     14.0322ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.8625ms |       127.0.0.1 | GET      "/api/transactions/summary"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.7755ms |       127.0.0.1 | GET      "/api/commitments"
+[GIN] 2026/12/17 - 09:47:54 | 200 |     11.2765ms |       127.0.0.1 | GET      "/api/analytics/overview?months=2"
+[GIN] 2026/12/17 - 09:47:54 | 200 |     17.0633ms |       127.0.0.1 | GET      "/api/categories"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.3975ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.4802ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a2fae28f842fb04f41/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       1.558ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f39/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       584.1µs |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370ee/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       584.1µs |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f1/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       674.2µs |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f3/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       507.4µs |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c975f/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       1.506ms |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c9758/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       509.7µs |       127.0.0.1 | GET      "/api/transactions/6ad90b520984469dba8c9754/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.8928ms |       127.0.0.1 | GET      "/api/transactions/6aa3477193a3310b1c73864a/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.0076ms |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738652/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.5186ms |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738650/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.1326ms |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865881/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       505.8µs |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865886/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       505.8µs |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865887/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       505.8µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a207e/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       693.8µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2083/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       693.8µs |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2084/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.0207ms |       127.0.0.1 | GET      "/api/transactions/6a3484acf36cc6059eb459cb/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       551.4µs |       127.0.0.1 | GET      "/api/transactions/6a348527f36cc6059eb459d0/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       551.4µs |       127.0.0.1 | GET      "/api/transactions/6a348541f36cc6059eb459d1/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       887.9µs |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865894/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       887.9µs |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865895/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |            0s |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac86588f/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      3.9999ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a1/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       656.1µs |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a2/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       1.172ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac865897/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       1.329ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658a9/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |       1.329ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658af/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      3.9483ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658b0/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      1.3828ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658b6/card-details"
+[GIN] 2026/12/17 - 09:47:54 | 200 |      2.9116ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bc/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       532.7µs |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c9/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       532.7µs |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bb/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       532.7µs |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c8/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.0313ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c3/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.0313ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f36/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.0313ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a2fae28f842fb04f41/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.0313ms |       127.0.0.1 | GET      "/api/transactions/6b1a83a1fae28f842fb04f39/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.7219ms |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f1/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       622.8µs |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370f3/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       1.143ms |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c9758/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       622.8µs |       127.0.0.1 | GET      "/api/transactions/6ad90b530984469dba8c975f/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      3.2299ms |       127.0.0.1 | GET      "/api/transactions/6aec84cce50c3ec8d83370ee/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       554.3µs |       127.0.0.1 | GET      "/api/transactions/6aa3477193a3310b1c73864a/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       554.3µs |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738650/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       554.3µs |       127.0.0.1 | GET      "/api/transactions/6aa3477293a3310b1c738652/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      2.6467ms |       127.0.0.1 | GET      "/api/transactions/6ad90b520984469dba8c9754/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      2.0196ms |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865881/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       3.131ms |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865886/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.6576ms |       127.0.0.1 | GET      "/api/transactions/6a74fb76cbac05cdac865887/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.0104ms |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a207e/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.0104ms |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2084/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.0104ms |       127.0.0.1 | GET      "/api/transactions/6a3484acf36cc6059eb459cb/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.5159ms |       127.0.0.1 | GET      "/api/transactions/6a4ec2e6093034cbc17a2083/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.1216ms |       127.0.0.1 | GET      "/api/transactions/6a348527f36cc6059eb459d0/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.1216ms |       127.0.0.1 | GET      "/api/transactions/6a348541f36cc6059eb459d1/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.1216ms |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865894/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.1216ms |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac865895/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.2061ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac865897/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.2061ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a1/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      2.7368ms |       127.0.0.1 | GET      "/api/transactions/6a74fd23cbac05cdac86588f/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       953.9µs |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658b6/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       953.9µs |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658a9/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       953.9µs |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658af/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.4644ms |       127.0.0.1 | GET      "/api/transactions/6a74ff73cbac05cdac8658b0/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.4644ms |       127.0.0.1 | GET      "/api/transactions/6a74fe72cbac05cdac8658a2/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |       976.2µs |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bc/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.4073ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c8/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.4073ms |       127.0.0.1 | GET      "/api/transactions/6a75009fcbac05cdac8658bb/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.4073ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c9/card-details"
+[GIN] 2026/12/17 - 09:47:55 | 200 |      1.1649ms |       127.0.0.1 | GET      "/api/transactions/6a7501a3cbac05cdac8658c3/card-details"
+[GIN] 2026/12/17 - 09:47:56 | 200 |      1.2887ms |       127.0.0.1 | GET      "/api/investments"
+[GIN] 2026/12/17 - 09:48:53 | 200 |      1.2135ms |       127.0.0.1 | DELETE   "/api/investments/6b23d98ebff3c6c51816270b"
+[GIN-debug] [WARNING] Creating an Engine instance with the Logger and Recovery middleware already attached.
+
+[GIN-debug] [WARNING] Running in "debug" mode. Switch to "release" mode in production.
+ - using env:	export GIN_MODE=release
+ - using code:	gin.SetMode(gin.ReleaseMode)
+
+[GIN-debug] POST   /api/auth/register        --> github.com/user/financas-api/handlers.(*AuthHandler).Register-fm (4 handlers)
+[GIN-debug] POST   /api/auth/login           --> github.com/user/financas-api/handlers.(*AuthHandler).Login-fm (4 handlers)
+[GIN-debug] GET    /api/auth/me              --> github.com/user/financas-api/handlers.(*AuthHandler).Me-fm (5 handlers)
+[GIN-debug] GET    /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).GetAll-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/summary --> github.com/user/financas-api/handlers.(*TransactionHandler).GetSummary-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).GetByID-fm (5 handlers)
+[GIN-debug] POST   /api/transactions         --> github.com/user/financas-api/handlers.(*TransactionHandler).Create-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/bulk-import --> github.com/user/financas-api/handlers.(*TransactionHandler).BulkImport-fm (5 handlers)
+[GIN-debug] PUT    /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/transactions/:id     --> github.com/user/financas-api/handlers.(*TransactionHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).GetByTransaction-fm (5 handlers)
+[GIN-debug] POST   /api/transactions/:id/card-details --> github.com/user/financas-api/handlers.(*CardDetailHandler).Import-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/overview   --> github.com/user/financas-api/handlers.(*AnalyticsHandler).GetOverview-fm (5 handlers)
+[GIN-debug] GET    /api/analytics/annual     --> github.com/user/financas-api/handlers.(*AnnualReportHandler).GetAnnualReport-fm (5 handlers)
+[GIN-debug] GET    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Get-fm (5 handlers)
+[GIN-debug] PUT    /api/wallet               --> github.com/user/financas-api/handlers.(*WalletHandler).Update-fm (5 handlers)
+[GIN-debug] GET    /api/wallet/history       --> github.com/user/financas-api/handlers.(*WalletHandler).GetHistory-fm (5 handlers)
+[GIN-debug] GET    /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/categories           --> github.com/user/financas-api/handlers.(*CategoryHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/categories/:id       --> github.com/user/financas-api/handlers.(*CategoryHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/categories/bulk-update --> github.com/user/financas-api/handlers.(*CategoryHandler).UpdateCategoryBulk-fm (5 handlers)
+[GIN-debug] POST   /api/categories/:id/migrate --> github.com/user/financas-api/handlers.(*CategoryHandler).Migrate-fm (5 handlers)
+[GIN-debug] GET    /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/goals                --> github.com/user/financas-api/handlers.(*GoalHandler).Upsert-fm (5 handlers)
+[GIN-debug] DELETE /api/goals/:id            --> github.com/user/financas-api/handlers.(*GoalHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/recurring/process    --> github.com/user/financas-api/handlers.(*RecurringHandler).ProcessDue-fm (5 handlers)
+[GIN-debug] GET    /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/commitments          --> github.com/user/financas-api/handlers.(*CommitmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/commitments/:id      --> github.com/user/financas-api/handlers.(*CommitmentHandler).Delete-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/pay  --> github.com/user/financas-api/handlers.(*CommitmentHandler).Pay-fm (5 handlers)
+[GIN-debug] PATCH  /api/commitments/:id/undo --> github.com/user/financas-api/handlers.(*CommitmentHandler).Undo-fm (5 handlers)
+[GIN-debug] GET    /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/settlement-simulations --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/settlement-simulations/:id --> github.com/user/financas-api/handlers.(*SettlementSimulationHandler).Delete-fm (5 handlers)
+[GIN-debug] GET    /api/investments          --> github.com/user/financas-api/handlers.(*InvestmentHandler).GetAll-fm (5 handlers)
+[GIN-debug] POST   /api/investments          --> github.com/user/financas-api/handlers.(*InvestmentHandler).Create-fm (5 handlers)
+[GIN-debug] PUT    /api/investments/:id      --> github.com/user/financas-api/handlers.(*InvestmentHandler).Update-fm (5 handlers)
+[GIN-debug] DELETE /api/investments/:id      --> github.com/user/financas-api/handlers.(*InvestmentHandler).Delete-fm (5 handlers)
+[GIN-debug] POST   /api/investments/:id/deposit --> github.com/user/financas-api/handlers.(*InvestmentHandler).Deposit-fm (5 handlers)
+[GIN-debug] POST   /api/investments/:id/interest --> github.com/user/financas-api/handlers.(*InvestmentHandler).Interest-fm (5 handlers)
+[GIN-debug] [WARNING] You trusted all proxies, this is NOT safe. We recommend you to set a value.
+Please check https://pkg.go.dev/github.com/gin-gonic/gin#readme-don-t-trust-all-proxies for details.
+[GIN-debug] Listening and serving HTTP on :8080

@@ -686,3 +686,221 @@
   padding  : 24px 0;
   text-align: center;
 }
+
+// ============================================================
+// Melhorias 1-5
+// ============================================================
+
+// ---- 1. Rentabilidade acumulada ----
+.returnBadge {
+  display      : inline-flex;
+  align-items  : center;
+  gap          : 4px;
+  font-size    : 0.72rem;
+  font-weight  : 700;
+  color        : $color-income;
+  font-family  : var(--font-mono, monospace);
+  margin-top   : 2px;
+}
+
+// ---- 2. Gráfico consolidado ----
+.consolidatedChart {
+  @include card;
+  padding      : 24px;
+  display      : flex;
+  flex-direction: column;
+  gap          : 16px;
+}
+
+.chartLegend {
+  display    : flex;
+  gap        : 14px;
+  flex-wrap  : wrap;
+}
+
+// ---- 3. Simulador ----
+.simModal {
+  width    : min(95vw, 680px);
+  max-height: 90vh;
+}
+
+.simControls {
+  display      : flex;
+  flex-direction: column;
+  gap          : 16px;
+}
+
+.sliderRow {
+  display    : flex;
+  align-items: center;
+  gap        : 14px;
+}
+
+.slider {
+  flex            : 1;
+  -webkit-appearance: none;
+  height          : 5px;
+  border-radius   : $radius-full;
+  background      : linear-gradient(90deg, $color-income 0%, $color-income-border 100%);
+  outline         : none;
+  cursor          : pointer;
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width            : 18px;
+    height           : 18px;
+    border-radius    : 50%;
+    background       : $color-income;
+    box-shadow       : 0 0 0 3px $color-income-bg;
+    cursor           : pointer;
+    transition       : box-shadow $transition-fast;
+  }
+  &::-moz-range-thumb {
+    width         : 18px;
+    height        : 18px;
+    border-radius : 50%;
+    background    : $color-income;
+    border        : none;
+    cursor        : pointer;
+  }
+  &:focus::-webkit-slider-thumb { box-shadow: 0 0 0 4px $color-income-bg; }
+}
+
+.sliderValue {
+  min-width  : 110px;
+  text-align : right;
+  font-size  : 0.88rem;
+  font-weight: 700;
+  color      : var(--color-text-primary);
+  font-family: var(--font-mono, monospace);
+}
+
+.simKpis {
+  display              : grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap                  : 14px;
+
+  @include mobile { grid-template-columns: 1fr; }
+}
+
+.simKpi {
+  display      : flex;
+  flex-direction: column;
+  gap          : 6px;
+  padding      : 16px;
+  border-radius: $radius-lg;
+  background   : rgba(255,255,255,0.03);
+  border       : 1px solid var(--color-border);
+}
+
+.simKpiLabel {
+  font-size     : 0.63rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : var(--color-text-muted);
+  margin        : 0;
+}
+
+.simKpiValue {
+  font-size  : 1.1rem;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  letter-spacing: -0.02em;
+  color      : var(--color-text-primary);
+  margin     : 0;
+}
+
+// ---- 4. Badges do card ----
+.cardBadges {
+  display    : flex;
+  align-items: center;
+  gap        : 6px;
+  flex-wrap  : wrap;
+}
+
+.alertBadge {
+  display      : inline-flex;
+  align-items  : center;
+  gap          : 3px;
+  font-size    : 0.65rem;
+  font-weight  : 700;
+  color        : $color-expense;
+  background   : $color-expense-bg;
+  border       : 1px solid $color-expense-border;
+  border-radius: $radius-full;
+  padding      : 2px 8px;
+}
+
+// ---- 5. Tipo de investimento ----
+.typeTag {
+  display      : inline-flex;
+  align-items  : center;
+  font-size    : 0.65rem;
+  font-weight  : 700;
+  letter-spacing: 0.03em;
+  border       : 1px solid;
+  border-radius: $radius-full;
+  padding      : 2px 9px;
+  width        : fit-content;
+}
+
+.typeFilterRow {
+  display    : flex;
+  align-items: center;
+  gap        : 6px;
+  flex-wrap  : wrap;
+}
+
+.typeFilterBtn {
+  @include btn-base;
+  padding      : 6px 14px;
+  font-size    : 0.75rem;
+  background   : $color-bg-elevated;
+  border       : 1px solid $color-border-medium;
+  color        : $color-text-muted;
+  border-radius: $radius-full;
+
+  &:hover { border-color: $color-border-strong; color: $color-text-secondary; }
+
+  &.typeFilterActive {
+    background  : color-mix(in srgb, var(--filter-color, $color-accent) 15%, transparent);
+    color       : var(--filter-color, $color-accent-light);
+    border-color: color-mix(in srgb, var(--filter-color, $color-accent) 45%, transparent);
+
+    &:not([style*="--filter-color"]) {
+      background  : $color-accent-dim;
+      color       : $color-accent-light;
+      border-color: var(--color-border-active);
+    }
+  }
+}
+
+.typeFilterDot {
+  width        : 7px;
+  height       : 7px;
+  border-radius: $radius-full;
+  flex-shrink  : 0;
+}
+
+// ---- select no modal ----
+.select {
+  @include input-base;
+  appearance: none;
+  cursor    : pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238888AA' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat  : no-repeat;
+  background-position: right 12px center;
+  padding-right      : 32px;
+
+  option { background: var(--color-bg-card); color: var(--color-text-primary); }
+}
+
+// ---- detalhe: meta + tipo ----
+.detailMeta {
+  display    : flex;
+  align-items: center;
+  gap        : 8px;
+  flex-wrap  : wrap;
+}
+

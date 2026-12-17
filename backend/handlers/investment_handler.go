@@ -108,12 +108,13 @@ func (h *InvestmentHandler) Create(c *gin.Context) {
 	}
 
 	item := &models.Investment{
-		UserID:      userID,
-		Name:        input.Name,
-		MonthlyRate: input.MonthlyRate,
-		RateLow:     input.MonthlyRate - MarginRatePP,
-		RateHigh:    input.MonthlyRate + MarginRatePP,
-		Balance:     0,
+		UserID:         userID,
+		Name:           input.Name,
+		InvestmentType: input.InvestmentType,
+		MonthlyRate:    input.MonthlyRate,
+		RateLow:        input.MonthlyRate - MarginRatePP,
+		RateHigh:       input.MonthlyRate + MarginRatePP,
+		Balance:        0,
 	}
 
 	// Meta opcional: sem valor informado, usa a escada progressiva automática.
@@ -147,10 +148,11 @@ func (h *InvestmentHandler) Update(c *gin.Context) {
 	}
 
 	update := bson.M{
-		"name"        : input.Name,
-		"monthly_rate": input.MonthlyRate,
-		"rate_low"    : input.MonthlyRate - MarginRatePP,
-		"rate_high"   : input.MonthlyRate + MarginRatePP,
+		"name":            input.Name,
+		"investment_type": input.InvestmentType,
+		"monthly_rate":    input.MonthlyRate,
+		"rate_low":        input.MonthlyRate - MarginRatePP,
+		"rate_high":       input.MonthlyRate + MarginRatePP,
 	}
 
 	// Meta: valor > 0 define meta personalizada; ausente volta ao modo automático.
