@@ -71,6 +71,10 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 	settlementSimRepo := repositories.NewMongoSettlementSimulationRepository(db)
 	settlementSimHandler := handlers.NewSettlementSimulationHandler(settlementSimRepo)
 
+	// Investimentos — aportes manuais, juros compostos e metas progressivas.
+	investmentRepo := repositories.NewMongoInvestmentRepository(db)
+	investmentHandler := handlers.NewInvestmentHandler(investmentRepo)
+
 	// ---- Rotas públicas ----
 	authPublic := router.Group("/api/auth")
 	{
@@ -142,6 +146,16 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 			ss.POST("", settlementSimHandler.Create)
 			ss.PUT("/:id", settlementSimHandler.Update)
 			ss.DELETE("/:id", settlementSimHandler.Delete)
+		}
+
+		inv := api.Group("/investments")
+		{
+			inv.GET("", investmentHandler.GetAll)
+			inv.POST("", investmentHandler.Create)
+			inv.PUT("/:id", investmentHandler.Update)
+			inv.DELETE("/:id", investmentHandler.Delete)
+			inv.POST("/:id/deposit", investmentHandler.Deposit)
+			inv.POST("/:id/interest", investmentHandler.Interest)
 		}
 	}
 }

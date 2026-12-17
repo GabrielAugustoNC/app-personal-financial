@@ -1,0 +1,688 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+// ---- Página principal ----
+.page {
+  display       : flex;
+  flex-direction: column;
+  flex          : 1;
+  gap           : 28px;
+  padding       : 36px 40px;
+  width         : 100%;
+  color         : var(--color-text-primary);
+  background    : var(--color-bg-deep);
+
+  @include mobile { padding: 16px; gap: 20px; }
+}
+
+// ---- Header ----
+.header {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap       : 16px;
+  align-items: flex-start;
+}
+
+.headerLeft {
+  display       : flex;
+  flex-direction: column;
+  gap           : 6px;
+}
+
+.headerActions {
+  display: flex;
+  gap    : 8px;
+  flex-wrap: wrap;
+}
+
+.title {
+  display        : flex;
+  align-items     : center;
+  gap             : 10px;
+  font-size       : 2rem;
+  font-weight     : 800;
+  letter-spacing  : -0.04em;
+  color           : var(--color-text-primary);
+  margin          : 0;
+}
+
+.subtitle {
+  font-size: 0.82rem;
+  color    : var(--color-text-muted);
+  margin   : 0;
+
+  .mono { color: var(--color-text-secondary); font-weight: 700; }
+}
+
+.newBtn {
+  @include btn-base;
+  background   : var(--color-accent);
+  color        : #fff;
+  font-weight  : 700;
+  padding      : 12px 22px;
+  box-shadow   : var(--shadow-accent);
+
+  &:hover { filter: brightness(1.1); }
+}
+
+.backBtn {
+  @include btn-base;
+  width        : fit-content;
+  background   : var(--color-bg-elevated);
+  border       : 1px solid var(--color-border-medium);
+  color        : var(--color-text-secondary);
+  font-size    : 0.78rem;
+
+  &:hover { border-color: var(--color-border-strong); color: var(--color-text-primary); }
+}
+
+.ghostBtn {
+  @include btn-base;
+  background   : var(--color-accent-dim);
+  border       : 1px solid var(--color-border-active);
+  color        : var(--color-accent-light);
+  font-size    : 0.78rem;
+
+  &:hover { background: rgba(130,10,209,0.2); }
+}
+
+.ghostBtnDanger {
+  @include btn-base;
+  background   : var(--color-expense-bg);
+  border       : 1px solid var(--color-expense-border);
+  color        : var(--color-expense);
+  font-size    : 0.78rem;
+
+  &:hover { filter: brightness(1.1); }
+}
+
+// ---- Grid de cards ----
+.cardsGrid {
+  display              : grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+  gap                  : 20px;
+  align-items          : start;
+
+  @include mobile { grid-template-columns: 1fr; }
+}
+
+.card {
+  @include card;
+  padding      : 24px;
+  display      : flex;
+  flex-direction: column;
+  gap          : 18px;
+
+  &:hover { box-shadow: var(--shadow-card-hover); transform: translateY(-2px); }
+}
+
+.cardHeader {
+  @include flex-between;
+  gap: 12px;
+}
+
+.cardTitleGroup {
+  display       : flex;
+  flex-direction: column;
+  gap           : 6px;
+  min-width     : 0;
+  flex          : 1;
+}
+
+.cardName {
+  margin          : 0;
+  font-size       : 1.05rem;
+  font-weight     : 700;
+  color           : var(--color-text-primary);
+  @include truncate;
+  letter-spacing  : -0.01em;
+}
+
+.rateBadge {
+  @include badge(
+    var(--color-income-bg),
+    var(--color-income),
+    var(--color-income-border)
+  );
+  width: fit-content;
+}
+
+.cardActions {
+  display   : flex;
+  gap       : 4px;
+  flex-shrink: 0;
+}
+
+.actionBtn {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  width          : 32px;
+  height         : 32px;
+  border-radius  : $radius-md;
+  border         : none;
+  background     : transparent;
+  color          : var(--color-text-muted);
+  cursor         : pointer;
+  transition     : all $transition-fast;
+
+  &:hover { background: rgba(255,255,255,0.07); color: var(--color-text-secondary); }
+}
+
+// ---- Destaque do saldo ----
+.balanceBlock {
+  display            : flex;
+  flex-direction     : column;
+  gap                : 4px;
+  padding            : 16px 18px;
+  border-radius      : $radius-lg;
+  background         : $color-income-bg;
+  border             : 1px solid $color-income-border;
+}
+
+.balanceLabel {
+  margin        : 0;
+  font-size     : 0.62rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color         : var(--color-text-muted);
+}
+
+.balanceValue {
+  margin        : 0;
+  font-size     : 1.6rem;
+  font-weight   : 800;
+  font-family   : var(--font-mono, monospace);
+  letter-spacing: -0.03em;
+  color         : var(--color-income);
+  line-height   : 1;
+}
+
+// ---- Progresso rumo à meta ----
+.cardProgress {
+  display      : flex;
+  flex-direction: column;
+  gap          : 8px;
+}
+
+.progressHeader {
+  @include flex-between;
+  font-size: 0.75rem;
+  color    : var(--color-text-muted);
+}
+
+.goalText {
+  display    : flex;
+  align-items: center;
+  gap        : 6px;
+  font-weight: 600;
+}
+
+.progressPct {
+  font-size  : 0.9rem;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+  color      : var(--color-income);
+}
+
+.progressTrack {
+  height       : 8px;
+  border-radius: $radius-full;
+  background   : rgba(255,255,255,0.06);
+  overflow      : hidden;
+}
+
+.progressFill {
+  height       : 100%;
+  border-radius: $radius-full;
+  background   : linear-gradient(90deg, $color-income, #34D399);
+  box-shadow    : 0 0 10px rgba(16,185,129,0.35);
+  transition    : width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.detailBtn {
+  @include btn-base;
+  background   : var(--color-accent);
+  color        : #fff;
+  font-weight   : 700;
+  justify-content: center;
+  padding      : 12px;
+  border-radius: $radius-lg;
+  box-shadow   : var(--shadow-accent);
+
+  &:hover { filter: brightness(1.1); }
+}
+
+// ---- KPIs (linha do detalhe) ----
+.kpiRow {
+  display              : grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap                  : 16px;
+
+  @media (max-width: 900px) { grid-template-columns: repeat(2, 1fr); }
+  @include mobile           { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+}
+
+.kpiBox {
+  @include card;
+  padding      : 20px 22px;
+  display      : flex;
+  flex-direction: column;
+  gap          : 8px;
+
+  // Variantes de rendimento — borda/tom seguem o indicador real vs esperado.
+  &.good { border-color: $color-income-border; }
+  &.warn { border-color: rgba(245,158,11,0.4); }
+  &.bad  { border-color: $color-expense-border; }
+}
+
+.kpiYield {
+  &.good { background-image: none; background: linear-gradient(135deg, var(--color-bg-card) 0%, rgba(16,185,129,0.06) 100%); }
+  &.warn { background-image: none; background: linear-gradient(135deg, var(--color-bg-card) 0%, rgba(245,158,11,0.06) 100%); }
+  &.bad  { background-image: none; background: linear-gradient(135deg, var(--color-bg-card) 0%, rgba(255,92,77,0.06) 100%); }
+}
+
+.kpiLabel {
+  margin        : 0;
+  font-size     : 0.64rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color         : var(--color-text-muted);
+}
+
+.kpiValue {
+  margin        : 0;
+  font-size     : 1.4rem;
+  font-weight   : 800;
+  font-family   : var(--font-mono, monospace);
+  letter-spacing: -0.03em;
+  line-height   : 1;
+  color         : var(--color-text-primary);
+}
+
+.kpiSub {
+  display    : flex;
+  align-items: center;
+  gap        : 5px;
+  margin     : 0;
+  font-size  : 0.7rem;
+  color      : var(--color-text-muted);
+}
+
+// ---- Card de gráfico e de histórico ----
+.chartCard,
+.historyCard,
+.yieldPanel {
+  @include card;
+  padding      : 24px;
+  display      : flex;
+  flex-direction: column;
+  gap          : 18px;
+}
+
+.sectionHeader {
+  @include flex-between;
+  flex-wrap: wrap;
+  gap       : 12px;
+}
+
+.sectionTitle {
+  margin    : 0;
+  font-size : 1rem;
+  font-weight: 700;
+  color     : var(--color-text-primary);
+  letter-spacing: -0.01em;
+}
+
+// Legenda do gráfico
+.legend {
+  display: flex;
+  gap    : 14px;
+  flex-wrap: wrap;
+}
+
+.legendItem {
+  display      : flex;
+  align-items  : center;
+  gap          : 6px;
+  font-size    : 0.72rem;
+  color        : var(--color-text-muted);
+}
+
+.dot {
+  display      : inline-block;
+  width        : 12px;
+  height       : 3px;
+  border-radius: $radius-full;
+
+  &.dotActual   { background: $color-income; }
+  &.dotProjected { background: var(--color-accent); }
+  &.dotLow      { background: var(--color-text-muted); }
+}
+
+// Tooltip customizado do recharts
+.tooltip {
+  background   : var(--color-bg-modal);
+  border       : 1px solid $color-border-medium;
+  border-radius: $radius-md;
+  box-shadow   : var(--shadow-modal);
+  padding      : 10px 14px;
+  display      : flex;
+  flex-direction: column;
+  gap          : 6px;
+}
+
+.tooltipLabel {
+  margin    : 0;
+  font-size : 0.7rem;
+  font-weight: 700;
+  color     : var(--color-text-secondary);
+}
+
+.tooltipRow {
+  @include flex-between;
+  gap     : 16px;
+  font-size: 0.78rem;
+  color    : var(--color-text-secondary);
+}
+
+// ---- Painel de rendimento recente ----
+.yieldPanel {
+  &.good { border-color: $color-income-border; }
+  &.warn { border-color: rgba(245,158,11,0.4); }
+  &.bad  { border-color: $color-expense-border; }
+}
+
+.yieldRow {
+  display              : grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap                  : 20px;
+  align-items          : center;
+
+  @include mobile { grid-template-columns: 1fr; }
+}
+
+.yieldBox {
+  display       : flex;
+  flex-direction: column;
+  gap            : 6px;
+}
+
+.yieldStatusBox {
+  display       : flex;
+  flex-direction: column;
+  gap            : 6px;
+  padding        : 10px 16px;
+  border-radius  : $radius-md;
+  background     : rgba(255,255,255,0.03);
+  border         : 1px solid var(--color-border);
+}
+
+.yieldStatusText {
+  margin     : 0;
+  font-size  : 0.85rem;
+  font-weight: 700;
+
+  .good & { color: $color-income; }
+  .warn & { color: #F59E0B; }
+  .bad  & { color: $color-expense; }
+}
+
+// ---- Formulários inline (aporte/rendimento) ----
+.inlineForm {
+  display            : flex;
+  flex-direction     : column;
+  gap                : 14px;
+  padding            : 18px;
+  border-radius      : $radius-lg;
+  background         : rgba(255,255,255,0.03);
+  border             : 1px solid var(--color-border);
+}
+
+.fieldRow {
+  display              : grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap                  : 12px;
+}
+
+.field {
+  display      : flex;
+  flex-direction: column;
+  gap          : 4px;
+  min-width    : 0;
+}
+
+.label {
+  font-size     : 0.66rem;
+  font-weight   : 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color         : var(--color-text-muted);
+}
+
+.input {
+  @include input-base;
+}
+
+.fieldHint {
+  margin : 0;
+  font-size: 0.66rem;
+  color   : var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.errorText {
+  margin        : 0;
+  font-size     : 0.78rem;
+  color         : var(--color-expense);
+  background    : $color-expense-bg;
+  border        : 1px solid $color-expense-border;
+  border-radius : $radius-md;
+  padding       : 8px 12px;
+}
+
+.formActions {
+  display        : flex;
+  justify-content : flex-end;
+  gap             : 10px;
+}
+
+.cancelBtn {
+  @include btn-base;
+  background   : var(--color-bg-elevated);
+  border       : 1px solid $color-border-medium;
+  color        : var(--color-text-secondary);
+  font-size    : 0.8rem;
+
+  &:hover { border-color: var(--color-border-strong); color: var(--color-text-primary); }
+}
+
+.saveBtn {
+  @include btn-base;
+  background   : var(--color-accent);
+  color        : #fff;
+  font-weight  : 700;
+  font-size    : 0.8rem;
+  box-shadow   : var(--shadow-accent);
+
+  &:hover { filter: brightness(1.1); }
+}
+
+// ---- Histórico de aportes/rendimentos ----
+.historyList {
+  display      : flex;
+  flex-direction: column;
+  gap          : 6px;
+}
+
+.historyRow {
+  @include flex-between;
+  gap       : 12px;
+  padding   : 10px 14px;
+  border-radius: $radius-md;
+  background: rgba(255,255,255,0.03);
+  border     : 1px solid var(--color-border);
+  flex-wrap  : wrap;
+}
+
+.historyLeft {
+  display    : flex;
+  align-items: center;
+  gap        : 10px;
+  min-width  : 0;
+  flex-wrap  : wrap;
+}
+
+.typeBadge {
+  @include badge(var(--color-balance-bg), var(--color-balance), var(--color-balance-border));
+}
+
+.typeInterest {
+  background: var(--color-income-bg);
+  border-color: $color-income-border;
+  color      : $color-income;
+}
+
+.historyDate {
+  font-size  : 0.78rem;
+  color      : var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.historyNote {
+  font-size: 0.75rem;
+  color    : var(--color-text-muted);
+  @include truncate;
+  max-width: 260px;
+}
+
+.historyRight {
+  display      : flex;
+  align-items  : baseline;
+  gap          : 14px;
+  margin-left  : auto;
+}
+
+.historyAmount {
+  font-size  : 0.9rem;
+  font-weight: 800;
+  font-family: var(--font-mono, monospace);
+}
+
+.historyBalance {
+  font-size  : 0.72rem;
+  color      : var(--color-text-muted);
+  font-family: var(--font-mono, monospace);
+  white-space: nowrap;
+}
+
+// ---- Modal ----
+.modalOverlay {
+  position        : fixed;
+  inset            : 0;
+  background       : rgba(0,0,0,0.75);
+  backdrop-filter  : blur(6px);
+  z-index          : 100;
+  display          : flex;
+  align-items      : center;
+  justify-content   : center;
+  padding          : 16px;
+}
+
+.modal {
+  width        : min(95vw, 560px);
+  background   : var(--color-bg-modal);
+  border       : 1px solid $color-border-medium;
+  border-radius: $radius-2xl;
+  box-shadow   : var(--shadow-modal);
+  display      : flex;
+  flex-direction: column;
+  overflow     : hidden;
+}
+
+.modalHeader {
+  @include flex-between;
+  padding      : 20px 24px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.modalTitle {
+  margin    : 0;
+  font-size : 1.05rem;
+  font-weight: 700;
+  color     : var(--color-text-primary);
+}
+
+.modalClose {
+  width        : 34px;
+  height       : 34px;
+  padding      : 0;
+  display      : flex;
+  align-items  : center;
+  justify-content: center;
+  background   : transparent;
+  border       : none;
+  color        : var(--color-text-muted);
+  cursor       : pointer;
+  border-radius: $radius-md;
+
+  &:hover { background: rgba(255,255,255,0.07); color: var(--color-text-secondary); }
+}
+
+.modalBody {
+  padding : 24px;
+  display : flex;
+  flex-direction: column;
+  gap     : 16px;
+  overflow-y: auto;
+}
+
+.modalFooter {
+  display        : flex;
+  gap            : 10px;
+  padding        : 16px 24px;
+  border-top     : 1px solid var(--color-border);
+  justify-content : flex-end;
+}
+
+// ---- Skeleton e estados vazios ----
+.skeletonGrid {
+  display              : grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+  gap                  : 20px;
+}
+
+.emptyState {
+  display        : flex;
+  flex-direction : column;
+  align-items    : center;
+  justify-content: center;
+  gap            : 16px;
+  padding        : 80px 0;
+  color          : var(--color-text-muted);
+}
+
+.emptyText {
+  margin   : 0;
+  font-size: 0.9rem;
+}
+
+.emptyBtn {
+  @include btn-base;
+  background   : var(--color-accent-dim);
+  border       : 1px solid var(--color-border-active);
+  color        : var(--color-accent-light);
+  font-size    : 0.82rem;
+
+  &:hover { background: rgba(130,10,209,0.2); }
+}
+
+.emptyMsg {
+  margin   : 0;
+  font-size: 0.82rem;
+  color    : var(--color-text-muted);
+  padding  : 24px 0;
+  text-align: center;
+}

@@ -12,12 +12,12 @@ import { formatCompact } from '@/utils/format';
 import styles from './Sidebar.module.scss';
 import {
   LayoutDashboard, BarChart2, Settings, LogOut,
-  Moon, Sun, Receipt, FileText, Landmark, Zap, Wallet,
+  Moon, Sun, Receipt, FileText, Landmark, Zap, Wallet, TrendingUp,
 } from 'lucide-react';
 
 export type AppView =
   | 'dashboard' | 'analytics' | 'transacoes'
-  | 'relatorio' | 'compromissos' | 'quitacao' | 'settings';
+  | 'relatorio' | 'compromissos' | 'quitacao' | 'investimentos' | 'settings';
 
 interface NavItem {
   label: string;
@@ -32,6 +32,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Relatório',     view: 'relatorio',    icon: <FileText        size={18} style={{ color: '#FBBF24' }} /> },
   { label: 'Compromissos',  view: 'compromissos', icon: <Landmark        size={18} style={{ color: '#F87171' }} /> },
   { label: 'Quitação',      view: 'quitacao',     icon: <Zap             size={18} style={{ color: '#FB923C' }} /> },
+  { label: 'Investimentos', view: 'investimentos', icon: <TrendingUp     size={18} style={{ color: '#10B981' }} /> },
   { label: 'Configurações', view: 'settings',     icon: <Settings        size={18} style={{ color: '#94A3B8' }} /> },
 ];
 
