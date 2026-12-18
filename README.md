@@ -1,75 +1,121 @@
-# 💰 Personal Financial App
+# personal-financial-app
 
-> A full stack personal finance tracker built as a study project with the support of **Claude AI (Anthropic)**.
+> Personal finance management app with transaction tracking, category breakdown and monthly balance overview.
 
----
-
-## About
-
-**Personal Financial App** was born out of a hands-on learning process — the goal was to explore two brand-new technologies (**React** and **Go**) coming from a solid background in **Angular** and **.NET**, with Claude AI as a development partner throughout the entire journey: from initial architecture decisions to pinpointing specific bugs.
-
-The result is a fully functional income and expense tracker, featuring a modern dark-themed frontend, an interface-driven backend, and a local NoSQL database.
+A full-stack application to record income and expenses, categorize transactions and visualize spending patterns over time. The frontend is a single-page React app; the backend is a Go REST API backed by MongoDB.
 
 ---
 
-## Tech Stack
+## Why this stack
 
-| Layer     | Stack                                              |
-|-----------|----------------------------------------------------|
-| Frontend  | React 18 · TypeScript · Vite · SCSS Modules        |
-| Backend   | Go 1.22 · Gin · layered architecture               |
-| Database  | MongoDB · official Go driver                       |
-| Quality   | strict TypeScript · no `any` · Go interfaces       |
+| Concern | Choice | Reason |
+|---|---|---|
+| Frontend | React 18 + TypeScript + Vite | Type-safe UI, fast HMR, minimal build config |
+| Backend | Go + Gin | Low memory footprint, fast startup, idiomatic REST routing |
+| Database | MongoDB | Flexible document model fits variable transaction metadata; no schema migrations |
+| Container | Docker Compose | Single command to start the full stack |
 
 ---
 
 ## Features
 
-- 📊 **Dashboard** with summary cards (income, expenses, balance) and area chart history
-- ➕ **Full CRUD** for transactions with validation across all layers
-- 🔍 **Filters** by type, category, title and date range
-- 📥 **Bulk import** via `.json` file — supports plain string or MongoDB Extended JSON date format
-- 📤 **Template download** to make importing easier
-- 🗂️ **Sidebar navigation** by type (Income, Expenses, All)
+- Record income and expense transactions with amount, category, date and description
+- Monthly balance overview: total income, total expenses, net balance
+- Category breakdown: see where money is going
+- Filter transactions by month, category and type
+- Persistent storage with MongoDB
 
 ---
 
-## Architecture
-
-The backend follows the same layered pattern familiar from the .NET ecosystem:
+## Project structure
 
 ```
-Handler (Controller) → Service (business logic) → Repository (MongoDB)
-```
-
-Each layer depends only on the **interface** of the layer below — never on the concrete implementation — ensuring low coupling and testability.
-
-The frontend mirrors Angular's separation of concerns:
-
-```
-Service (HTTP) → Custom Hook (state) → Component (presentation)
+personal-financial-app/
+├── frontend/               # React 18 + TypeScript + Vite
+│   └── src/
+│       ├── components/     # UI components
+│       ├── pages/          # route-level views
+│       ├── hooks/          # custom React hooks
+│       ├── api/            # fetch wrappers
+│       └── types/          # shared TypeScript interfaces
+├── backend/                # Go + Gin
+│   ├── main.go             # server bootstrap
+│   ├── handlers/           # HTTP handlers
+│   ├── models/             # MongoDB document models
+│   ├── repositories/       # database access layer
+│   └── routes/             # route registration
+└── docker-compose.yml
 ```
 
 ---
 
-## Built with AI Support
+## Running locally
 
-This project was built entirely in partnership with **Claude Code**, the AI assistant by [Anthropic](https://anthropic.com), as a study object. Throughout development, Claude acted as:
-
-- 🏗️ **Architect** — proposing folder structure, layers, and interface contracts
-- 🛠️ **Pair programmer** — generating, reviewing, and fixing code in real time
-- 🐛 **Debugger** — diagnosing CORS, validation, typing, and JSON parsing issues
-
-> *"The best way to learn a new stack is to build something real with it."*
-
----
-
-## Getting Started
+**Requirements:** Docker and Docker Compose.
 
 ```bash
-# Backend
-cd backend && cp .env.example .env && go mod tidy && go run main.go
+git clone https://github.com/GabrielAugustoNC/personal-financial-app.git
+cd personal-financial-app
+docker compose up --build
+```
 
-# Frontend
-cd frontend && npm install && npm run dev
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| API | http://localhost:8080 |
+| MongoDB | localhost:27017 |
+
+**Without Docker:**
+
+```bash
+# Start MongoDB
+docker compose up mongo -d
+
+# Backend
+cd backend
+go run .
+
+# Frontend (separate terminal)
+cd frontend
+npm install
+npm run dev
+```
+
+---
+
+## API reference
+
+| Method | Route | Description |
+|---|---|---|
+| `GET` | `/transactions` | List transactions (supports `?month=`, `?category=`, `?type=`) |
+| `POST` | `/transactions` | Create a transaction |
+| `PUT` | `/transactions/:id` | Update a transaction |
+| `DELETE` | `/transactions/:id` | Delete a transaction |
+| `GET` | `/summary` | Monthly balance: income, expenses, net |
+| `GET` | `/categories` | List available categories |
+
+### POST /transactions
+
+```json
+{
+  "type": "expense",
+  "amount": 150.00,
+  "category": "food",
+  "description": "Supermarket",
+  "date": "2025-01-15"
+}
+```
+
+**Response `201 Created`:**
+
+```json
+{
+  "id": "64f1a2b3c4d5e6f7a8b9c0d1",
+  "type": "expense",
+  "amount": 150.00,
+  "category": "food",
+  "description": "Supermarket",
+  "date": "2025-01-15T00:00:00Z",
+  "createdAt": "2025-01-15T10:30:00Z"
+}
 ```
