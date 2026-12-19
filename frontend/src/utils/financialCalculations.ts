@@ -104,14 +104,39 @@ export function groupTransactions(transactions: Transaction[]): TransactionGroup
 // ---- Sparklines ----
 
 /**
- * Retorna array de 7 valores representando os últimos 7 dias
- * para o tipo especificado (income, expense ou balance).
- * Índice 0 = 6 dias atrás, índice 6 = hoje.
+ * Retorna array de 7 valores para sparkline.
+ * Se `referenceTxs` e `referenceMonth` forem fornecidos (mês único selecionado),
+ * distribui os 7 pontos uniformemente ao longo dos dias do mês de referência.
+ * Caso contrário, usa os últimos 7 dias a partir de hoje.
  */
 export function calcSparkline(
   transactions: Transaction[],
-  type: 'income' | 'expense' | 'balance'
+  type: 'income' | 'expense' | 'balance',
+  referenceTxs?: Transaction[],
+  referenceMonth?: { year: number; month: number }
 ): number[] {
+  // Modo mês único: 7 fatias uniformes do mês selecionado
+  if (referenceTxs && referenceMonth) {
+    const { year, month } = referenceMonth;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const sliceSize   = Math.floor(daysInMonth / 7);
+
+    return Array.from({ length: 7 }, (_, i) => {
+      const dayStart = i * sliceSize + 1;
+      const dayEnd   = i === 6 ? daysInMonth : (i + 1) * sliceSize;
+      const sliceTxs = referenceTxs.filter(t => {
+        const d = new Date(t.date).getDate();
+        return d >= dayStart && d <= dayEnd;
+      });
+      if (type === 'income')  return sliceTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      if (type === 'expense') return sliceTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const inc = sliceTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const exp = sliceTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      return inc - exp;
+    });
+  }
+
+  // Modo padrão: últimos 7 dias a partir de hoje
   const today = new Date();
   today.setHours(23, 59, 59, 999);
 
@@ -128,7 +153,6 @@ export function calcSparkline(
     if (type === 'expense') {
       return dayTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
     }
-    // balance: income - expense do dia
     const inc = dayTxs.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
     const exp = dayTxs.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
     return inc - exp;
@@ -261,19 +285,16 @@ export function filterByMonthSelection(
  * Calculates the variation between the most recent month with data (reference)
  * and its immediate predecessor (comparison), working purely from raw transactions.
  *
- * This replaces the backend-dependent calcPeriodVariation for the Dashboard KPI cards,
- * ensuring that dashboards always show meaningful trends even when the current month
- * has no data yet.
- *
- * Returns PeriodVariation plus a human-readable label for the reference month (e.g., "Jun").
+ * When `fixedRef` is provided (single month selected), uses that month as the
+ * reference and compares against the month immediately before it.
  */
 export function calcVariationFromTransactions(
   transactions: Transaction[],
-  type: 'income' | 'expense'
+  type: 'income' | 'expense',
+  fixedRef?: { year: number; month: number }
 ): PeriodVariation & { referenceMonthLabel: string } {
   const MONTH_LABELS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 
-  // Group totals by "YYYY-MM" key
   const monthTotals = new Map<string, number>();
   for (const t of transactions) {
     if (t.type !== type) continue;
@@ -282,24 +303,26 @@ export function calcVariationFromTransactions(
     monthTotals.set(key, (monthTotals.get(key) ?? 0) + t.amount);
   }
 
-  if (monthTotals.size === 0) {
-    return { change: 0, direction: 'stable', referenceMonthLabel: '' };
+  let refKey: string;
+  let refLabel: string;
+
+  if (fixedRef) {
+    refKey   = `${fixedRef.year}-${String(fixedRef.month).padStart(2, '0')}`;
+    refLabel = MONTH_LABELS[fixedRef.month];
+  } else {
+    if (monthTotals.size === 0) return { change: 0, direction: 'stable', referenceMonthLabel: '' };
+    const keys = [...monthTotals.keys()].sort();
+    refKey   = keys[keys.length - 1];
+    const [, monthStr] = refKey.split('-');
+    refLabel = MONTH_LABELS[parseInt(monthStr)];
   }
 
-  // Sort keys ascending and pick the most recent as the reference
-  const keys   = [...monthTotals.keys()].sort();
-  const refKey = keys[keys.length - 1];
-  const refTotal = monthTotals.get(refKey)!;
+  const refTotal = monthTotals.get(refKey) ?? 0;
 
-  // Parse reference month to compute predecessor key
-  const [yearStr, monthStr] = refKey.split('-');
-  const refYear  = parseInt(yearStr);
-  const refMonth = parseInt(monthStr); // 0-based
+  const refYear2  = parseInt(refKey.split('-')[0]);
+  const refMonth2 = parseInt(refKey.split('-')[1]);
 
-  const refLabel = MONTH_LABELS[refMonth];
-
-  // Predecessor: one month before refMonth
-  const prevDate  = new Date(refYear, refMonth - 1, 1);
+  const prevDate  = new Date(refYear2, refMonth2 - 1, 1);
   const prevKey   = `${prevDate.getFullYear()}-${String(prevDate.getMonth()).padStart(2, '0')}`;
 
   if (!monthTotals.has(prevKey)) {

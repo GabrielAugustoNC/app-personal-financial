@@ -148,14 +148,39 @@ export function Dashboard() {
     }
   }, [allTransactions, defaultApplied]);
 
-  // Cálculo de sparklines (7 pontos, dos últimos 7 dias)
-  const sparkIncome  = useMemo(() => calcSparkline(allTransactions, 'income'),  [allTransactions]);
-  const sparkExpense = useMemo(() => calcSparkline(allTransactions, 'expense'), [allTransactions]);
-  const sparkBalance = useMemo(() => calcSparkline(allTransactions, 'balance'), [allTransactions]);
+  // Detecta se exatamente 1 mês está selecionado
+  const isSingleMonth = monthSelection.months.length === 1;
+  const singleMonthRef = isSingleMonth
+    ? { year: monthSelection.year, month: monthSelection.months[0] }
+    : undefined;
 
-  // Variação vs mês anterior
-  const incomeVar  = calcVariationFromTransactions(allTransactions, 'income');
-  const expenseVar = calcVariationFromTransactions(allTransactions, 'expense');
+  // 1. Filtra pelo período selecionado (afeta cards, gráfico e lista)
+  const periodFiltered = useMemo(
+    () => filterByMonthSelection(allTransactions, monthSelection),
+    [allTransactions, monthSelection]
+  );
+
+  // Cálculo de sparklines:
+  // - 1 mês selecionado: 7 fatias uniformes do mês selecionado
+  // - múltiplos meses: últimos 7 dias (comportamento padrão)
+  const sparkIncome  = useMemo(
+    () => calcSparkline(allTransactions, 'income',  isSingleMonth ? periodFiltered : undefined, singleMonthRef),
+    [allTransactions, periodFiltered, isSingleMonth] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const sparkExpense = useMemo(
+    () => calcSparkline(allTransactions, 'expense', isSingleMonth ? periodFiltered : undefined, singleMonthRef),
+    [allTransactions, periodFiltered, isSingleMonth] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const sparkBalance = useMemo(
+    () => calcSparkline(allTransactions, 'balance', isSingleMonth ? periodFiltered : undefined, singleMonthRef),
+    [allTransactions, periodFiltered, isSingleMonth] // eslint-disable-line react-hooks/exhaustive-deps
+  );
+
+  // Variação vs mês anterior:
+  // - 1 mês selecionado: compara o mês selecionado com o anterior a ele
+  // - múltiplos meses: usa o mês mais recente com dados como referência
+  const incomeVar  = calcVariationFromTransactions(allTransactions, 'income',  singleMonthRef);
+  const expenseVar = calcVariationFromTransactions(allTransactions, 'expense', singleMonthRef);
 
 
   const categoryOptions =
@@ -164,12 +189,6 @@ export function Dashboard() {
     [...incCats, ...expCats];
 
   const isLoading = status === 'loading' || status === 'idle';
-
-  // 1. Filtra pelo período selecionado (afeta cards, gráfico e lista)
-  const periodFiltered = useMemo(
-    () => filterByMonthSelection(allTransactions, monthSelection),
-    [allTransactions, monthSelection]
-  );
 
   // 2. Resumo calculado sobre periodFiltered (reflete período + filtros)
   const totalItems = periodFiltered.length;

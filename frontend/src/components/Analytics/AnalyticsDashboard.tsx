@@ -26,12 +26,11 @@ import type { TopItem }      from './TopItemsList';
 import { WaterfallChart }    from '@/components/Dashboard/WaterfallChart';
 import { WalletEvolutionChart } from './WalletEvolutionChart';
 import {
-  BarChart, Bar, Cell,
-  PieChart, Pie, Tooltip as PieTooltip,
+  BarChart, Bar,
+  PieChart, Pie, Cell, Tooltip as PieTooltip,
   ResponsiveContainer,
   XAxis, YAxis, CartesianGrid, Tooltip,
   LineChart, Line, Legend,
-  RadialBarChart, RadialBar,
 } from 'recharts';
 import {
   Minus,
@@ -411,22 +410,6 @@ export function AnalyticsDashboard() {
     );
   };
 
-  // Tooltip para o gráfico radial de taxa de poupança.
-  // Formata o valor como percentual — dataKey="rate" sempre é 0-100%.
-  const radialTooltip = ({ active, payload }: { active?: boolean; payload?: Array<{ name: string; value: number }> }) => {
-    if (!active || !payload?.length) return null;
-    return (
-      <div className={styles.tooltip}>
-        {payload.map((p, i) => (
-          <div key={i} className={styles.tooltipRow}>
-            <span>{p.name}</span>
-            <span className="mono">{p.value}%</span>
-          </div>
-        ))}
-      </div>
-    );
-  };
-
   // Gera e faz download do relatório PDF com os dados atuais do Analytics
   async function handleExportPDF(): Promise<void> {
     if (!data) return;
@@ -597,32 +580,34 @@ export function AnalyticsDashboard() {
           </ResponsiveContainer>}
         </div>
 
-        {/* Radial — savings rate (span1) */}
+        {/* Área — savings rate (span1) */}
         <div className={`${styles.card} ${styles.span1}`}>
           <span className={styles.sectionLabel}>Taxa de poupança (%)</span>
-          <ResponsiveContainer width="100%" height={180}>
-            <RadialBarChart
-              cx="50%" cy="50%"
-              innerRadius={20} outerRadius={80}
-              data={localRadialData}
-              startAngle={90} endAngle={-270}
-            >
-              <RadialBar
-                dataKey="rate"
-                cornerRadius={6}
-                background={{ fill: 'var(--color-bg-elevated)' }}
-              >
-                {localRadialData.map((_, i) => (
-                  <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
-                ))}
-              </RadialBar>
-              <PieTooltip content={radialTooltip as React.FC} />
-              <Legend
-                iconSize={8}
-                wrapperStyle={{ fontSize: 11, color: 'var(--color-text-muted)' }}
-              />
-            </RadialBarChart>
-          </ResponsiveContainer>
+          {localRadialData.length === 0
+            ? <p className={styles.emptyMsg}>Sem dados no período selecionado.</p>
+            : <ResponsiveContainer width="100%" height={180}>
+                <LineChart data={localRadialData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <CartesianGrid stroke="var(--color-border)" strokeDasharray="4 4" vertical={false} />
+                  <XAxis dataKey="name" tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis
+                    tickFormatter={(v: number) => `${v}%`}
+                    tick={{ fill: 'var(--color-text-muted)', fontSize: 11 }}
+                    axisLine={false} tickLine={false} width={36}
+                    domain={[0, 100]}
+                  />
+                  <Tooltip
+                    formatter={(value: number) => [`${value}%`, 'Taxa de poupança']}
+                    contentStyle={{ background: 'var(--color-bg-modal)', border: '1px solid var(--color-border-medium)', borderRadius: 10, fontSize: 12, color: 'var(--color-text-primary)' }}
+                  />
+                  <Line
+                    type="monotone" dataKey="rate" name="Taxa de poupança"
+                    stroke="#10B981" strokeWidth={2.5}
+                    dot={{ fill: '#10B981', r: 4, strokeWidth: 0 }}
+                    activeDot={{ r: 6 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+          }
         </div>
 
         {/* Evolução da carteira — spanFull → linha completa */}
