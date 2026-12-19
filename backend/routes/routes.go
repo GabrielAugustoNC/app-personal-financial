@@ -156,6 +156,9 @@ func Setup(router *gin.Engine, db *mongo.Database) {
 			inv.DELETE("/:id", investmentHandler.Delete)
 			inv.POST("/:id/deposit", investmentHandler.Deposit)
 			inv.POST("/:id/interest", investmentHandler.Interest)
+			inv.POST("/:id/accrue", investmentHandler.Accrue)
+			inv.DELETE("/:id/history", investmentHandler.DeleteHistoryEntry)
+			inv.PUT("/:id/history", investmentHandler.UpdateHistoryEntry)
 		}
 	}
 }

@@ -5,6 +5,8 @@ package repositories
 
 import (
 	"context"
+	"math"
+	"sort"
 	"time"
 
 	"github.com/user/financas-api/models"
@@ -103,9 +105,9 @@ func (r *MongoInvestmentRepository) ApplyEntry(ctx context.Context, id primitive
 	current.AdvanceGoal()
 
 	update := bson.M{
-		"balance"    : newBalance,
+		"balance":     newBalance,
 		"goal_amount": current.GoalAmount,
-		"updated_at" : time.Now(),
+		"updated_at":  time.Now(),
 	}
 	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 	var result models.Investment
@@ -124,4 +126,143 @@ func (r *MongoInvestmentRepository) ApplyEntry(ctx context.Context, id primitive
 func (r *MongoInvestmentRepository) Delete(ctx context.Context, id primitive.ObjectID) error {
 	_, err := r.collection.DeleteOne(ctx, bson.M{"_id": id})
 	return err
+}
+
+// Accrue insere uma lista de entries de rendimento de uma vez, recalculando o saldo
+// acumulado a cada inserção. É idempotente: o caller garante que os meses já não existem.
+func (r *MongoInvestmentRepository) Accrue(ctx context.Context, id primitive.ObjectID, entries []models.InvestmentEntry) (*models.Investment, error) {
+	if len(entries) == 0 {
+		return r.FindByID(ctx, id)
+	}
+
+	for _, entry := range entries {
+		current, err := r.FindByID(ctx, id)
+		if err != nil || current == nil {
+			return nil, err
+		}
+		newBalance := current.Balance + entry.Amount
+		entry.Balance = newBalance
+		current.Balance = newBalance
+		current.AdvanceGoal()
+
+		update := bson.M{
+			"balance":     newBalance,
+			"goal_amount": current.GoalAmount,
+			"updated_at":  time.Now(),
+		}
+		_, err = r.collection.UpdateOne(ctx,
+			bson.M{"_id": id},
+			bson.M{
+				"$set":  update,
+				"$push": bson.M{"history": entry},
+			},
+		)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return r.FindByID(ctx, id)
+}
+
+// recalcBalance reconstrói o saldo cumulativo do histórico ordenado por date e persiste.
+func (r *MongoInvestmentRepository) recalcBalance(ctx context.Context, id primitive.ObjectID) (*models.Investment, error) {
+	inv, err := r.FindByID(ctx, id)
+	if err != nil || inv == nil {
+		return nil, err
+	}
+
+	sort.Slice(inv.History, func(i, j int) bool {
+		return inv.History[i].Date.Before(inv.History[j].Date)
+	})
+
+	var runningBalance float64
+	for i := range inv.History {
+		runningBalance += inv.History[i].Amount
+		runningBalance = math.Round(runningBalance*100) / 100
+		inv.History[i].Balance = runningBalance
+	}
+
+	inv.Balance = runningBalance
+	inv.AdvanceGoal()
+
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
+	var result models.Investment
+	err = r.collection.FindOneAndUpdate(ctx,
+		bson.M{"_id": id},
+		bson.M{"$set": bson.M{
+			"history":     inv.History,
+			"balance":     inv.Balance,
+			"goal_amount": inv.GoalAmount,
+			"updated_at":  time.Now(),
+		}},
+		opts,
+	).Decode(&result)
+	return &result, err
+}
+
+// DeleteHistoryEntry remove o entry identificado por date+type, recalcula o saldo do zero
+// e retorna o documento atualizado.
+func (r *MongoInvestmentRepository) DeleteHistoryEntry(ctx context.Context, id primitive.ObjectID, entryDate time.Time, entryType string) (*models.Investment, error) {
+	_, err := r.collection.UpdateOne(ctx,
+		bson.M{"_id": id},
+		bson.M{"$pull": bson.M{
+			"history": bson.M{
+				"date": entryDate,
+				"type": entryType,
+			},
+		}},
+	)
+	if err != nil {
+		return nil, err
+	}
+	return r.recalcBalance(ctx, id)
+}
+
+// ReplaceHistoryEntry substitui o amount de um entry de tipo "interest" identificado por date,
+// recalcula o saldo do zero e retorna o documento atualizado.
+func (r *MongoInvestmentRepository) ReplaceHistoryEntry(ctx context.Context, id primitive.ObjectID, entryDate time.Time, newAmount float64) (*models.Investment, error) {
+	inv, err := r.FindByID(ctx, id)
+	if err != nil || inv == nil {
+		return nil, err
+	}
+
+	// Remove o entry existente pelo date+type="interest".
+	_, err = r.collection.UpdateOne(ctx,
+		bson.M{"_id": id},
+		bson.M{"$pull": bson.M{
+			"history": bson.M{
+				"date": entryDate,
+				"type": "interest",
+			},
+		}},
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	// Localiza a note original para preservá-la.
+	var originalNote string
+	for _, e := range inv.History {
+		if e.Date.Equal(entryDate) && e.Type == "interest" {
+			originalNote = e.Note
+			break
+		}
+	}
+
+	// Reinsere com o novo amount (balance será recalculado a seguir).
+	newEntry := models.InvestmentEntry{
+		Date:   entryDate,
+		Amount: newAmount,
+		Type:   "interest",
+		Note:   originalNote,
+	}
+	_, err = r.collection.UpdateOne(ctx,
+		bson.M{"_id": id},
+		bson.M{"$push": bson.M{"history": newEntry}},
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return r.recalcBalance(ctx, id)
 }

@@ -560,9 +560,10 @@
 
 .historyRight {
   display      : flex;
-  align-items  : baseline;
-  gap          : 14px;
+  align-items  : center;
+  gap          : 10px;
   margin-left  : auto;
+  flex-wrap    : wrap;
 }
 
 .historyAmount {
@@ -830,6 +831,19 @@
   border       : 1px solid $color-expense-border;
   border-radius: $radius-full;
   padding      : 2px 8px;
+}
+
+.autoBadge {
+  display      : inline-flex;
+  align-items  : center;
+  font-size    : 0.6rem;
+  font-weight  : 700;
+  letter-spacing: 0.04em;
+  color        : var(--color-accent);
+  background   : var(--color-accent-bg, rgba(99,102,241,0.12));
+  border       : 1px solid var(--color-accent-border, rgba(99,102,241,0.3));
+  border-radius: $radius-full;
+  padding      : 1px 6px;
 }
 
 // ---- 5. Tipo de investimento ----

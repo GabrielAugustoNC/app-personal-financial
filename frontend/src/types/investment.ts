@@ -80,3 +80,19 @@ export interface InterestInput {
   amount: number;
   date ?: string;
 }
+
+export interface AccrueResult {
+  success: boolean;
+  data   : Investment;
+  accrued: number;
+}
+
+export interface DeleteHistoryInput {
+  date: string;
+  type: 'interest' | 'deposit';
+}
+
+export interface UpdateHistoryInput {
+  date  : string;
+  amount: number;
+}

@@ -16,6 +16,7 @@ import {
 } from 'recharts';
 import type {
   Investment, CreateInvestmentInput, InvestmentType,
+  DeleteHistoryInput, UpdateHistoryInput,
 } from '@/types/investment';
 import {
   INVESTMENT_TYPE_LABELS, INVESTMENT_TYPE_COLORS,
@@ -85,25 +86,35 @@ interface Yield30d {
 
 function yieldLast30d(inv: Investment): Yield30d {
   const cutoff = Date.now() - 30 * DAY_MS;
+
+  const recent = inv.history.filter(
+    e => new Date(e.date).getTime() > cutoff
+  );
+
+  const realYield = recent
+    .filter(e => e.type === 'interest')
+    .reduce((s, e) => s + e.amount, 0);
+
+  const deposits30d = recent
+    .filter(e => e.type === 'deposit')
+    .reduce((s, e) => s + e.amount, 0);
+
   const sorted = [...inv.history].sort(
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
   );
-
-  let balance30d = inv.balance;
+  let balance30d = 0;
   for (const e of sorted) {
     if (new Date(e.date).getTime() <= cutoff) balance30d = e.balance;
   }
+  if (balance30d === 0 && sorted.length > 0) {
+    balance30d = sorted[0].balance - sorted[0].amount;
+  }
 
-  const deposits30d = sorted
-    .filter(e => e.type === 'deposit' && new Date(e.date).getTime() > cutoff)
-    .reduce((s, e) => s + e.amount, 0);
-
-  const realGross = inv.balance - balance30d;
   return {
     balance30d,
-    realGross,
+    realGross   : realYield + deposits30d,
     deposits30d,
-    realYield    : realGross - deposits30d,
+    realYield,
     expectedYield: balance30d * inv.monthly_rate,
   };
 }
@@ -589,17 +600,22 @@ function InterestForm({ onSubmit, onCancel }: {
 
 // ---- Modo detalhe ----
 
-function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInterest, onSimulate }: {
-  item       : Investment;
-  onBack     : () => void;
-  onEdit     : () => void;
-  onDelete   : () => void;
-  onDeposit  : (input: { amount: number; date: string; note: string }) => Promise<void>;
-  onInterest : (input: { amount: number; date: string }) => Promise<void>;
-  onSimulate : () => void;
+function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInterest, onSimulate, onDeleteHistoryEntry, onUpdateHistoryEntry }: {
+  item                  : Investment;
+  onBack                : () => void;
+  onEdit                : () => void;
+  onDelete              : () => void;
+  onDeposit             : (input: { amount: number; date: string; note: string }) => Promise<void>;
+  onInterest            : (input: { amount: number; date: string }) => Promise<void>;
+  onSimulate            : () => void;
+  onDeleteHistoryEntry  : (input: DeleteHistoryInput) => Promise<void>;
+  onUpdateHistoryEntry  : (input: UpdateHistoryInput) => Promise<void>;
 }) {
   const [showDeposit,  setShowDeposit]  = useState(false);
   const [showInterest, setShowInterest] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null); // key = date+type
+  const [editingEntry,  setEditingEntry]  = useState<string | null>(null); // key = date+type
+  const [editAmount,    setEditAmount]    = useState('');
 
   const y      = useMemo(() => yieldLast30d(item), [item]);
   const series = useMemo(() => buildChartSeries(item), [item]);
@@ -747,23 +763,100 @@ function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInteres
           ? <p className={styles.emptyMsg}>Nenhum aporte registrado ainda.</p>
           : (
             <div className={styles.historyList}>
-              {historyDesc.map((entry, i) => (
-                <div key={i} className={styles.historyRow}>
-                  <div className={styles.historyLeft}>
-                    <span className={`${styles.typeBadge} ${entry.type === 'deposit' ? styles.typeDeposit : styles.typeInterest}`}>
-                      {entry.type === 'deposit' ? 'Aporte' : 'Rendimento'}
-                    </span>
-                    <span className={styles.historyDate}>{fmtDate(entry.date)}</span>
-                    {entry.note && <span className={styles.historyNote}>{entry.note}</span>}
+              {historyDesc.map((entry, i) => {
+                const entryKey = `${entry.date}-${entry.type}`;
+                const isEditing = editingEntry === entryKey;
+                const isConfirming = confirmDelete === entryKey;
+                const entryDateStr = entry.date.substring(0, 10);
+                return (
+                  <div key={i} className={styles.historyRow}>
+                    <div className={styles.historyLeft}>
+                      <span className={`${styles.typeBadge} ${entry.type === 'deposit' ? styles.typeDeposit : styles.typeInterest}`}>
+                        {entry.type === 'deposit' ? 'Aporte' : 'Rendimento'}
+                      </span>
+                      {entry.note === 'rendimento automático' && (
+                        <span className={styles.autoBadge}>Auto</span>
+                      )}
+                      <span className={styles.historyDate}>{fmtDate(entry.date)}</span>
+                      {entry.note && entry.note !== 'rendimento automático' && (
+                        <span className={styles.historyNote}>{entry.note}</span>
+                      )}
+                    </div>
+                    <div className={styles.historyRight}>
+                      {isEditing ? (
+                        <>
+                          <input
+                            className={`${styles.input} mono`}
+                            style={{ width: 100, padding: '2px 6px', fontSize: 13 }}
+                            inputMode="decimal"
+                            value={editAmount}
+                            onChange={e => setEditAmount(e.target.value)}
+                            autoFocus
+                          />
+                          <button
+                            className={styles.actionBtn}
+                            title="Confirmar"
+                            onClick={async () => {
+                              const v = Number(editAmount.replace(',', '.'));
+                              if (!Number.isFinite(v) || v === 0) return;
+                              await onUpdateHistoryEntry({ date: entryDateStr, amount: v });
+                              setEditingEntry(null);
+                              setEditAmount('');
+                            }}
+                          ><Check size={13} /></button>
+                          <button
+                            className={styles.actionBtn}
+                            title="Cancelar"
+                            onClick={() => { setEditingEntry(null); setEditAmount(''); }}
+                          ><X size={13} /></button>
+                        </>
+                      ) : (
+                        <>
+                          <span className={`${styles.historyAmount} mono`} style={{ color: entry.amount >= 0 ? 'var(--color-income)' : 'var(--color-expense)' }}>
+                            {entry.amount >= 0 ? '+' : ''}{formatCurrency(entry.amount)}
+                          </span>
+                          <span className={`${styles.historyBalance} mono`}>saldo {formatCurrency(entry.balance)}</span>
+                          {entry.type === 'interest' && (
+                            <button
+                              className={styles.actionBtn}
+                              title="Editar rendimento"
+                              onClick={() => {
+                                setEditingEntry(entryKey);
+                                setEditAmount(String(entry.amount));
+                                setConfirmDelete(null);
+                              }}
+                            ><Pencil size={12} /></button>
+                          )}
+                          {isConfirming ? (
+                            <>
+                              <button
+                                className={styles.actionBtn}
+                                style={{ color: 'var(--color-expense)' }}
+                                title="Confirmar exclusão"
+                                onClick={async () => {
+                                  await onDeleteHistoryEntry({ date: entryDateStr, type: entry.type });
+                                  setConfirmDelete(null);
+                                }}
+                              ><Check size={12} /></button>
+                              <button
+                                className={styles.actionBtn}
+                                title="Cancelar exclusão"
+                                onClick={() => setConfirmDelete(null)}
+                              ><X size={12} /></button>
+                            </>
+                          ) : (
+                            <button
+                              className={styles.actionBtn}
+                              title="Excluir entrada"
+                              onClick={() => { setConfirmDelete(entryKey); setEditingEntry(null); }}
+                            ><Trash2 size={12} /></button>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
-                  <div className={styles.historyRight}>
-                    <span className={`${styles.historyAmount} mono`} style={{ color: entry.amount >= 0 ? 'var(--color-income)' : 'var(--color-expense)' }}>
-                      {entry.amount >= 0 ? '+' : ''}{formatCurrency(entry.amount)}
-                    </span>
-                    <span className={`${styles.historyBalance} mono`}>saldo {formatCurrency(entry.balance)}</span>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
       </section>
@@ -791,6 +884,18 @@ export function InvestimentosPage() {
       const list = await investmentService.getAll();
       setItems(list);
       setSelectedId(prev => (prev && list.some(i => i.id === prev) ? prev : null));
+      // Accrual automático em background — atualiza cada investimento elegível.
+      const eligible = list.filter(i => i.balance > 0 && i.monthly_rate > 0 && i.history.length > 0);
+      if (eligible.length > 0) {
+        Promise.allSettled(eligible.map(inv => investmentService.accrue(inv.id))).then(results => {
+          results.forEach((r, idx) => {
+            if (r.status === 'fulfilled' && r.value.accrued > 0) {
+              const id = eligible[idx].id;
+              setItems(prev => prev.map(i => i.id === id ? r.value.data : i));
+            }
+          });
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -810,6 +915,24 @@ export function InvestimentosPage() {
   async function handleInterest(id: string, input: { amount: number; date: string }) {
     const updated = await investmentService.interest(id, input);
     setItems(prev => prev.map(i => i.id === id ? updated : i));
+  }
+
+  async function handleDeleteHistoryEntry(id: string, input: DeleteHistoryInput) {
+    const updated = await investmentService.deleteHistoryEntry(id, input);
+    setItems(prev => prev.map(i => i.id === id ? updated : i));
+    // Re-run accrue so subsequent months stay consistent.
+    investmentService.accrue(id).then(r => {
+      if (r.accrued > 0) setItems(prev => prev.map(i => i.id === id ? r.data : i));
+    }).catch(() => {});
+  }
+
+  async function handleUpdateHistoryEntry(id: string, input: UpdateHistoryInput) {
+    const updated = await investmentService.updateHistoryEntry(id, input);
+    setItems(prev => prev.map(i => i.id === id ? updated : i));
+    // Re-run accrue so subsequent months stay consistent.
+    investmentService.accrue(id).then(r => {
+      if (r.accrued > 0) setItems(prev => prev.map(i => i.id === id ? r.data : i));
+    }).catch(() => {});
   }
 
   async function handleDelete(inv: Investment) {
@@ -863,6 +986,8 @@ export function InvestimentosPage() {
           onDeposit={input => handleDeposit(selected.id, input)}
           onInterest={input => handleInterest(selected.id, input)}
           onSimulate={() => { setSimTarget(selected); setModal('simulator'); }}
+          onDeleteHistoryEntry={input => handleDeleteHistoryEntry(selected.id, input)}
+          onUpdateHistoryEntry={input => handleUpdateHistoryEntry(selected.id, input)}
         />
         {modal === 'edit' && editing && (
           <InvestmentModal initial={editing} onSave={handleSave} onClose={() => { setModal(null); setEditing(null); }} />
