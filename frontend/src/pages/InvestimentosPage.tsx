@@ -614,6 +614,9 @@ function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInteres
   const [showDeposit,  setShowDeposit]  = useState(false);
   const [showInterest, setShowInterest] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<'all' | 'deposit' | 'interest'>('all');
+  const [historyPage, setHistoryPage] = useState(0);
+
+  const HISTORY_PAGE_SIZE = 10;
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null); // key = date+type
   const [editingEntry,  setEditingEntry]  = useState<string | null>(null); // key = date+type
   const [editAmount,    setEditAmount]    = useState('');
@@ -628,6 +631,13 @@ function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInteres
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
       .filter(e => historyFilter === 'all' || e.type === historyFilter),
     [item.history, historyFilter]
+  );
+
+  const historyTotalPages  = Math.ceil(historyDesc.length / HISTORY_PAGE_SIZE);
+  const historyCurrentPage = Math.min(historyPage, Math.max(0, historyTotalPages - 1));
+  const historyPaged       = historyDesc.slice(
+    historyCurrentPage * HISTORY_PAGE_SIZE,
+    (historyCurrentPage + 1) * HISTORY_PAGE_SIZE
   );
 
   function fmtDate(s: string) {
@@ -753,15 +763,15 @@ function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInteres
             <div className={styles.historyFilterRow}>
               <button
                 className={`${styles.historyFilterBtn} ${historyFilter === 'all'      ? styles.historyFilterActive : ''}`}
-                onClick={() => setHistoryFilter('all')}
+                onClick={() => { setHistoryFilter('all');      setHistoryPage(0); }}
               >Todos</button>
               <button
                 className={`${styles.historyFilterBtn} ${historyFilter === 'deposit'  ? styles.historyFilterActive : ''}`}
-                onClick={() => setHistoryFilter('deposit')}
+                onClick={() => { setHistoryFilter('deposit');  setHistoryPage(0); }}
               >Aportes</button>
               <button
                 className={`${styles.historyFilterBtn} ${historyFilter === 'interest' ? styles.historyFilterActive : ''}`}
-                onClick={() => setHistoryFilter('interest')}
+                onClick={() => { setHistoryFilter('interest'); setHistoryPage(0); }}
               >Rendimentos</button>
             </div>
             <button className={styles.ghostBtn} onClick={() => { setShowInterest(false); setShowDeposit(v => !v); }}>
@@ -779,8 +789,9 @@ function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInteres
         {historyDesc.length === 0
           ? <p className={styles.emptyMsg}>Nenhum aporte registrado ainda.</p>
           : (
+            <>
             <div className={styles.historyList}>
-              {historyDesc.map((entry, i) => {
+              {historyPaged.map((entry, i) => {
                 const entryKey = `${entry.date}-${entry.type}`;
                 const isEditing = editingEntry === entryKey;
                 const isConfirming = confirmDelete === entryKey;
@@ -875,6 +886,26 @@ function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInteres
                 );
               })}
             </div>
+
+            {historyTotalPages > 1 && (
+              <div className={styles.pagination}>
+                <button
+                  className={styles.pageBtn}
+                  onClick={() => setHistoryPage(p => Math.max(0, p - 1))}
+                  disabled={historyCurrentPage === 0}
+                >← Anterior</button>
+                <span className={styles.pageInfo}>
+                  {historyCurrentPage + 1} / {historyTotalPages}
+                  <span className={styles.pageCount}> · {historyDesc.length} lançamento{historyDesc.length !== 1 ? 's' : ''}</span>
+                </span>
+                <button
+                  className={styles.pageBtn}
+                  onClick={() => setHistoryPage(p => Math.min(historyTotalPages - 1, p + 1))}
+                  disabled={historyCurrentPage >= historyTotalPages - 1}
+                >Próxima →</button>
+              </div>
+            )}
+            </>
           )}
       </section>
     </div>
