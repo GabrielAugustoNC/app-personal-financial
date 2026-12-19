@@ -613,6 +613,7 @@ function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInteres
 }) {
   const [showDeposit,  setShowDeposit]  = useState(false);
   const [showInterest, setShowInterest] = useState(false);
+  const [historyFilter, setHistoryFilter] = useState<'all' | 'deposit' | 'interest'>('all');
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null); // key = date+type
   const [editingEntry,  setEditingEntry]  = useState<string | null>(null); // key = date+type
   const [editAmount,    setEditAmount]    = useState('');
@@ -623,8 +624,10 @@ function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInteres
   const status = yieldStatus(y);
   const statusClass = status === 'good' ? styles.good : status === 'warn' ? styles.warn : styles.bad;
   const historyDesc = useMemo(
-    () => [...item.history].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
-    [item.history]
+    () => [...item.history]
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+      .filter(e => historyFilter === 'all' || e.type === historyFilter),
+    [item.history, historyFilter]
   );
 
   function fmtDate(s: string) {
@@ -747,6 +750,20 @@ function InvestmentDetail({ item, onBack, onEdit, onDelete, onDeposit, onInteres
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>Aportes e histórico</h2>
           <div className={styles.headerActions}>
+            <div className={styles.historyFilterRow}>
+              <button
+                className={`${styles.historyFilterBtn} ${historyFilter === 'all'      ? styles.historyFilterActive : ''}`}
+                onClick={() => setHistoryFilter('all')}
+              >Todos</button>
+              <button
+                className={`${styles.historyFilterBtn} ${historyFilter === 'deposit'  ? styles.historyFilterActive : ''}`}
+                onClick={() => setHistoryFilter('deposit')}
+              >Aportes</button>
+              <button
+                className={`${styles.historyFilterBtn} ${historyFilter === 'interest' ? styles.historyFilterActive : ''}`}
+                onClick={() => setHistoryFilter('interest')}
+              >Rendimentos</button>
+            </div>
             <button className={styles.ghostBtn} onClick={() => { setShowInterest(false); setShowDeposit(v => !v); }}>
               <Plus size={14} /> Registrar aporte
             </button>
@@ -873,8 +890,10 @@ export function InvestimentosPage() {
   const [modal,      setModal]      = useState<'create' | 'edit' | 'simulator' | null>(null);
   const [editing,    setEditing]    = useState<Investment | null>(null);
   const [simTarget,  setSimTarget]  = useState<Investment | null>(null);
-  // 5. Filtro por tipo
   const [typeFilter, setTypeFilter] = useState<InvestmentType | 'todos'>('todos');
+  const [page,       setPage]       = useState(0);
+
+  const PAGE_SIZE = 6;
 
   useEffect(() => { load(); }, []);
 
@@ -945,10 +964,13 @@ export function InvestimentosPage() {
   const selected     = items.find(i => i.id === selectedId) ?? null;
   const totalBalance = items.reduce((s, i) => s + i.balance, 0);
 
-  // 5. Filtro por tipo
   const filteredItems = typeFilter === 'todos'
     ? items
     : items.filter(i => i.investment_type === typeFilter);
+
+  const totalPages  = Math.ceil(filteredItems.length / PAGE_SIZE);
+  const currentPage = Math.min(page, Math.max(0, totalPages - 1));
+  const pagedItems  = filteredItems.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
   // Tipos presentes para mostrar apenas filtros úteis
   const presentTypes = useMemo(
@@ -1028,7 +1050,7 @@ export function InvestimentosPage() {
               key={t}
               className={`${styles.typeFilterBtn} ${typeFilter === t ? styles.typeFilterActive : ''}`}
               style={typeFilter === t ? { '--filter-color': INVESTMENT_TYPE_COLORS[t] } as React.CSSProperties : undefined}
-              onClick={() => setTypeFilter(t)}
+              onClick={() => { setTypeFilter(t); setPage(0); }}
             >
               <span className={styles.typeFilterDot} style={{ background: INVESTMENT_TYPE_COLORS[t] }} />
               {INVESTMENT_TYPE_LABELS[t]}
@@ -1079,11 +1101,11 @@ export function InvestimentosPage() {
 
           {/* Grid de cards */}
           <div className={styles.cardsGrid}>
-            {filteredItems.map((item, idx) => (
+            {pagedItems.map((item) => (
               <InvestmentCard
                 key={item.id}
                 item={item}
-                colorIndex={idx}
+                colorIndex={items.indexOf(item)}
                 onOpen={() => setSelectedId(item.id)}
                 onEdit={() => { setEditing(item); setModal('edit'); }}
                 onDelete={() => handleDelete(item)}
@@ -1091,6 +1113,30 @@ export function InvestimentosPage() {
               />
             ))}
           </div>
+
+          {/* Paginação */}
+          {totalPages > 1 && (
+            <div className={styles.pagination}>
+              <button
+                className={styles.pageBtn}
+                onClick={() => setPage(p => Math.max(0, p - 1))}
+                disabled={currentPage === 0}
+              >
+                ← Anterior
+              </button>
+              <span className={styles.pageInfo}>
+                {currentPage + 1} / {totalPages}
+                <span className={styles.pageCount}> · {filteredItems.length} investimento{filteredItems.length !== 1 ? 's' : ''}</span>
+              </span>
+              <button
+                className={styles.pageBtn}
+                onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+                disabled={currentPage >= totalPages - 1}
+              >
+                Próxima →
+              </button>
+            </div>
+          )}
         </>
       )}
 

@@ -918,3 +918,63 @@
   flex-wrap  : wrap;
 }
 
+// ---- Paginação ----
+.pagination {
+  display        : flex;
+  align-items    : center;
+  justify-content: center;
+  gap            : 16px;
+  padding        : 8px 0;
+  flex-wrap      : wrap;
+}
+
+.pageBtn {
+  @include btn-base;
+  background   : var(--color-bg-elevated);
+  border       : 1px solid var(--color-border-medium);
+  color        : var(--color-text-secondary);
+  font-size    : 0.8rem;
+  padding      : 8px 18px;
+
+  &:hover:not(:disabled) { border-color: var(--color-border-strong); color: var(--color-text-primary); }
+  &:disabled { opacity: 0.35; cursor: default; }
+}
+
+.pageInfo {
+  font-size  : 0.82rem;
+  font-weight: 700;
+  color      : var(--color-text-secondary);
+  font-family: var(--font-mono, monospace);
+  white-space: nowrap;
+}
+
+.pageCount {
+  font-weight: 400;
+  color      : var(--color-text-muted);
+}
+
+// ---- Filtro do histórico ----
+.historyFilterRow {
+  display    : flex;
+  align-items: center;
+  gap        : 4px;
+}
+
+.historyFilterBtn {
+  @include btn-base;
+  padding      : 5px 12px;
+  font-size    : 0.73rem;
+  background   : transparent;
+  border       : 1px solid var(--color-border-medium);
+  color        : var(--color-text-muted);
+  border-radius: $radius-full;
+
+  &:hover { border-color: var(--color-border-strong); color: var(--color-text-secondary); }
+}
+
+.historyFilterActive {
+  background  : var(--color-accent-dim);
+  border-color: var(--color-border-active);
+  color       : var(--color-accent-light);
+}
+
